@@ -24,7 +24,7 @@ let man, radio, pad, pen, chair, door, hallLight, lampLight, dialLight;
 let dial, eye, padTex, board, clockHands;
 const pickables = [];
 let introStart = -1, introOn = false, viewBlend = 0;
-let writeUntil = 0, lastTune = -10, lastTuneF = null, knobTurn = 0;
+let writeUntil = 0, lastTune = -10, lastTuneF = null, knobTurn = 0, tuneReach = 0;
 const pointer = { x: 0, y: 0, ndc: new THREE.Vector2(), drag: null };
 const ray = new THREE.Raycaster();
 const t0 = performance.now();
@@ -735,6 +735,8 @@ function buildHand(lower, side, skin) {
   h.position.set(0, -0.27, 0);
   lower.add(h);
   const inward = -side;
+  h.inward = inward;
+  h.fingers = [];
   mesh(new RoundedBoxGeometry(0.03, 0.085, 0.072, 3, 0.012), skin, 0, -0.045, 0, h);
   for (const [z, l1, l2] of [[0.026, 0.044, 0.032], [0.009, 0.05, 0.036], [-0.009, 0.047, 0.034], [-0.026, 0.038, 0.028]]) {
     const f1 = new THREE.Group();
@@ -747,6 +749,7 @@ function buildHand(lower, side, skin) {
     f2.rotation.z = inward * 0.7;
     f1.add(f2);
     mesh(taper(0.0088, 0.0078, l2, 10), skin, 0, 0, 0, f2);
+    h.fingers.push([f1, f2]);
   }
   const th = new THREE.Group();
   th.position.set(inward * 0.006, -0.022, 0.032);
@@ -758,6 +761,8 @@ function buildHand(lower, side, skin) {
   th2.rotation.z = inward * 0.3;
   th.add(th2);
   mesh(taper(0.0098, 0.0088, 0.028, 10), skin, 0, 0, 0, th2);
+  h.thumb = th;
+  h.thumbRest = th.quaternion.clone();
   return h;
 }
 
@@ -778,7 +783,7 @@ function buildShoe(knee, leather, soleM) {
 function buildMan() {
   const tweed = weaveTex(256);
   tweed.repeat.set(10, 10);
-  const cloth = { roughness: 0.88, sheen: 0.7, sheenRoughness: 0.6, sheenColor: 0x9a8a74, bumpMap: tweed, bumpScale: 1.2 };
+  const cloth = { roughness: 0.88, sheen: 0.45, sheenRoughness: 0.6, sheenColor: 0x6e604f, bumpMap: tweed, bumpScale: 1.2 };
   const coat = phys(0x5b4a37, cloth);
   const trousers = phys(0x2c2c33, { ...cloth, sheenColor: 0x5a5a66 });
   const leather = phys(0x1c120c, { roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 });
@@ -814,8 +819,11 @@ function buildMan() {
   const prof = torsoProfile();
   const jacket = mesh(new THREE.LatheGeometry(v2(prof), 56, Math.PI), phys(0xffffff, { ...cloth, map: paintSuit(prof) }), 0, 0, 0, torso);
   jacket.scale.set(TSX, 1, TSZ);
-  // shirt collar: a band open at the front, with points either side of the knot
-  mesh(new THREE.CylinderGeometry(0.053, 0.058, 0.04, 40, 1, true, 0.35, Math.PI * 2 - 0.7), mat(0xe7e2d6, { roughness: 0.7, side: THREE.DoubleSide }), 0, 0.662, 0.003, torso);
+  // the neck's lower half stays with the shoulders, so the collar fits however he holds his head
+  mesh(taper(0.049, 0.052, 0.1, 32), skin, 0, 0.72, 0, torso);
+  // shirt collar: a band with some thickness around the neck, open at the front, points either side of the knot
+  const band = new THREE.LatheGeometry(v2([[0.053, 0.632], [0.0556, 0.632], [0.0568, 0.66], [0.0559, 0.687], [0.0541, 0.692], [0.0529, 0.687], [0.053, 0.632]]), 48, 0.3, Math.PI * 2 - 0.6);
+  mesh(band, mat(0xe7e2d6, { roughness: 0.7, side: THREE.DoubleSide }), 0, 0, 0.002, torso);
   for (const s of [-1, 1]) {
     const pt = rbox(0.022, 0.03, 0.004, 0.0015, shirt, s * 0.024, 0.638, 0.05, torso, 2);
     pt.rotation.set(-0.35, s * 0.35, s * 0.5);
@@ -829,7 +837,7 @@ function buildMan() {
   const head = new THREE.Group();
   head.position.set(0, 0.68, 0);
   torso.add(head);
-  mesh(taper(0.047, 0.05, 0.1, 20), skin, 0, 0.06, 0, head);
+  mesh(taper(0.046, 0.047, 0.08, 32), skin, 0, 0.08, 0, head); // upper neck, turns with the head
   // one sculpted head: the lower half narrows into a jaw and a forward chin
   const skullG = new THREE.SphereGeometry(0.1, 48, 36);
   { const p = skullG.attributes.position;
@@ -932,9 +940,46 @@ const CAM_F = { pos: new THREE.Vector3(1.2, 1.8, 1.22), look: new THREE.Vector3(
 const POLE_R = new THREE.Vector3(-0.6, -1, -0.5);
 const POLE_L = new THREE.Vector3(0.6, -1, -0.5);
 const _lh = new THREE.Vector3(), _rh = new THREE.Vector3(), _look = new THREE.Vector3(), _cam = new THREE.Vector3();
-let leftRest, rightWrite, knobWorld;
+let leftRest, rightWrite, grip;
 // the pen in his right hand: tip past the index finger, body resting in the web of the thumb
 const PEN_GRIP = { pos: new THREE.Vector3(0.035, -0.135, 0.028), q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0.6, -0.78, -0.1).normalize()) };
+
+/**
+ * His left hand on the tuning knob, in world space: the palm just off the knob's near
+ * side, fingers across its face and hooked round the far rim, thumb on the near rim.
+ */
+function gripPose(inward) {
+  const k = radio.tune, q = k.getWorldQuaternion(new THREE.Quaternion());
+  const n = new THREE.Vector3(0, 0, 1).applyQuaternion(q); // out of the panel
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+  const face = k.localToWorld(new THREE.Vector3(0, 0, 0.024));
+  // fingers carry on the way his forearm meets the panel: across and a little down, leaning in
+  const A = new THREE.Vector3(1, 0, 0).applyQuaternion(q).multiplyScalar(Math.cos(0.5)).addScaledVector(up, -Math.sin(0.5));
+  A.multiplyScalar(Math.cos(0.15)).addScaledVector(n, -Math.sin(0.15)).normalize();
+  const P = n.clone().negate().addScaledVector(A, n.dot(A)).normalize(); // the way the palm faces
+  const X = P.clone().multiplyScalar(inward), Y = A.clone().negate(), Z = new THREE.Vector3().crossVectors(X, Y);
+  const wrist = face.clone().addScaledVector(P, -0.025).addScaledVector(A, -0.105).addScaledVector(up, 0.008);
+  // thumb: from its root on the hand to the knob's near rim
+  const rim = Z.clone().multiplyScalar(0.3).addScaledVector(A, -0.9);
+  rim.addScaledVector(n, -rim.dot(n)).normalize();
+  const target = k.localToWorld(new THREE.Vector3(0, 0, 0.01)).addScaledVector(rim, 0.036);
+  const root = wrist.clone().addScaledVector(X, inward * 0.006).addScaledVector(Y, -0.022).addScaledVector(Z, 0.032);
+  const d = target.sub(root).normalize();
+  return {
+    wrist,
+    q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)),
+    thumb: new THREE.Quaternion().setFromUnitVectors(DOWN, new THREE.Vector3(d.dot(X), d.dot(Y), d.dot(Z))),
+  };
+}
+
+/** Close a hand from its loose rest (0) to the knob grip (1). */
+function curl(h, k) {
+  for (const [f1, f2] of h.fingers) {
+    f1.rotation.z = h.inward * lerp(0.5, 0.2, k);
+    f2.rotation.z = h.inward * lerp(0.7, 1.2, k);
+  }
+  h.thumb.quaternion.slerpQuaternions(h.thumbRest, grip.thumb, k);
+}
 
 function pathAt(dist) {
   const l1 = PATH[0].distanceTo(PATH[1]);
@@ -975,8 +1020,13 @@ function applyScene(t, live) {
   const sw = walking ? Math.sin(phase) : 0;
   const cw = walking ? Math.cos(phase) : 0;
   const breathe = Math.sin(secs() * 1.7) * 0.012;
+  // the knob is past arm's length: he leans in and brings his left shoulder round to reach it
+  const reachKnob = span(t, 7.0, 7.7) * (1 - span(t, 8.6, 9.4));
+  tuneReach = lerp(tuneReach, live && secs() - lastTune < 1.3 ? 1 : 0, 0.12);
+  const reach = ease(Math.max(reachKnob, tuneReach));
   m.hips.position.y = lerp(0.92 + (walking ? 0.02 * Math.abs(cw) : 0), 0.53, sit);
-  m.torso.rotation.x = lerp(0.04, 0.24, sit) + breathe;
+  m.torso.rotation.x = lerp(0.04, 0.24, sit) + breathe + 0.3 * reach;
+  m.torso.rotation.y = -0.22 * reach;
   m.legs[0].hip.rotation.x = lerp(0.42 * sw, -1.52, sit);
   m.legs[1].hip.rotation.x = lerp(-0.42 * sw, -1.52, sit);
   m.legs[0].knee.rotation.x = lerp(0.05 + 0.65 * Math.max(0, -cw), 1.5, sit);
@@ -985,10 +1035,8 @@ function applyScene(t, live) {
   // hands: rest -> reach for the pen and the tuning knob -> desk pose
   m.root.updateMatrixWorld(true);
   const armsW = span(t, 6.0, 7.2);
-  const reachKnob = span(t, 7.0, 7.7) * (1 - span(t, 8.6, 9.4));
-  const tuning = live && secs() - lastTune < 1.3 ? 1 : 0;
-  const reach = Math.max(reachKnob, tuning);
-  _lh.copy(leftRest).lerp(knobWorld, reach);
+  _lh.copy(leftRest).lerp(grip.wrist, reach);
+  m.left.b = 0.31 - 0.04 * reach; // aim the wrist, not the palm, while he holds the knob
   _f.copy(pen.rest.pos).add(_v.set(0, 0.03, 0));
   _rh.copy(rightWrite).lerp(_f, span(t, 6.9, 7.7)).lerp(rightWrite, span(t, 8.0, 8.8));
   const writing = live && (secs() < writeUntil);
@@ -997,7 +1045,9 @@ function applyScene(t, live) {
   poseArm(m.right, 0.35 * sw, _rh, armsW, POLE_R);
   // wrists turn palm-down once his hands are on the desk
   m.right.hand.rotation.y = 1.0 * armsW;
-  m.left.hand.rotation.y = -1.2 * armsW * (1 - 0.6 * reach);
+  m.left.hand.rotation.set(0, -1.2 * armsW, 0);
+  if (reach > 0) m.left.hand.quaternion.slerp(m.left.lower.getWorldQuaternion(_q).invert().multiply(grip.q), reach);
+  curl(m.left.hand, reach);
   radio.tune.rotation.z = -knobTurn - span(t, 7.7, 8.4) * 0.8;
 
   // the pen: on the desk until he picks it up
@@ -1014,7 +1064,7 @@ function applyScene(t, live) {
   // head: follows the walk, then looks at the radio or the pad
   const lookRadio = live ? (writing ? 0.05 : 0.38) : lerp(0, 0.38, span(t, 7.0, 7.4)) * (1 - span(t, 8.6, 9.2));
   m.head.rotation.y = lerp(m.head.rotation.y, lookRadio, 0.08);
-  m.head.rotation.x = lerp(0, 0.35, sit) + (writing ? 0.12 : 0);
+  m.head.rotation.x = lerp(0, 0.35, sit) + (writing ? 0.12 : 0) - 0.25 * reach;
 
   // camera: wide shot following him in, then over to the desk
   const mv = span(t, 4.6, 10.2);
@@ -1315,7 +1365,7 @@ function build() {
   rightWrite = new THREE.Vector3(0.14, D + 0.035, -0.3);
   leftRest = new THREE.Vector3(-0.12, D + 0.03, -0.3);
   radio.updateMatrixWorld(true);
-  knobWorld = radio.tune.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0.01, 0, 0.04));
+  grip = gripPose(man.left.hand.inward);
   buildPadAndPen({ x: rightWrite.x - 0.01, z: rightWrite.z + 0.02 });
 
   document.body.append(tip, hint);
@@ -1361,4 +1411,5 @@ export function hide() {
 export function relayout() {
   if (running) onResize();
 }
+
 
