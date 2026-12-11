@@ -1,0 +1,11 @@
+{
+  "name": "numbers-station-simulator",
+  "private": true,
+  "type": "module",
+  "description": "Static numbers-station simulator, schedule and logbook with shareable one-time pads.",
+  "scripts": {
+    "test": "node --test tests/",
+    "serve": "python3 -m http.server 8080"
+  },
+  "license": "MIT"
+}

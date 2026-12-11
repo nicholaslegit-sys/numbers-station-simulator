@@ -1,0 +1,435 @@
+{
+ "about": "International shortwave broadcasters with their published frequencies (EiBi B26 / broadcaster schedules, winter 2026-27) and official internet streams. The simulator plays the stream when you tune to one of the frequencies during the listed hours.",
+ "retrieved": "2026-12-11",
+ "broadcasters": [
+  {
+   "id": "bbcws",
+   "short": "BBC",
+   "name": "BBC World Service",
+   "country": "United Kingdom",
+   "language": "en",
+   "freqsKhz": [
+    12095,
+    9410,
+    17780,
+    15420,
+    21565
+   ],
+   "hoursUtc": "0500-0700, 1200-1900, 2200-2400",
+   "stream": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
+   "streamType": "mp3",
+   "notes": "English SW now aimed mostly at Africa (mornings and late afternoon) plus a few Asia slots; 5875 kHz is no longer in the B26 English schedule and 6195 kHz carries Dari/Pashto/Persian. Stream is 24h English.",
+   "sources": [
+    "http://www.eibispace.de/dx/sked-b26.csv",
+    "https://de1.api.radio-browser.info/json/stations/byname/BBC%20World%20Service"
+   ]
+  },
+  {
+   "id": "rri",
+   "short": "RRI",
+   "name": "Radio Romania International",
+   "country": "Romania",
+   "language": "en",
+   "freqsKhz": [
+    9620,
+    7220,
+    15460,
+    7325,
+    21470
+   ],
+   "hoursUtc": "0100-0200, 0400-0500, 0630-0700, 1200-1300, 2130-2200, 2300-2400",
+   "stream": null,
+   "streamType": null,
+   "notes": "Frequencies from RRI's own Winter 2026-27 table. No HTTPS stream could be confirmed (the known stream is plain HTTP, which an HTTPS page can't play), so it is silent here.",
+   "sources": [
+    "https://www.rri.ro/en/useful-information-en/how-to-listen/rri-2026-2027-winter-broadcast-frequencies-and-alternative-frequencies-id1073489.html",
+    "http://www.eibispace.de/dx/sked-b26.csv",
+    "https://de1.api.radio-browser.info/json/stations/byname/Radio%20Romania%20International"
+   ]
+  },
+  {
+   "id": "cri",
+   "short": "CRI",
+   "name": "China Radio International / CGTN Radio",
+   "country": "China",
+   "language": "en",
+   "freqsKhz": [
+    15350,
+    17730,
+    5955,
+    17490,
+    6180
+   ],
+   "hoursUtc": null,
+   "stream": "https://sk.cri.cn/am846.m3u8",
+   "streamType": "hls",
+   "notes": "English goes out on SW from many sites around the clock. The stream is CGTN Radio (CRI's English channel, AM 846 Beijing); it is close to the SW English output but not guaranteed to be the same programme at every hour. HLS only; CORS echoes the request Origin on both the playlist and the segments.",
+   "sources": [
+    "http://www.eibispace.de/dx/sked-b26.csv",
+    "https://de1.api.radio-browser.info/json/stations/byname/CGTN"
+   ]
+  },
+  {
+   "id": "ree",
+   "short": "REE",
+   "name": "Radio Exterior de España",
+   "country": "Spain",
+   "language": "es",
+   "freqsKhz": [
+    17715,
+    15500,
+    12030,
+    15520,
+    15390
+   ],
+   "hoursUtc": "1400-0300",
+   "stream": "https://dispatcher.rndfnk.com/crtve/rneree/main/mp3/high",
+   "streamType": "mp3",
+   "notes": "Weekdays SW starts around 1500-1800 and weekends from 1400, running to about 0200-0300 toward the Americas, Africa and the Middle East. Also 9690 and 17755. The dispatcher URL redirects to a tokenised CDN node, which is normal; CORS echoes the request Origin.",
+   "sources": [
+    "http://www.eibispace.de/dx/sked-b26.csv",
+    "https://de1.api.radio-browser.info/json/stations/byname/Radio%20Exterior"
+   ]
+  },
+  {
+   "id": "rnzp",
+   "short": "RNZ",
+   "name": "RNZ Pacific",
+   "country": "New Zealand",
+   "language": "en",
+   "freqsKhz": [
+    9700,
+    11725,
+    15720,
+    17675,
+    7390
+   ],
+   "hoursUtc": null,
+   "stream": "https://rnz.streamguys1.com/pacific/pacific/playlist.m3u8",
+   "streamType": "hls",
+   "notes": "Covers the full 24h from Rangitaiki by switching frequency: 17675 overnight UTC, 15720 ~0600, 11725 ~0700-1100, 9700 ~1100-1300, 7390 ~1300-1650, 13690 ~1900. Official site uses this HLS URL. The MP3 (radionz-ice.streamguys.com) works over HTTP only; its HTTPS certificate doesn't match the hostname.",
+   "sources": [
+    "https://www.rnz.co.nz/pacific",
+    "http://www.eibispace.de/dx/sked-b26.csv"
+   ]
+  },
+  {
+   "id": "rti",
+   "short": "RTI",
+   "name": "Radio Taiwan International",
+   "country": "Taiwan",
+   "language": "zh",
+   "freqsKhz": [
+    6180,
+    9660,
+    6105,
+    6075,
+    9680
+   ],
+   "hoursUtc": "0000-0100, 0400-0600, 1000-1700, 2200-2400",
+   "stream": "https://streamak0138.akamaized.net/live0138lh-mbm9/_definst_/rti3/playlist.m3u8",
+   "streamType": "hls",
+   "notes": "Mandarin is RTI's main SW output; English SW is down to one hour (9405 kHz 1600-1700). The stream is the Mandarin live channel from rti.org.tw; rti6 carries Taiwanese/Hakka/Cantonese/European languages and rti5 the Asian languages. en.rti.org.tw only offers on-demand MP3s, no live English feed.",
+   "sources": [
+    "https://www.rti.org.tw/",
+    "http://www.eibispace.de/dx/sked-b26.csv"
+   ]
+  },
+  {
+   "id": "kbs",
+   "short": "KBS",
+   "name": "KBS World Radio",
+   "country": "South Korea",
+   "language": "en",
+   "freqsKhz": [
+    9580,
+    9770,
+    9515,
+    9630,
+    15575
+   ],
+   "hoursUtc": "0100-0200, 0500-0600, 0800-1100, 1300-1700, 2200-2300",
+   "stream": null,
+   "streamType": null,
+   "notes": "English SW is active. The official live player (world.kbs.co.kr/service/inc/aod.htm) serves HLS behind a CloudFront signed URL that expires within days, so it can't be hard-coded in a static page. Community entries point at unofficial proxies.",
+   "sources": [
+    "http://www.eibispace.de/dx/sked-b26.csv",
+    "https://world.kbs.co.kr/service/index.htm?lang=e"
+   ]
+  },
+  {
+   "id": "nhk",
+   "short": "NHK",
+   "name": "NHK World Radio Japan",
+   "country": "Japan",
+   "language": "en",
+   "freqsKhz": [
+    11920
+   ],
+   "hoursUtc": "1400-1429",
+   "stream": "https://nhkworld-radio.nhkworld.jp/hls/live/nhkworld-radio-media3/index.m3u8",
+   "streamType": "hls",
+   "notes": "English SW is down to one daily half-hour toward Southeast Asia (shorter at weekends). NHK's audio_schedules API says the live English programme is carried on line 'Media3' at that time; outside it, this line carries other content. The A26 season used 11800 instead.",
+   "sources": [
+    "http://www.eibispace.de/dx/sked-b26.csv",
+    "https://api.nhkworld.jp/showsapi/v1/en/audio_schedules"
+   ]
+  },
+  {
+   "id": "vatican",
+   "short": "VAT",
+   "name": "Vatican Radio",
+   "country": "Vatican City",
+   "language": "en",
+   "freqsKhz": [
+    15595,
+    13830,
+    15565,
+    11870,
+    9705
+   ],
+   "hoursUtc": "1615-1730, 2000-2030",
+   "stream": "https://radio.vaticannews.va/stream-en",
+   "streamType": "mp3",
+   "notes": "SW English is short blocks to Africa and the Middle East, plus extra Friday and Saturday slots on 15595/17790. Across all languages Vatican SW is much busier (15595, 9710, 15565, 13830). The stream is the 24h English channel.",
+   "sources": [
+    "http://www.eibispace.de/dx/sked-b26.csv",
+    "https://de1.api.radio-browser.info/json/stations/byname/Vatican"
+   ]
+  },
+  {
+   "id": "rhc",
+   "short": "RHC",
+   "name": "Radio Habana Cuba",
+   "country": "Cuba",
+   "language": "es",
+   "freqsKhz": [
+    11760,
+    9710,
+    11880,
+    15140,
+    6000
+   ],
+   "hoursUtc": null,
+   "stream": "https://icecast.teveo.cu/McW3fLhs",
+   "streamType": "mp3",
+   "notes": "The stream URL is the one embedded on radiohc.cu. RHC is missing from EiBi B26, which was 90% complete on 2026-12-05, so frequencies come from A26. There, Spanish runs through much of the day and English is roughly 0000-0700 and 1900-2200, with logs up to Oct 2026. Cuba's power problems make the transmissions erratic. The stream is sometimes slow to send headers, so allow a longer load timeout.",
+   "sources": [
+    "https://www.radiohc.cu/en/",
+    "http://www.eibispace.de/dx/sked-a26.csv"
+   ]
+  },
+  {
+   "id": "marti",
+   "short": "MARTI",
+   "name": "Radio Martí",
+   "country": "United States",
+   "language": "es",
+   "freqsKhz": [
+    7435,
+    11930,
+    11860,
+    13570,
+    6030
+   ],
+   "hoursUtc": null,
+   "stream": "https://stream.radiojar.com/3ds9yqpgq3quv",
+   "streamType": "mp3",
+   "notes": "US government Spanish service to Cuba from Greenville NC, effectively 24h across frequencies (7355/7435/6030 at night, 11860-17825 by day). The legacy Akamai URL now redirects to a Radiojar node (https://stream.radiojar.com/3ds9yqpgq3quv). The final response has ACAO *.",
+   "sources": [
+    "http://www.eibispace.de/dx/sked-b26.csv",
+    "https://de1.api.radio-browser.info/json/stations/byname/Radio%20Marti"
+   ]
+  },
+  {
+   "id": "rfi",
+   "short": "RFI",
+   "name": "Radio France Internationale (Afrique)",
+   "country": "France",
+   "language": "fr",
+   "freqsKhz": [
+    11700,
+    9790,
+    15300,
+    17850,
+    13740
+   ],
+   "hoursUtc": "0400-1000, 1200-1330, 1700-2200",
+   "stream": "https://rfiafrique64k.ice.infomaniak.ch/rfiafrique-64.mp3",
+   "streamType": "mp3",
+   "notes": "French to Africa, with Hausa, Mandenkan, Fulfulde and Swahili slots. The stream is the RFI Afrique feed listed by radio-browser.info.",
+   "sources": [
+    "http://www.eibispace.de/dx/sked-b26.csv",
+    "https://de1.api.radio-browser.info/json/stations/byname/RFI%20Monde"
+   ]
+  },
+  {
+   "id": "vot",
+   "short": "VOT",
+   "name": "Voice of Türkiye (TRT)",
+   "country": "Turkey",
+   "language": "mul",
+   "freqsKhz": [
+    6050,
+    13635,
+    9660,
+    9610,
+    5960
+   ],
+   "hoursUtc": "0400-0500, 1330-1430, 1730-1830, 1930-2030, 2130-2230, 2300-2400",
+   "stream": "https://radio-trtvotworld.medya.trt.com.tr/master.m3u8",
+   "streamType": "hls",
+   "notes": "Frequencies and hours are for the English slots from Emirler. The stream is TRT's 'VOT World' channel (from trtdinle.com), which rotates through many languages, English included. trtvotworld.com no longer resolves.",
+   "sources": [
+    "http://www.eibispace.de/dx/sked-b26.csv",
+    "https://www.trtdinle.com/channel/trt-vot-world-7547",
+    "https://en.wikipedia.org/wiki/Voice_of_Turkey"
+   ]
+  },
+  {
+   "id": "nacamazonia",
+   "short": "RNA",
+   "name": "Rádio Nacional da Amazônia",
+   "country": "Brazil",
+   "language": "pt",
+   "freqsKhz": [
+    11780,
+    6180
+   ],
+   "hoursUtc": "0745-2000 (11780), 2000-0300 (6180)",
+   "stream": "https://radionacionalamazonia-stream.ebc.com.br/ebc/radionacionalamazonia/playlist.m3u8",
+   "streamType": "hls",
+   "notes": "Public broadcaster EBC from Brasília, covering the Amazon region. Weekends run 0900-1800 on 11780. The stream URL is the one in EBC's own site data.",
+   "sources": [
+    "https://radios.ebc.com.br/nacionalamazonia",
+    "http://www.eibispace.de/dx/sked-b26.csv"
+   ]
+  },
+  {
+   "id": "wrmi",
+   "short": "WRMI",
+   "name": "WRMI Radio Miami International",
+   "country": "United States",
+   "language": "en",
+   "freqsKhz": [
+    5850,
+    7780,
+    5010,
+    9955,
+    9395
+   ],
+   "hoursUtc": null,
+   "stream": null,
+   "streamType": null,
+   "notes": "Okeechobee FL brokered-time station, on air around the clock on several frequencies. The official stream (linked from wrmi.net) is http://wrmi.listen.creek.fm/stream. HTTP works (audio/mpeg, ACAO *), but the HTTPS certificate expired in 2018, so it can't be used from an HTTPS page.",
+   "sources": [
+    "https://www.wrmi.net/",
+    "http://www.eibispace.de/dx/sked-b26.csv"
+   ]
+  },
+  {
+   "id": "ch292",
+   "short": "CH292",
+   "name": "Channel 292",
+   "country": "Germany",
+   "language": "de",
+   "freqsKhz": [
+    6070,
+    3955,
+    9670
+   ],
+   "hoursUtc": null,
+   "stream": null,
+   "streamType": null,
+   "notes": "Relay station in Rohrbach, Bavaria, renting airtime to many small programmes in German and English. 6070 and 9670 are listed 24h and 3955 mostly evenings and nights. There is no station stream because the content changes with each client programme.",
+   "sources": [
+    "https://www.channel292.de/",
+    "http://www.eibispace.de/dx/sked-b26.csv"
+   ]
+  },
+  {
+   "id": "swradio",
+   "short": "SWR",
+   "name": "Shortwave Radio",
+   "country": "Germany",
+   "language": "en",
+   "freqsKhz": [
+    3975,
+    6160
+   ],
+   "hoursUtc": "0800-0100",
+   "stream": null,
+   "streamType": null,
+   "notes": "Hobby relay (EiBi: 'Shortwave Radio Gold', Winsen/Aller, Germany; formerly Danish-run) carrying weekly listener programmes in English and German. The site posts weekly schedules but has no live stream.",
+   "sources": [
+    "https://shortwaveradio.de/en",
+    "http://www.eibispace.de/dx/sked-b26.csv"
+   ]
+  },
+  {
+   "id": "wwv",
+   "short": "WWV",
+   "name": "WWV (NIST time signal)",
+   "country": "United States",
+   "language": "en",
+   "freqsKhz": [
+    10000,
+    5000,
+    15000,
+    2500,
+    20000,
+    25000
+   ],
+   "hoursUtc": null,
+   "stream": null,
+   "streamType": null,
+   "notes": "Fort Collins, Colorado, on air 24h. Male voice announces UTC each minute, with 1 s ticks and tone/BCD subcarrier.",
+   "sources": [
+    "http://www.eibispace.de/dx/sked-b26.csv",
+    "https://www.nist.gov/pml/time-and-frequency-division/time-distribution/radio-station-wwv"
+   ]
+  },
+  {
+   "id": "wwvh",
+   "short": "WWVH",
+   "name": "WWVH (NIST time signal)",
+   "country": "United States (Hawaii)",
+   "language": "en",
+   "freqsKhz": [
+    10000,
+    5000,
+    15000,
+    2500
+   ],
+   "hoursUtc": null,
+   "stream": null,
+   "streamType": null,
+   "notes": "Kauai, Hawaii, on air 24h. Female voice, and announces 15 s before WWV each minute; both share 2.5, 5, 10 and 15 MHz, so you often hear both at once.",
+   "sources": [
+    "http://www.eibispace.de/dx/sked-b26.csv",
+    "https://www.nist.gov/pml/time-and-frequency-division/time-distribution/radio-station-wwvh"
+   ]
+  },
+  {
+   "id": "chu",
+   "short": "CHU",
+   "name": "CHU (NRC time signal)",
+   "country": "Canada",
+   "language": "en",
+   "freqsKhz": [
+    7850,
+    3330,
+    14670
+   ],
+   "hoursUtc": "off air since 2026-06-22",
+   "stream": null,
+   "streamType": null,
+   "notes": "Ottawa time station with bilingual EN/FR voice announcements and FSK time code. The NRC shut down the shortwave transmitters on 22 June 2026 (~1410 UTC), and it is absent from EiBi B26. Keep it only as a historical or 'dead air' entry.",
+   "sources": [
+    "http://www.eibispace.de/dx/sked-a26.csv",
+    "https://swling.com/blog/2026/06/chu-closure-on-june-22-2026/",
+    "https://en.wikipedia.org/wiki/CHU_(radio_station)"
+   ]
+  }
+ ]
+}

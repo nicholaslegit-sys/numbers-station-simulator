@@ -1,0 +1,1737 @@
+{
+ "about": "Reference data for the Numbers Station Simulator. Descriptions are original summaries written for this project from the sources listed per station.",
+ "license": "CC BY-NC-SA 4.0 (derived from priyom.org, which is CC BY-NC-SA 4.0; facts also checked against Wikipedia, CC BY-SA 4.0)",
+ "retrieved": "2026-12-11",
+ "sources": [
+  {
+   "name": "Priyom.org",
+   "url": "https://priyom.org"
+  },
+  {
+   "name": "Wikipedia: Numbers station",
+   "url": "https://en.wikipedia.org/wiki/Numbers_station"
+  }
+ ],
+ "stations": [
+  {
+   "id": "E06",
+   "nickname": "English Man",
+   "aliases": [
+    "English Man 00000"
+   ],
+   "category": "english",
+   "language": "en",
+   "mode": "voice",
+   "voice": "male",
+   "status": "active",
+   "years": "by 1998–present",
+   "attribution": "Russian 6 operator: an unidentified Russian intelligence agency (believed)",
+   "country": "Russia",
+   "summary": "The English-language voice of the 'Russian 6' operator, read by a recorded male voice. It uses exactly the same layout as its Russian-language twin S06 and Morse twin M14, and every transmission closes with a lone 00000 group.",
+   "format": {
+    "description": "The 3-digit ID, said three times, loops for about four minutes. Each message then opens with the ID once, a 3-digit message number said twice and the group count said twice; the 5-digit groups follow, each read twice; the message number and group count are then repeated as a postamble. A second message, if present, gets its own one-minute call-up. A null is just the call-up followed by 00000.",
+    "callup": "{ID} {ID} {ID}",
+    "preamble": "About 10 minutes before air time Moscow sites send a long 1200 Hz tone followed by the upcoming ID; Chita sites send '0123456789' repeatedly",
+    "messageStart": "No keyword; '{ID} {NNN} {NNN} {GC} {GC}' (message number and group count, each twice)",
+    "groupSize": 5,
+    "groupsRepeated": true,
+    "messageRepeated": false,
+    "ending": "00000 (five zeros)",
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    9951,
+    6792,
+    11514,
+    9481
+   ],
+   "scheduleSummary": "Mostly sporadic IDs. Each transmission is repeated about an hour later 1–3 MHz away, and slots that carried traffic are usually rerun the next day at the same times. Priyom's December 2026 calendar shows a weekend slot (Sat 16:00/16:30, Sun 07:30/08:00 UTC) marked as carrying fake messages.",
+   "history": "The E06b variant, which adds a 5-digit group to the call-up, was first logged on 5 February 1998 on 3820 kHz. The seasonal Orenburg weekend schedule (ID 480) came back as E06 instead of S06 in December 2022 and later alternated between the two voices. Priyom lists Moscow, Orenburg, Smolensk and Chita as E06 transmitter sites.",
+   "sources": [
+    {
+     "name": "Priyom – E06",
+     "url": "https://priyom.org/number-stations/english/e06"
+    },
+    {
+     "name": "Priyom – Russian 6 operator",
+     "url": "https://priyom.org/number-stations/operators/russian-6"
+    },
+    {
+     "name": "Priyom – station schedule",
+     "url": "https://priyom.org/number-stations/station-schedule"
+    }
+   ]
+  },
+  {
+   "id": "E07",
+   "nickname": "English Man 000 000",
+   "aliases": [
+    "English Man"
+   ],
+   "category": "english",
+   "language": "en",
+   "mode": "voice",
+   "voice": "male",
+   "status": "active",
+   "years": "pre-2001–present",
+   "attribution": "Russian 7 operator: believed to be a major Russian intelligence agency; priyom considers the SVR a plausible candidate (unconfirmed)",
+   "country": "Russia",
+   "summary": "English-language voice of the 'Russian 7' operator, using a recorded male voice. It is easy to spot by the '000' that marks a null call-up and the '000 000' that ends every broadcast.",
+   "format": {
+    "description": "The 3-digit ID, said three times, loops for about two minutes. Then comes a one-digit message count, then a 3- or 4-digit message identifier and the group count, given as a pair that is said twice. The 5-digit groups are read once each. Further messages are separated by a one-minute rerun of the call-up. A null is the call-up followed by '000'. If the transmitter drops out, the broadcast restarts with a one-minute intro and resumes a few groups before the break.",
+    "callup": "{ID} {ID} {ID}",
+    "preamble": null,
+    "messageStart": "'{MC} {NNN} {GC} {NNN} {GC}' (message count, then identifier and group count twice)",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": false,
+    "ending": "000 000",
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    17456,
+    16291,
+    14893,
+    17452,
+    16272,
+    14875,
+    17461,
+    16161,
+    14361
+   ],
+   "scheduleSummary": "Each schedule runs twice a week as three identical transmissions 20 minutes apart, moving 1–2 MHz each time; the third is dropped when there is no traffic. Frequencies usually change monthly. Late-2026 slots on priyom's calendar: Thursday/Saturday 10:00, 10:20, 10:40 UTC and Tuesday/Friday 15:00, 15:20, 15:40 UTC.",
+   "history": "E07 took on its current voice in February 2001, at the same moment as V07; before that it borrowed the E06 voice samples. On USB its samples were pitched up and slightly sped up until 2013. Busy E07 schedules were turned into the digital XPA2 mode in 2013 and again in October 2020, and a female E07 voice was heard in tests on 2 October 2021.",
+   "sources": [
+    {
+     "name": "Priyom – E07",
+     "url": "https://priyom.org/number-stations/english/e07"
+    },
+    {
+     "name": "Priyom – Russian 7 operator",
+     "url": "https://priyom.org/number-stations/operators/russian-7"
+    },
+    {
+     "name": "Priyom – station schedule",
+     "url": "https://priyom.org/number-stations/station-schedule"
+    }
+   ]
+  },
+  {
+   "id": "E11",
+   "nickname": "Oblique",
+   "aliases": [],
+   "category": "english",
+   "language": "en",
+   "mode": "voice",
+   "voice": "female",
+   "status": "active",
+   "years": "late 1970s–present",
+   "attribution": "Polish 11 operator: believed Polish military intelligence (Służba Wywiadu Wojskowego); transmitter most likely at Chotomów near Warsaw",
+   "country": "Poland",
+   "summary": "English-language voice of the 'Polish 11' operator. A female voice says 'oblique' between the ID and the group count, and most slots carry only null messages.",
+   "format": {
+    "description": "For a little over three minutes the station repeats the ID, the word 'oblique' and the group count. 'Attention' introduces the message, read with every 5-digit group said twice and a pause after every ten pairs. A second 'Attention' starts a repeat in which each group is said once, pausing every ten groups. 'Out' closes the broadcast. A null uses group count '00' and goes straight to 'Out'. The first two digits of the 3-digit ID identify the schedule.",
+    "callup": "{ID} oblique {GC}",
+    "preamble": null,
+    "messageStart": "Attention",
+    "groupSize": 5,
+    "groupsRepeated": true,
+    "messageRepeated": true,
+    "ending": "Out",
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    13470,
+    10213,
+    8180,
+    12385,
+    23353,
+    12202,
+    5371,
+    9079,
+    4505,
+    4909,
+    6849,
+    5082
+   ],
+   "scheduleSummary": "Every schedule runs twice a week at fixed UTC times (no daylight saving shift). Each uses one frequency for November–February, another for May–August and a third for the other months. Real traffic appears at least once a month in an unpredictable week, normally 20–40 or 30–40 groups. Broadcasts are skipped when thunderstorms are near the transmitter.",
+   "history": "E11 appeared in the late 1970s together with G11, S11 and the Morse station M03, replacing the older musical-call-up stations G10 and S26. Since October 2015 its audio has passed through a 400–2900 Hz bandpass filter, and from June to December 2018 the 'Attention' words were often missing. E11 and S11a have occasionally swapped voice samples by mistake.",
+   "sources": [
+    {
+     "name": "Priyom – E11",
+     "url": "https://priyom.org/number-stations/english/e11"
+    },
+    {
+     "name": "Priyom – Polish 11 operator",
+     "url": "https://priyom.org/number-stations/operators/polish-11"
+    },
+    {
+     "name": "Priyom – station schedule",
+     "url": "https://priyom.org/number-stations/station-schedule"
+    }
+   ]
+  },
+  {
+   "id": "E25",
+   "nickname": "Rebeat",
+   "aliases": [],
+   "category": "english",
+   "language": "en",
+   "mode": "voice",
+   "voice": "female",
+   "status": "inactive",
+   "years": "2001–2019",
+   "attribution": "Egyptian (operating agency not identified)",
+   "country": "Egypt",
+   "summary": "An erratic Egyptian station reading 4-digit groups in Arabic-accented English, named after the way it says 'repeat'. Broadcasts often opened with Umm Kulthum songs and leaked Windows sounds and other computer audio. Priyom lists it as hibernated.",
+   "format": {
+    "description": "An optional music intro or 1 kHz tone, then a 3-digit ID, 'Message' three times and the 4-digit groups read once. 'Rebeat' three times introduces a second reading of the same groups, and the broadcast ends with 'End of message, end of transmission'. Some IDs add a second 3-digit group and a short E25a digit string to the preamble. The automated female voice raises the pitch on the last digit of each group; live male operators were also used.",
+    "callup": "{ID}",
+    "preamble": "Umm Kulthum music (the 83x IDs used 'Enta Omri') or a 1 kHz tone",
+    "messageStart": "Message, message, message",
+    "groupSize": 4,
+    "groupsRepeated": false,
+    "messageRepeated": true,
+    "ending": "End of message, end of transmission",
+    "intervalSignal": "Recorded Arabic music, almost always Umm Kulthum",
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    6140,
+    9450,
+    18240
+   ],
+   "scheduleSummary": "Historically used 07:00–12:00 UTC on 6140 kHz towards the Middle East and 12:00–15:00 UTC on 9450 kHz towards southern Europe; each ID tended to air at about the same time of day.",
+   "history": "First reported in January 2001 with live operators; an automated female voice, built from one of those operators, took over in 2007. The generating PC moved from Windows 98 to XP (2010) to Windows 7 (2016). Last heard as a numbers station in 2019; since 2025 a music-only signal has used the same slots (9450 kHz in 2025, 6140 kHz from early 2026).",
+   "sources": [
+    {
+     "name": "Priyom – E25",
+     "url": "https://priyom.org/number-stations/english/e25"
+    }
+   ]
+  },
+  {
+   "id": "E03",
+   "nickname": "Lincolnshire Poacher",
+   "aliases": [],
+   "category": "english",
+   "language": "en",
+   "mode": "voice",
+   "voice": "female",
+   "status": "inactive",
+   "years": "mid-1970s–2008",
+   "attribution": "Believed British Secret Intelligence Service (MI6); antennas traced by hobbyists to RAF Akrotiri, Cyprus",
+   "country": "United Kingdom (transmitting from Cyprus)",
+   "summary": "A British-run English-language station named after the folk tune it played between call-up groups. A synthetic, English-accented female voice read five-figure groups, raising the pitch on the last digit of each group.",
+   "format": {
+    "description": "For ten minutes the station alternated bars of 'The Lincolnshire Poacher' with a 5-digit call-up group (tune about 12 times, group 10 times). Six chimes announced the message: 200 five-digit groups, each read twice. Six more chimes and six plays of the tune closed the broadcast, which lasted about 45 minutes in total.",
+    "callup": "{CALL5} (5-digit group, interleaved with the tune)",
+    "preamble": "Opening bars of the folk song 'The Lincolnshire Poacher'",
+    "messageStart": "Six chimes",
+    "groupSize": 5,
+    "groupsRepeated": true,
+    "messageRepeated": false,
+    "ending": "Six chimes, then the tune six times",
+    "intervalSignal": "The English folk tune 'The Lincolnshire Poacher'",
+    "typicalDurationMin": 45
+   },
+   "frequenciesKhz": [
+    5422,
+    5746,
+    6485,
+    6900,
+    6959,
+    7337,
+    7755,
+    8464,
+    9251,
+    10426,
+    11545,
+    12603,
+    13375,
+    14487,
+    15682,
+    16084,
+    16475
+   ],
+   "scheduleSummary": "Hourly broadcasts every day between 12:00 and 22:00 UTC (priyom's text says ten a day; its table lists eleven hourly slots). Eighteen messages a month were rotated in a fixed weekly pattern: one set of nine during the first 14 days of the month and a second set of nine for the rest.",
+   "history": "Thought to have started in the early-to-mid 1970s; the last recorded broadcast was on 2 July 2008. Its sister station for Asia was E03a Cherry Ripe. North Korea's Voice of Korea began broadcasting on its 11545 kHz frequency in 2006, possibly to interfere with it.",
+   "sources": [
+    {
+     "name": "Priyom – E03",
+     "url": "https://priyom.org/number-stations/english/e03"
+    },
+    {
+     "name": "Wikipedia – Lincolnshire Poacher (numbers station)",
+     "url": "https://en.wikipedia.org/wiki/Lincolnshire_Poacher_(numbers_station)"
+    },
+    {
+     "name": "Wikipedia – Numbers station",
+     "url": "https://en.wikipedia.org/wiki/Numbers_station"
+    }
+   ]
+  },
+  {
+   "id": "E03a",
+   "nickname": "Cherry Ripe",
+   "aliases": [
+    "E04 (former designation)"
+   ],
+   "category": "english",
+   "language": "en",
+   "mode": "voice",
+   "voice": "female",
+   "status": "inactive",
+   "years": "late 1960s–2009",
+   "attribution": "Believed British Secret Intelligence Service (MI6)",
+   "country": "United Kingdom (transmitting from Guam, later Australia)",
+   "summary": "The Asia-Pacific twin of the Lincolnshire Poacher, using the same voice and layout but the folk song 'Cherry Ripe' as its tune. It outlived its European sibling by about a year and a half.",
+   "format": {
+    "description": "Identical to E03: ten minutes of the tune alternating with a 5-digit call-up group, six chimes, 200 five-digit groups each read twice, six chimes, and the tune again to close.",
+    "callup": "{CALL5} (5-digit group, interleaved with the tune)",
+    "preamble": "Opening bars of the folk song 'Cherry Ripe'",
+    "messageStart": "Six chimes",
+    "groupSize": 5,
+    "groupsRepeated": true,
+    "messageRepeated": false,
+    "ending": "Six chimes, then the tune six times",
+    "intervalSignal": "The English song 'Cherry Ripe'",
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": null,
+   "scheduleSummary": "As of 2007: eight hourly broadcasts a day (00:00, 01:00, 10:00–13:00, 22:00 and 23:00 UTC) on five days a week, with 14 messages a month in two rotating sets of seven.",
+   "history": "Wikipedia dates its start to the late 1960s. It transmitted from Guam before moving to Australia (Humpty Doo, per Wikipedia), and was last reported in December 2009. After E03 went silent in 2008 it seems to have taken over part of that station's role.",
+   "sources": [
+    {
+     "name": "Priyom – E03a",
+     "url": "https://priyom.org/number-stations/english/e03a"
+    },
+    {
+     "name": "Wikipedia – Cherry Ripe (numbers station)",
+     "url": "https://en.wikipedia.org/wiki/Cherry_Ripe_(numbers_station)"
+    }
+   ]
+  },
+  {
+   "id": "E05",
+   "nickname": "Cynthia",
+   "aliases": [
+    "The Counting Station"
+   ],
+   "category": "english",
+   "language": "en",
+   "mode": "voice",
+   "voice": "female",
+   "status": "inactive",
+   "years": "unknown–2003",
+   "attribution": "Believed CIA; Wikipedia ties the 'Cynthia' transmissions to Station C of the Warrenton Training Center, Virginia",
+   "country": "United States",
+   "summary": "A US-run English station whose female voice, nicknamed 'Cynthia' by listeners, opened with a long count from 1 to 0. It always transmitted on two frequencies at once and was last heard in 2003.",
+   "format": {
+    "description": "The 3-digit ID said three times, followed by the count '1234567890', looped for about ten minutes, then a 1000 Hz tone. 'Count' plus the group count was said twice, then the 5-digit groups were read once each with a short pause after the third digit. 'Repeat' introduced a second reading of the count and groups, and 'End' closed the broadcast.",
+    "callup": "{ID} {ID} {ID} 1234567890",
+    "preamble": null,
+    "messageStart": "Count {GC}, count {GC}",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": true,
+    "ending": "End",
+    "intervalSignal": "1000 Hz tone between the call-up and the message",
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": null,
+   "scheduleSummary": "A constantly shifting schedule, with every broadcast beginning at the top of an hour and going out on two frequencies simultaneously. The ID belonged to a message rather than a time slot, and one message could be sent for weeks.",
+   "history": "Used several transmitter sites; the two confirmed ones were Warrenton, Virginia and Frankfurt, Germany. Its German- and Spanish-language counterparts were G05 and V05. Last reported in October 2003.",
+   "sources": [
+    {
+     "name": "Priyom – E05",
+     "url": "https://priyom.org/number-stations/english/e05"
+    },
+    {
+     "name": "Wikipedia – Warrenton Training Center",
+     "url": "https://en.wikipedia.org/wiki/Warrenton_Training_Center"
+    }
+   ]
+  },
+  {
+   "id": "E10",
+   "nickname": "NATO Alphabet",
+   "aliases": [],
+   "category": "english",
+   "language": "en",
+   "mode": "voice",
+   "voice": "female",
+   "status": "inactive",
+   "years": "unknown–2011",
+   "attribution": "Believed Israeli intelligence (Mossad), per Wikipedia; priyom lists Israel as the country",
+   "country": "Israel",
+   "summary": "An Israeli station that spelled everything, IDs and message text alike, in the NATO phonetic alphabet. It ran up to seven parallel 'stations', each with its own three-letter ID and frequency range.",
+   "format": {
+    "description": "A 3-letter ID (such as ART, EZI or YHF) in phonetic alphabet was repeated for about three minutes; with no traffic the ID was followed only by a single digit. With traffic: 'Message, message', 'Group' plus the count twice, 'Text, text', the 5-letter groups read once, 'End of message', then 'Repeat, repeat' and the whole message again, closing with 'End of transmission'.",
+    "callup": "{LLL} (3-letter ID, NATO phonetic alphabet)",
+    "preamble": null,
+    "messageStart": "Message, message – Group {GC}, group {GC} – Text, text",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": true,
+    "ending": "End of message, end of transmission",
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": null,
+   "scheduleSummary": "Every 'station' broadcast on the hour and at half past, each in its own frequency range, and for long stretches of the day all seven were on air together. A slot often carried one message for a long time.",
+   "history": "Traffic rose around events such as the Second Intifada and the 2003 invasion of Iraq. Stations dropped out from 2007 onward; from March 2010 only one ran per slot, and E10 was last reported in March 2011. Wikipedia notes it was jammed by the Chinese 'Chinese Music Station'. A variant, E10a, sent alphanumeric strings until 2006.",
+   "sources": [
+    {
+     "name": "Priyom – E10",
+     "url": "https://priyom.org/number-stations/english/e10"
+    },
+    {
+     "name": "Wikipedia – Numbers station",
+     "url": "https://en.wikipedia.org/wiki/Numbers_station"
+    }
+   ]
+  },
+  {
+   "id": "E17z",
+   "nickname": "English Lady 0 0 0 0 0",
+   "aliases": [],
+   "category": "english",
+   "language": "en",
+   "mode": "voice",
+   "voice": "female",
+   "status": "inactive",
+   "years": "by late 1990s–2022",
+   "attribution": "'Ukrainian sz' operator: an unidentified Ukrainian agency (not related to Russian 6 despite the similar format)",
+   "country": "Ukraine",
+   "summary": "The rarely used English voice of a Ukrainian operator whose main station was the Russian-language S06s. It ran a single weekly schedule from a site north of Rivne and fell silent when Russia's full-scale invasion began.",
+   "format": {
+    "description": "Same structure as E06: the ID said three times for about four minutes, then the ID, a 3-digit group twice, the group count twice, the 5-digit groups each read twice, and a postamble repeating the 3-digit group and count. The closing zeros are spoken one by one. Messages are very short, typically 5 to 8 groups.",
+    "callup": "{ID} {ID} {ID}",
+    "preamble": null,
+    "messageStart": "No keyword; '{ID} {NNN} {NNN} {GC} {GC}'",
+    "groupSize": 5,
+    "groupsRepeated": true,
+    "messageRepeated": false,
+    "ending": "0 0 0 0 0 (zeros spoken separately)",
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": null,
+   "scheduleSummary": "One weekly schedule (ID 217) that mirrored S06s: one message for the first two weeks of the month and another for the rest.",
+   "history": "Its schedule IDs dated back to the late 1990s or earlier, and were swapped for new ones for the first known time on 1 August 2019. The operator went silent on the night of 24 February 2022.",
+   "sources": [
+    {
+     "name": "Priyom – E17z",
+     "url": "https://priyom.org/number-stations/english/e17z"
+    },
+    {
+     "name": "Priyom – Ukrainian sz operator",
+     "url": "https://priyom.org/number-stations/operators/ukrainian-sz"
+    }
+   ]
+  },
+  {
+   "id": "G02",
+   "nickname": "Swedish Rhapsody",
+   "aliases": [
+    "G02a (counting variant)"
+   ],
+   "category": "german",
+   "language": "de",
+   "mode": "voice",
+   "voice": "female",
+   "status": "inactive",
+   "years": "early 1960s (possibly late 1950s)–1998",
+   "attribution": "Confirmed Polish by declassified documents: run by Polish state security (SB), later the Office for State Protection (UOP), per priyom",
+   "country": "Poland",
+   "summary": "A Polish intelligence station that read German numbers in an automated female voice so high that many listeners took it for a child, after a music-box melody. Documents released in Poland in 2014 confirmed who ran it.",
+   "format": {
+    "description": "A music-box melody looped for five minutes (the G02a variant played it three times and counted '12345 67890'). In the three-message format, three 5-figure message headers were each said twice, and that line was given three times. Each message then started with 'Achtung', its header twice and 'Achtung' again, followed by the groups read in pairs: 100 groups for the first two messages and 50 for the third, each ending with 'Ende'. A one-message format sent a single 100-group message.",
+    "callup": "{HDR1} {HDR1} {HDR2} {HDR2} {HDR3} {HDR3}",
+    "preamble": "Music-box tune (declassified files name it 'Luxembourg Polka'; listeners knew it as Alfvén's 'Swedish Rhapsody'). During the 10 minutes before air, a 0.5 s 1000 Hz tone sounded every 3 seconds.",
+    "messageStart": "Achtung {HDR} {HDR} Achtung",
+    "groupSize": 5,
+    "groupsRepeated": true,
+    "messageRepeated": false,
+    "ending": "Ende (end)",
+    "intervalSignal": "Music box playing a few bars of a polka melody",
+    "typicalDurationMin": 38
+   },
+   "frequenciesKhz": [
+    3825,
+    4779,
+    5340,
+    6200,
+    8188,
+    8488
+   ],
+   "scheduleSummary": "A complex schedule organised by week of the month (weeks counted from the first Saturday), on up to three frequencies at once in AM or DSB; one message could air up to 15 times a month. Full three-message broadcasts took about 38 minutes, single-message ones about 17. From 1 April 1998 only a few daytime USB slots remained.",
+   "history": "Known for starting on time and making very few mistakes. Wikipedia says the voice came from an East German speech generator. Priyom has it last heard on 9 April 1998, with the English-language station E23 taking over its slots later that month.",
+   "sources": [
+    {
+     "name": "Priyom – G02",
+     "url": "https://priyom.org/number-stations/german/g02"
+    },
+    {
+     "name": "Wikipedia – Swedish Rhapsody (numbers station)",
+     "url": "https://en.wikipedia.org/wiki/Swedish_Rhapsody_(numbers_station)"
+    }
+   ]
+  },
+  {
+   "id": "G06",
+   "nickname": "German Lady",
+   "aliases": [
+    "German Lady 00000"
+   ],
+   "category": "german",
+   "language": "de",
+   "mode": "voice",
+   "voice": "female",
+   "status": "inactive",
+   "years": "unknown–2021 (tests until 2024)",
+   "attribution": "Russian 6 operator: an unidentified Russian intelligence agency (believed)",
+   "country": "Russia",
+   "summary": "The German-language voice of the 'Russian 6' operator, formerly sent from Smolensk. Retired from regular service in 2021, it still turns up now and then in test transmissions, which is why priyom lists it as hibernated.",
+   "format": {
+    "description": "Same structure as E06 and S06, in German: the ID said three times for about four minutes, then the ID, a 3-digit message number twice, the group count twice, the 5-digit groups each read twice, a postamble repeating number and count, and 00000 to close.",
+    "callup": "{ID} {ID} {ID}",
+    "preamble": null,
+    "messageStart": "No keyword; '{ID} {NNN} {NNN} {GC} {GC}'",
+    "groupSize": 5,
+    "groupsRepeated": true,
+    "messageRepeated": false,
+    "ending": "00000 (five zeros)",
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": null,
+   "scheduleSummary": "No regular schedule. Heard only in occasional test transmissions using the operator's test IDs 352, 975 and 801.",
+   "history": "Most schedules ended in late 2019 and the last regular one in March 2021. Broadcasts from Smolensk were notably sloppy, sometimes ending with a Windows XP shutdown sound; on 20 July 2017 a G06 slot sent its null using the English E06 voice by mistake. Tests followed in December 2021, February and December 2023, January 2024 and November 2024.",
+   "sources": [
+    {
+     "name": "Priyom – G06",
+     "url": "https://priyom.org/number-stations/german/g06"
+    },
+    {
+     "name": "Priyom – Russian 6 operator",
+     "url": "https://priyom.org/number-stations/operators/russian-6"
+    }
+   ]
+  },
+  {
+   "id": "S06",
+   "nickname": "Russian Man",
+   "aliases": [
+    "Russian Man 00000"
+   ],
+   "category": "slavic",
+   "language": "ru",
+   "mode": "voice",
+   "voice": "male",
+   "status": "active",
+   "years": "Soviet era (as S06a)–present",
+   "attribution": "Russian 6 operator: an unidentified Russian intelligence agency (believed)",
+   "country": "Russia",
+   "summary": "The Russian-language voice of the 'Russian 6' operator: a male voice reading Russian numbers in the same layout as E06 and M14. In late 2026 its main slot is a weekday network aimed at the Pacific.",
+   "format": {
+    "description": "The 3-digit ID, said three times, loops for about four minutes. Each message opens with the ID once, a 3-digit message number twice and the group count twice; the 5-digit groups follow, each read twice; the number and count are repeated at the end of the message. A second message gets its own one-minute call-up. A null is the call-up plus 00000. The S06b variant sends a 2-group message, '11111' then a group starting '000'.",
+    "callup": "{ID} {ID} {ID}",
+    "preamble": "About 10 minutes before air time Moscow sites send a long 1200 Hz tone followed by the upcoming ID; Chita sites send '0123456789' repeatedly",
+    "messageStart": "No keyword; '{ID} {NNN} {NNN} {GC} {GC}'",
+    "groupSize": 5,
+    "groupsRepeated": true,
+    "messageRepeated": false,
+    "ending": "00000 (five zeros)",
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    11616,
+    9322,
+    9925,
+    7505
+   ],
+   "scheduleSummary": "Each transmission is repeated 30 or 60 minutes later 1–3 MHz away, and slots that carried traffic are usually rerun the next day. Late 2026: Pacific weekday network Monday–Friday 04:00 and 04:20 UTC on 11616/9322 kHz, plus occasional evening sporadic slots.",
+   "history": "A Soviet-era form of the station is catalogued as S06a. Wikipedia records an S06 transmission disrupting amateur traffic in the 30 m band on 27 September 2006. Pacific broadcasts come from the operator's Khabarovsk site, which runs S06 at a faster pace than other sites.",
+   "sources": [
+    {
+     "name": "Priyom – S06",
+     "url": "https://priyom.org/number-stations/slavic/s06"
+    },
+    {
+     "name": "Priyom – Russian 6 operator",
+     "url": "https://priyom.org/number-stations/operators/russian-6"
+    },
+    {
+     "name": "Wikipedia – Numbers station",
+     "url": "https://en.wikipedia.org/wiki/Numbers_station"
+    }
+   ]
+  },
+  {
+   "id": "S11a",
+   "nickname": "Cherta",
+   "aliases": [],
+   "category": "slavic",
+   "language": "ru",
+   "mode": "voice",
+   "voice": "female",
+   "status": "active",
+   "years": "1994–present",
+   "attribution": "Polish 11 operator: believed Polish military intelligence (Służba Wywiadu Wojskowego); transmitter most likely at Chotomów near Warsaw",
+   "country": "Poland",
+   "summary": "The Russian-language voice of the 'Polish 11' operator and sister of E11. Its female voice uses 'cherta' (a dash or line) between the ID and the group count.",
+   "format": {
+    "description": "Same structure as E11, in Russian: the ID, 'cherta' and the group count repeated for a little over three minutes; 'Vnimanie' (attention) and the message with each 5-digit group read twice, pausing every ten pairs; 'Vnimanie' again and a second reading with each group once; then 'Konets' (end). A null uses group count '00'.",
+    "callup": "{ID} cherta {GC}",
+    "preamble": null,
+    "messageStart": "Vnimanie (attention)",
+    "groupSize": 5,
+    "groupsRepeated": true,
+    "messageRepeated": true,
+    "ending": "Konets (end)",
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    10728,
+    11420,
+    19606,
+    10213,
+    23004,
+    8597,
+    6480,
+    6433
+   ],
+   "scheduleSummary": "Twice-weekly schedules at fixed UTC times with three seasonal frequencies (November–February, May–August and the other months). Traffic of 30–40 groups at least once a month, nulls otherwise. Its schedule numbering is shared with E11.",
+   "history": "Polish 11 previously ran a Polish-language station, S11 ('Kreska'), which was replaced in 1994 by this Russian-language version. The two sister stations have occasionally used each other's voice samples by mistake.",
+   "sources": [
+    {
+     "name": "Priyom – S11a",
+     "url": "https://priyom.org/number-stations/slavic/s11a"
+    },
+    {
+     "name": "Priyom – Polish 11 operator",
+     "url": "https://priyom.org/number-stations/operators/polish-11"
+    }
+   ]
+  },
+  {
+   "id": "S28",
+   "nickname": "The Buzzer",
+   "aliases": [
+    "UVB-76",
+    "UZB-76",
+    "MDZhB",
+    "ZhUOZ",
+    "ANVF",
+    "NZhTI",
+    "Zhuzhzhalka"
+   ],
+   "category": "noise",
+   "language": "ru",
+   "mode": "noise",
+   "voice": "male",
+   "status": "active",
+   "years": "1970s–present",
+   "attribution": "Russian military command network (Leningrad Military District): the accepted explanation, not officially confirmed; not an intelligence numbers station",
+   "country": "Russia",
+   "summary": "A Russian military channel on 4625 kHz that buzzes day and night and occasionally breaks for live voice messages in Russian. It is often called a numbers station, but priyom files it with military stations.",
+   "format": {
+    "description": "When idle, a buzzing channel marker keeps the frequency occupied. Traffic is read live in Russian by male or female operators. Most messages are 'Monolith' type: a 4-character recipient callsign, a 5-digit group, then one or more code words each followed by two 4-digit groups. The shorter 'Uzor' type (code word plus one 4-digit group) and 'Komanda' commands have not been used on this channel since about 2022–2023.",
+    "callup": "{CALLSIGN} {GROUP5} {CODEWORD} {NNNN} {NNNN}",
+    "preamble": null,
+    "messageStart": null,
+    "groupSize": 4,
+    "groupsRepeated": null,
+    "messageRepeated": null,
+    "ending": null,
+    "intervalSignal": "A buzz about 1.2 s long, repeating roughly 21–34 times a minute (Wikipedia); a longer, steadier marker replaced it on 14 March 2026 (priyom)",
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    4625
+   ],
+   "scheduleSummary": "The marker runs 24 hours a day. Messages can come at any time but mostly fall in weekday daytime, Moscow time (UTC+3).",
+   "history": "Reported since the 1970s, with the oldest surviving recording from 1982; before 1990 the marker was a short high tone every two seconds. It served the Moscow Military District from Povarovo until September 2010, then the Western Military District and, since February 2024, the Leningrad Military District. Its collective callsign changed from UZB76 to MDZhB (2010), ZhUOZ (2015), ANVF (2019) and NZhTI (December 2020).",
+   "sources": [
+    {
+     "name": "Priyom – The Buzzer",
+     "url": "https://priyom.org/military-stations/russia/the-buzzer"
+    },
+    {
+     "name": "Priyom – Russian military message format",
+     "url": "https://priyom.org/military-stations/russia/message-format"
+    },
+    {
+     "name": "Wikipedia – UVB-76",
+     "url": "https://en.wikipedia.org/wiki/UVB-76"
+    }
+   ],
+   "continuous": true,
+   "continuousFreqsKhz": [
+    4625
+   ]
+  },
+  {
+   "id": "S30",
+   "nickname": "The Pip",
+   "aliases": [
+    "Kaplya",
+    "8S1Shch",
+    "JVB1"
+   ],
+   "category": "noise",
+   "language": "ru",
+   "mode": "noise",
+   "voice": "male",
+   "status": "active",
+   "years": "1986–present",
+   "attribution": "Russian military command network of the Southern Military District, run from the 72nd Communication Hub 'Akatsiya' near Rostov-on-Don (believed)",
+   "country": "Russia",
+   "summary": "A Russian military marker station for the Southern Military District that sends short pips day and night, broken by live Russian voice traffic. It switches between a daytime and a nighttime frequency.",
+   "format": {
+    "description": "Two message types. Reception checks start with 'dlya' (for), list about ten 4-character callsigns, ask 'kak slyshno' (how do you hear me) twice and end with 'priyom' (over). Monolith messages go to the collective callsign JVB1 (ЙВБ1) or to individual units, using a code word plus digit groups. Some traffic is also relayed on extra frequencies without the marker.",
+    "callup": "Dlya {CS1} {CS2} … {CS10}, kak slyshno, kak slyshno? Priyom",
+    "preamble": null,
+    "messageStart": "Dlya (for)",
+    "groupSize": null,
+    "groupsRepeated": null,
+    "messageRepeated": null,
+    "ending": "Priyom (over)",
+    "intervalSignal": "Short beeps at about 50 per minute (Wikipedia); a lower-tone pip since 23 February 2024 (priyom)",
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    5448,
+    3756
+   ],
+   "scheduleSummary": "5448 kHz by day and 3756 kHz by night; the switch times move with the seasons (all quoted in Moscow time, UTC+3). A 'dlya' reception check usually comes between 18:00 and 19:00 MSK.",
+   "history": "Before 1986 its frequencies carried 'Kolos', a voice alert network of the North Caucasus Military District; a marker generator was then added so receiving units could tune in. The collective callsign 8S1Shch was used for over ten years before being changed at the start of 2021. Monolith messages on the Pip have typically been followed a few minutes later by one on the Squeaky Wheel.",
+   "sources": [
+    {
+     "name": "Priyom – The Pip",
+     "url": "https://priyom.org/military-stations/russia/the-pip"
+    },
+    {
+     "name": "Wikipedia – The Pip",
+     "url": "https://en.wikipedia.org/wiki/The_Pip"
+    }
+   ],
+   "continuous": true,
+   "continuousFreqsKhz": [
+    5448,
+    3756
+   ]
+  },
+  {
+   "id": "S32",
+   "nickname": "The Squeaky Wheel",
+   "aliases": [
+    "Skripucheye Koleso",
+    "XSW (2000–2005 designation)"
+   ],
+   "category": "noise",
+   "language": "ru",
+   "mode": "noise",
+   "voice": "female",
+   "status": "active",
+   "years": "c. 2000–present",
+   "attribution": "Russian military command network of the Southern Military District near Rostov-on-Don (believed; exact site unconfirmed)",
+   "country": "Russia",
+   "summary": "A Russian military marker station closely tied to the Pip, serving the Southern Military District. It also mirrors its voice traffic in Morse on separate frequencies.",
+   "format": {
+    "description": "Reception checks begin with 'dlya' (for) and list callsigns made of a word plus a number, ask 'kak slyshno' (how do you hear me) twice and end with 'priyom' (over). Monolith messages go to the collective callsign Alfa-45 or to individual units and are repeated in Morse on 5361 kHz under the callsign VZFY.",
+    "callup": "Dlya {WORD-NN} {WORD-NN} …, kak slyshno, kak slyshno? Priyom",
+    "preamble": null,
+    "messageStart": "Dlya (for)",
+    "groupSize": null,
+    "groupsRepeated": null,
+    "messageRepeated": null,
+    "ending": "Priyom (over)",
+    "intervalSignal": "A two-tone 'squeak' until 2008, then two short tones in sequence; a low-tone pip since 17 August 2023",
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    5367,
+    3363.5,
+    5361,
+    4108
+   ],
+   "scheduleSummary": "Voice on 5367 kHz by day and 3363.5 kHz at night (USB); Morse on 5361 kHz by day and 4108 kHz at night. Switch times shift with the seasons and are quoted in Moscow time.",
+   "history": "ENIGMA labelled it XSW from 2000 to 2005, before any voice was heard, and later S32. On 9 May 2019 its operator started reading a message that had just aired on the Pip before correcting herself, confirming that it relays Pip traffic. Its signal is often weak in Central Europe.",
+   "sources": [
+    {
+     "name": "Priyom – The Squeaky Wheel",
+     "url": "https://priyom.org/military-stations/russia/the-squeaky-wheel"
+    },
+    {
+     "name": "Wikipedia – The Squeaky Wheel",
+     "url": "https://en.wikipedia.org/wiki/The_Squeaky_Wheel"
+    }
+   ],
+   "continuous": true,
+   "continuousFreqsKhz": [
+    5367,
+    3363.5
+   ]
+  },
+  {
+   "id": "V02a",
+   "nickname": "Atención",
+   "aliases": [
+    "Cuban Lady"
+   ],
+   "category": "other",
+   "language": "es",
+   "mode": "voice",
+   "voice": "female",
+   "status": "inactive",
+   "years": "1997–2012 (sporadic until 2019)",
+   "attribution": "Cuban Intelligence Directorate (DGI); Cuban 'Atención' broadcasts were cited in US espionage prosecutions (confirmed)",
+   "country": "Cuba",
+   "summary": "The Spanish-language voice of Cuba's intelligence service, opening with 'Atención' and three message headers. Cuban numbers broadcasts of this kind were central evidence in US spy trials, including the Wasp Network ('Cuban Five') case.",
+   "format": {
+    "description": "'Atención' plus three 5-digit message headers, looped for about three minutes. Each message then gives its header five times followed by 150 single 5-digit groups. 'Final' said three times ends the broadcast. Only the first four digits of a header mattered; the fifth was 1 or 2.",
+    "callup": "Atención {HDR1} {HDR2} {HDR3}",
+    "preamble": null,
+    "messageStart": "{HDR} said five times",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": false,
+    "ending": "Final (×3)",
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    7555
+   ],
+   "scheduleSummary": "After 2012 it appeared only sporadically on the Tuesday/Thursday 20:00 UTC slot of its Morse sister M08a, and stopped when M08a went quiet after February 2019.",
+   "history": "Replaced the earlier V02 format in 1997 and was superseded by the hybrid HM01 in November 2012. US prosecutors in the 1998–2001 Wasp Network case said the spies decoded orders from the 'Atención' station; it was the first numbers station publicly accused in court of sending orders to spies.",
+   "sources": [
+    {
+     "name": "Priyom – V02a",
+     "url": "https://priyom.org/number-stations/other/v02a"
+    },
+    {
+     "name": "Priyom – DGI operator",
+     "url": "https://priyom.org/number-stations/operators/dgi"
+    },
+    {
+     "name": "Wikipedia – Numbers station (Atención spy case)",
+     "url": "https://en.wikipedia.org/wiki/Numbers_station#Atenci%C3%B3n_spy_case"
+    }
+   ]
+  },
+  {
+   "id": "V07",
+   "nickname": "Spanish Lady 000 000",
+   "aliases": [
+    "Spanish Lady"
+   ],
+   "category": "other",
+   "language": "es",
+   "mode": "voice",
+   "voice": "female",
+   "status": "active",
+   "years": "1995–present",
+   "attribution": "Russian 7 operator: believed to be a major Russian intelligence agency",
+   "country": "Russia",
+   "summary": "The Spanish-language voice of the 'Russian 7' operator, now heard on one Sunday schedule sent from Khabarovsk across the Pacific. It uses the same '000'-style layout as E07 and M12.",
+   "format": {
+    "description": "Same as E07, in Spanish: the ID said three times loops for about two minutes; then the message count, the identifier and group count pair said twice, and single 5-digit groups. A null ends after the call-up with '000'; every broadcast closes with '000 000'.",
+    "callup": "{ID} {ID} {ID}",
+    "preamble": null,
+    "messageStart": "'{MC} {NNN} {GC} {NNN} {GC}'",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": false,
+    "ending": "000 000",
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    17431,
+    16131,
+    14431,
+    18217,
+    16317,
+    15817
+   ],
+   "scheduleSummary": "A single schedule on Sundays at 02:00, 02:20 and 02:40 UTC, moving 1–2 MHz between transmissions; the third is dropped for nulls, and frequencies change roughly monthly.",
+   "history": "First noted around 1995 with a male voice on European schedules; the female voice arrived on 6 February 2001. European schedules ended by 2007, and it returned from Khabarovsk on USB in 2011. A new voice and speed came in July 2017, and since December 2017 a Khabarovsk commercial broadcaster (Radio Vostok Rossii) has bled into its signal 3 kHz up.",
+   "sources": [
+    {
+     "name": "Priyom – V07",
+     "url": "https://priyom.org/number-stations/other/v07"
+    },
+    {
+     "name": "Priyom – Russian 7 operator",
+     "url": "https://priyom.org/number-stations/operators/russian-7"
+    }
+   ]
+  },
+  {
+   "id": "V13",
+   "nickname": "New Star Broadcasting Station",
+   "aliases": [
+    "Star Star Broadcasting Station",
+    "Xinxing Guangbo Diantai",
+    "Xing Xing",
+    "V13a (AM training variant)"
+   ],
+   "category": "other",
+   "language": "zh-TW",
+   "mode": "voice",
+   "voice": "female",
+   "status": "active",
+   "years": "by 1995–present",
+   "attribution": "Believed Taiwan's Military Intelligence Bureau (Wikipedia); priyom lists Taiwan without naming an agency",
+   "country": "Taiwan",
+   "summary": "A Taiwanese station that opens with music, announces its name and program number in Mandarin, and then reads 4-digit groups for several 'units' of agents. Priyom calls it New Star Broadcasting Station; Wikipedia's article uses the name Star Star Broadcasting Station.",
+   "format": {
+    "description": "Music intro, then the station name and program number, then the preambles of every message in the broadcast, each read twice. For each message: a preamble giving the 4-digit unit number, then how many groups follow, then the unit number once more; then 4-digit groups, each said twice; a spoken marker after every 20th group if the message is longer; and a postamble with the ID and group count. A broadcast usually has three messages of about 30–35 groups, then a closing outro. A rare null version says there are no telegrams for the listener and signs off with good wishes.",
+    "callup": "{STATION_NAME} {PROGRAM_NO}; per message: {UNIT_ID} {GC} {UNIT_ID}",
+    "preamble": "Musical introduction (Wikipedia describes Chinese flute music)",
+    "messageStart": "Unit preamble: 4-digit unit ID, group count, unit ID",
+    "groupSize": 4,
+    "groupsRepeated": true,
+    "messageRepeated": false,
+    "ending": "Postamble with unit ID and group count, then a spoken outro",
+    "intervalSignal": "Chinese flute music",
+    "typicalDurationMin": 30
+   },
+   "frequenciesKhz": [
+    15388,
+    20095,
+    20025,
+    18040,
+    19052,
+    11430,
+    14944,
+    15890,
+    8169,
+    8300,
+    9276,
+    13974
+   ],
+   "scheduleSummary": "Five numbered programs (#1–#5) aimed at different parts of East Asia (per priyom). Each broadcast starts on the hour and is repeated on the half hour before a frequency change. Message sets are replaced weekly at 00:00 UTC on Sunday. Priyom's late-2026 calendar shows daily activity around 00:00–03:00 and 10:00–15:00 UTC.",
+   "history": "In 1995 some listeners heard it call itself a 'Channel Four' station in Taipei on 8300 kHz. In 2002 it invited letters from listeners, and one was told by email that it was the 'Star Star Radio Station'. Wikipedia says it transmits from the Guanyin site of the military Voice of Han broadcaster. The AM variant V13a, used for training, starts messages with 0313.",
+   "sources": [
+    {
+     "name": "Priyom – V13",
+     "url": "https://priyom.org/number-stations/other/v13"
+    },
+    {
+     "name": "Wikipedia – Star Star Broadcasting Station",
+     "url": "https://en.wikipedia.org/wiki/Star_Star_Broadcasting_Station"
+    }
+   ]
+  },
+  {
+   "id": "V28",
+   "nickname": "The Parrot",
+   "aliases": [],
+   "category": "other",
+   "language": "ko",
+   "mode": "voice",
+   "voice": "male",
+   "status": "active",
+   "years": "2015–present",
+   "attribution": "North Korean; most likely a military station rather than an intelligence one (unconfirmed)",
+   "country": "North Korea",
+   "summary": "A North Korean station on which live male and female operators read content in Korean twice a day. Its weak, drifting AM signal rarely reaches beyond South Korea and Japan.",
+   "format": {
+    "description": "Read live rather than from recordings. Operations are sloppy: start times are approximate, transmitters drift or hop to nearby frequencies mid-broadcast, and room noise and operator changes are audible. Several different transmissions sometimes run at once, and a related Morse signal, modulated as AM audio on the same transmitters, turns up from time to time.",
+    "callup": null,
+    "preamble": null,
+    "messageStart": null,
+    "groupSize": null,
+    "groupsRepeated": null,
+    "messageRepeated": null,
+    "ending": null,
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    3050,
+    3277,
+    3505
+   ],
+   "scheduleSummary": "Two broadcasts daily, one in the Korean morning and one in the Korean evening, on shifting frequencies between about 2900 and 5300 kHz. In early 2025 it was regularly heard at 21:00 UTC near 3050 kHz.",
+   "history": "First heard in November 2015, then often around 13:30 UTC on 3277 kHz. Around 2017 it used about 09:00 and 21:00 UTC, mostly in the 3030–3080, 3505, 4480–4500 and 5230–5280 kHz ranges.",
+   "sources": [
+    {
+     "name": "Priyom – V28",
+     "url": "https://priyom.org/number-stations/other/v28"
+    }
+   ]
+  },
+  {
+   "id": "V32",
+   "nickname": null,
+   "aliases": [],
+   "category": "other",
+   "language": "fa",
+   "mode": "voice",
+   "voice": "male",
+   "status": "active",
+   "years": "2026–present",
+   "attribution": "Unconfirmed. Priyom traced the transmitter to a US military facility in Böblingen near Stuttgart and names the CIA as a likely but speculative operator; Wikipedia lists competing theories (Western intelligence, an exiled opposition group, or a psychological operation)",
+   "country": "United States (transmitting from Germany)",
+   "summary": "A Persian-language station that came on air on 28 February 2026, about twelve hours after the first strikes of the 2026 Iran war. It sends six fixed-length messages per broadcast, apparently for recipients inside Iran during the internet blackout.",
+   "format": {
+    "description": "Each broadcast has six messages of exactly 20 minutes, two hours in all. A message starts with 'tavajjoh' (attention) said three times, then two 5-digit header groups, then 181 single 5-digit groups, padded with silence to the full 20 minutes. Fixed counts and lengths are thought to hide how much real traffic there is. Until mid-March 2026 the reading was human-sounding and loosely grouped; from 18 March an automated voice read clean 5-digit groups.",
+    "callup": "tavajjoh tavajjoh tavajjoh {HDR1} {HDR2}",
+    "preamble": null,
+    "messageStart": "Tavajjoh (attention), three times",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": false,
+    "ending": null,
+    "intervalSignal": "None; early broadcasts carried 620/925 Hz dual-tone beeps, the plain-text warning of an L3Harris Falcon military radio",
+    "typicalDurationMin": 120
+   },
+   "frequenciesKhz": [
+    7910,
+    7842
+   ],
+   "scheduleSummary": "Daily at 02:00 and 18:00 UTC on 7910 kHz, with the 18:00 broadcast repeating the 02:00 one. Full-strength broadcasts stopped after 25 March 2026; since April only very weak transmissions have been reported.",
+   "history": "First logged at 18:00 UTC on 28 February 2026 on 7910 kHz; ENIGMA 2000 assigned V32 on 3 March. Iran's 'bubble' jammer appeared from 4 March, and the station moved to 7842 kHz on 6 March before returning to 7910 kHz on 18 March. Windows 10 system sounds leaked into broadcasts on 7 and 9 March 2026.",
+   "sources": [
+    {
+     "name": "Priyom – V32",
+     "url": "https://priyom.org/number-stations/other/v32"
+    },
+    {
+     "name": "Wikipedia – V32 (numbers station)",
+     "url": "https://en.wikipedia.org/wiki/V32_(numbers_station)"
+    },
+    {
+     "name": "Wikipedia – Numbers station",
+     "url": "https://en.wikipedia.org/wiki/Numbers_station"
+    }
+   ]
+  },
+  {
+   "id": "M01",
+   "nickname": null,
+   "aliases": [],
+   "category": "morse",
+   "language": null,
+   "mode": "morse",
+   "voice": "none",
+   "status": "active",
+   "years": "1970s–present",
+   "attribution": "Unknown Russian operator",
+   "country": "Russia",
+   "summary": "A long-running Russian Morse station that sends a fixed 30-group message several times a week. Its keying has uneven gaps from manual input, and every mark combines a 1000 Hz and a 2000 Hz tone.",
+   "format": {
+    "description": "The 3-digit ID is keyed for about four minutes. Then a 3-figure group of unknown purpose and the group count are each sent twice, 'BT BT', the 5-figure groups each sent twice, 'BT BT', the 3-figure group and count twice again, and '0 0 0'. Zero is sent as a single dash (T); keying runs at roughly 15–25 WPM. Small variations, such as more BTs or none, are common.",
+    "callup": "{ID} {ID} {ID} (about 4 minutes)",
+    "preamble": null,
+    "messageStart": "{NNN} {NNN} {GC} {GC} BT BT",
+    "groupSize": 5,
+    "groupsRepeated": true,
+    "messageRepeated": false,
+    "ending": "BT BT {NNN} {NNN} {GC} {GC} 0 0 0",
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    5475,
+    5020,
+    7115,
+    5320,
+    4490,
+    9566,
+    6260,
+    6510
+   ],
+   "scheduleSummary": "Tuesday and Thursday at 18:00 and 20:00, Saturday at 15:00 and Sunday at 07:00 UTC (priyom's calendar also lists 07:15 weekend slots), with no daylight-saving shift. The ID changes with the season: 197 November–February, 025 May–August, 463 in the other months.",
+   "history": "Heard since the 1970s, when it had many more schedules and message lengths. It settled on about six transmissions a week in the early 2000s; until 2003 the last week of each month used a special format, M01a.",
+   "sources": [
+    {
+     "name": "Priyom – M01",
+     "url": "https://priyom.org/number-stations/morse/m01"
+    }
+   ]
+  },
+  {
+   "id": "M12",
+   "nickname": null,
+   "aliases": [],
+   "category": "morse",
+   "language": null,
+   "mode": "morse",
+   "voice": "none",
+   "status": "active",
+   "years": "pre-2007–present",
+   "attribution": "Russian 7 operator: believed to be a major Russian intelligence agency",
+   "country": "Russia",
+   "summary": "The Morse-code mode of the 'Russian 7' operator, sending the E07/V07 layout in CW. It runs many schedules from Moscow and, for Pacific slots, from Khabarovsk.",
+   "format": {
+    "description": "Same structure as E07 in Morse: the ID three times looped for about two minutes, the message count, the identifier and group count pair sent twice, single 5-figure groups, and '000 000' to finish. A null ends with '000' after the call-up. The intro and outro are keyed more slowly than the message, and zero is a single dash (T).",
+    "callup": "{ID} {ID} {ID}",
+    "preamble": null,
+    "messageStart": "{MC} {NNN} {GC} {NNN} {GC}",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": false,
+    "ending": "000 000",
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    12195,
+    13409,
+    11526,
+    12135,
+    11452,
+    10627,
+    11564,
+    10487,
+    9319
+   ],
+   "scheduleSummary": "Most schedules are twice weekly, as three transmissions 20 minutes apart moving 1–2 MHz each time; the third is skipped for nulls, and frequencies change about monthly. Late 2026 shows slots on every day of the week, the busiest at 19:00/19:20/19:40 UTC.",
+   "history": "Around 2007 M12 and XPA swapped some schedules, and in October 2020 a busy M12 schedule was converted to XPA. On Pacific broadcasts, audio from the Khabarovsk station Radio Vostok Rossii has been heard modulating the carrier.",
+   "sources": [
+    {
+     "name": "Priyom – M12",
+     "url": "https://priyom.org/number-stations/morse/m12"
+    },
+    {
+     "name": "Priyom – Russian 7 operator",
+     "url": "https://priyom.org/number-stations/operators/russian-7"
+    }
+   ]
+  },
+  {
+   "id": "M14",
+   "nickname": null,
+   "aliases": [
+    "M24 (high-speed versions)"
+   ],
+   "category": "morse",
+   "language": null,
+   "mode": "morse",
+   "voice": "none",
+   "status": "active",
+   "years": null,
+   "attribution": "Russian 6 operator: an unidentified Russian intelligence agency (believed)",
+   "country": "Russia",
+   "summary": "The Morse mode of the 'Russian 6' operator, matching the E06/S06 voice layout. In late 2026 it runs on the operator's weekday Pacific network.",
+   "format": {
+    "description": "The ID is sent three times for about four minutes. Each message: the ID once, the message number twice, the group count twice, '= =', the 5-figure groups each sent twice, '= =', number and count twice again. The broadcast closes with '00000'. Several keying speeds are used, and zero is a single dash.",
+    "callup": "{ID} {ID} {ID}",
+    "preamble": null,
+    "messageStart": "{ID} {NNN} {NNN} {GC} {GC} = =",
+    "groupSize": 5,
+    "groupsRepeated": true,
+    "messageRepeated": false,
+    "ending": "00000",
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    12211,
+    10243
+   ],
+   "scheduleSummary": "Late 2026: Pacific weekday network, Monday–Friday 05:00 and 05:20 UTC on 12211/10243 kHz, plus occasional sporadic slots.",
+   "history": "Shared a weekly slot with F06 (alternating weeks) until September 2015. Broadcasts from the former Smolensk site used MCW rather than the usual ICW. In March 2024 M14 and E06 briefly shared one cycle under ID 262.",
+   "sources": [
+    {
+     "name": "Priyom – M14",
+     "url": "https://priyom.org/number-stations/morse/m14"
+    },
+    {
+     "name": "Priyom – Russian 6 operator",
+     "url": "https://priyom.org/number-stations/operators/russian-6"
+    }
+   ]
+  },
+  {
+   "id": "M23",
+   "nickname": null,
+   "aliases": [],
+   "category": "morse",
+   "language": null,
+   "mode": "morse",
+   "voice": "none",
+   "status": "active",
+   "years": null,
+   "attribution": "Unknown; transmitter placed in France (possibly near Paris) by direction finding",
+   "country": "France",
+   "summary": "A very slow Morse station of uncertain origin and purpose, direction-found to France. Priyom notes it is not a typical numbers station even though it carries an ENIGMA designator.",
+   "format": {
+    "description": "Most broadcasts are just a 3-digit group repeated for ten minutes or more, ending abruptly. The rare traffic broadcasts send the ID for about ten minutes, then '=' with the group count twice and another '=', single 5-figure groups, the repeat marker '= ? ?', the preamble and message again, and 'AR AR'.",
+    "callup": "{ID} {ID} {ID} … (about 10 minutes)",
+    "preamble": null,
+    "messageStart": "= {GC} {GC} =",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": true,
+    "ending": "AR AR",
+    "intervalSignal": null,
+    "typicalDurationMin": 10
+   },
+   "frequenciesKhz": null,
+   "scheduleSummary": "No lasting schedules: it occupies a time slot for a few days, then stops without warning and shows up elsewhere.",
+   "history": null,
+   "sources": [
+    {
+     "name": "Priyom – M23",
+     "url": "https://priyom.org/number-stations/morse/m23"
+    }
+   ]
+  },
+  {
+   "id": "F01",
+   "nickname": null,
+   "aliases": [],
+   "category": "digital",
+   "language": null,
+   "mode": "digital",
+   "voice": "none",
+   "status": "active",
+   "years": null,
+   "attribution": "Russian 6 operator: an unidentified Russian intelligence agency (believed)",
+   "country": "Russia",
+   "summary": "An FSK data mode of the 'Russian 6' operator that standard RTTY (ITA2) decoders can read. It carries 5-digit groups, some with headers using the same link IDs as Russian diplomatic traffic.",
+   "format": {
+    "description": "200 baud FSK with a 500 Hz shift (5 data bits, 1.5 stop bits). Messages are 5-digit groups; a null is a single 00000 group. The last group of a real message joins a 2-digit serial number (counting 01–99 and wrapping) to a 3-digit group count, and a single 00000 follows. Some schedules open with a 5-group header. The content loops automatically for about seven minutes.",
+    "callup": null,
+    "preamble": "'RYRYRY' test text before each transmission",
+    "messageStart": null,
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": true,
+    "ending": "{SS}{GCC} serial/count group, then 00000",
+    "intervalSignal": null,
+    "typicalDurationMin": 7
+   },
+   "frequenciesKhz": [
+    13370,
+    11538,
+    10614,
+    9128,
+    7546,
+    5113,
+    11129,
+    9082,
+    7344,
+    12177,
+    10671,
+    8024
+   ],
+   "scheduleSummary": "Two or three identical transmissions 10 minutes apart, moving 1–3 MHz; traffic is usually rerun the next day. Late 2026: Pacific weekday slots at 02:30/02:40/02:50 and 10:15/10:25/10:35 UTC, plus Monday and Friday slots aimed at North America.",
+   "history": "Sent from Moscow, Orenburg, Chita and Havana, Cuba. On 1 June 2016 an F01 null was sent by mistake on an F06 schedule.",
+   "sources": [
+    {
+     "name": "Priyom – F01",
+     "url": "https://priyom.org/number-stations/digital/f01"
+    },
+    {
+     "name": "Priyom – Russian 6 operator",
+     "url": "https://priyom.org/number-stations/operators/russian-6"
+    }
+   ]
+  },
+  {
+   "id": "F06",
+   "nickname": null,
+   "aliases": [],
+   "category": "digital",
+   "language": null,
+   "mode": "digital",
+   "voice": "none",
+   "status": "active",
+   "years": null,
+   "attribution": "Russian 6 operator: an unidentified Russian intelligence agency (believed)",
+   "country": "Russia",
+   "summary": "The main high-speed FSK mode of the 'Russian 6' operator. Its 5-group headers reuse link IDs seen on Russian diplomatic circuits, which suggests embassies are among the recipients.",
+   "format": {
+    "description": "200 baud FSK with a 1000 Hz shift. Each message opens with a 5-group header; most start with 11166, read as an urgent text message. A null is the header followed by three 00000 groups; real messages end with a serial-number/group-count group and zero padding. The content loops automatically for about seven minutes.",
+    "callup": null,
+    "preamble": "ASCII '464646' test string, 10 minutes before the first transmission",
+    "messageStart": "5-group header, usually starting 11166",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": true,
+    "ending": "{SS}{GCC} serial/count group, then zero padding",
+    "intervalSignal": null,
+    "typicalDurationMin": 7
+   },
+   "frequenciesKhz": [
+    17532,
+    16351,
+    14428,
+    8138,
+    10541,
+    8113,
+    6791,
+    8183,
+    6839,
+    5264
+   ],
+   "scheduleSummary": "Three identical transmissions 10 minutes apart, moving 1–3 MHz, with traffic rerun the next day. Many weekly slots; late 2026 examples include Monday, Tuesday and Friday 01:00/01:10/01:20 UTC on 17532/16351/14428 kHz.",
+   "history": "On some schedules part of each message is encrypted with a key reused all year, which priyom argues cannot be one-time-pad encryption. F06 and M14 shared an alternating-week slot until September 2015.",
+   "sources": [
+    {
+     "name": "Priyom – F06",
+     "url": "https://priyom.org/number-stations/digital/f06"
+    },
+    {
+     "name": "Priyom – Russian 6 operator",
+     "url": "https://priyom.org/number-stations/operators/russian-6"
+    }
+   ]
+  },
+  {
+   "id": "F06a",
+   "nickname": null,
+   "aliases": [],
+   "category": "digital",
+   "language": null,
+   "mode": "digital",
+   "voice": "none",
+   "status": "active",
+   "years": null,
+   "attribution": "Russian 6 operator: an unidentified Russian intelligence agency (believed)",
+   "country": "Russia",
+   "summary": "A file-transfer variant of F06: instead of a stream of digit groups it delivers a named file, usually unidentified binary data and sometimes a text telegram.",
+   "format": {
+    "description": "Same 200 baud / 1000 Hz FSK as F06. The payload starts with a small binary header (file length, an 8-character file name, extension and CRC-32), then the file, then padding. Known payloads include unidentified binary files and ASCII 5-letter or 5-digit telegrams.",
+    "callup": null,
+    "preamble": null,
+    "messageStart": null,
+    "groupSize": null,
+    "groupsRepeated": null,
+    "messageRepeated": null,
+    "ending": null,
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    17532,
+    16351,
+    14428,
+    8138,
+    18331,
+    19816,
+    14971,
+    17654
+   ],
+   "scheduleSummary": "Three identical transmissions 15 minutes apart (rather than F06's 10), and every slot is rerun the next day on identical times and frequencies. Late 2026 has slots on every day of the week, e.g. Monday/Tuesday 14:00/14:15/14:30 UTC.",
+   "history": null,
+   "sources": [
+    {
+     "name": "Priyom – F06a",
+     "url": "https://priyom.org/number-stations/digital/f06a"
+    }
+   ]
+  },
+  {
+   "id": "F07",
+   "nickname": null,
+   "aliases": [],
+   "category": "digital",
+   "language": null,
+   "mode": "digital",
+   "voice": "none",
+   "status": "active",
+   "years": "2022–present (tests since 2013)",
+   "attribution": "Russian 7 operator: believed to be a major Russian intelligence agency",
+   "country": "Russia",
+   "summary": "A newer 'Russian 7' digital mode built on five parallel 16-tone MFSK channels. It is thought to be one waveform of a proprietary modem that also produces P07.",
+   "format": {
+    "description": "USB signal whose data sections use five parallel 16-tone MFSK channels at 10 baud and 20 Hz spacing, framed by FSK synchronisation and 250 baud BPSK header sections.",
+    "callup": null,
+    "preamble": null,
+    "messageStart": null,
+    "groupSize": null,
+    "groupsRepeated": null,
+    "messageRepeated": null,
+    "ending": null,
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    13985,
+    13471,
+    12216,
+    11589,
+    10867,
+    10258
+   ],
+   "scheduleSummary": "Twice weekly, six identical transmissions 10 minutes apart, with monthly frequency changes. Late 2026: Tuesday and Thursday 21:00–21:50 UTC (20:00–20:50 during European summer time).",
+   "history": "Heard in occasional on-air tests since 2013; its first regular schedule started in December 2022.",
+   "sources": [
+    {
+     "name": "Priyom – F07",
+     "url": "https://priyom.org/number-stations/digital/f07"
+    }
+   ]
+  },
+  {
+   "id": "P07",
+   "nickname": null,
+   "aliases": [
+    "DP01 (related experimental waveform)"
+   ],
+   "category": "digital",
+   "language": null,
+   "mode": "digital",
+   "voice": "none",
+   "status": "active",
+   "years": "2022–present (tests since 2008)",
+   "attribution": "Russian 7 operator: believed to be a major Russian intelligence agency",
+   "country": "Russia",
+   "summary": "The OFDM-based sibling of F07, run by the 'Russian 7' operator. It is thought to be another waveform of the same proprietary modem.",
+   "format": {
+    "description": "USB signal whose data sections use 8-tone OFDM with QPSK at 62.5 baud and 125 Hz spacing, framed by FSK synchronisation and 250 baud BPSK header sections.",
+    "callup": null,
+    "preamble": null,
+    "messageStart": null,
+    "groupSize": null,
+    "groupsRepeated": null,
+    "messageRepeated": null,
+    "ending": null,
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    9311,
+    9071,
+    8189,
+    7894,
+    7488,
+    6783
+   ],
+   "scheduleSummary": "Twice weekly, six identical transmissions 10 minutes apart, with monthly frequency changes. Late 2026: Wednesday and Sunday 15:00–15:50 UTC (14:00–14:50 during European summer time).",
+   "history": "Heard in occasional tests since 2008 alongside other experimental waveforms; its first regular schedule started in September 2022.",
+   "sources": [
+    {
+     "name": "Priyom – P07",
+     "url": "https://priyom.org/number-stations/digital/p07"
+    }
+   ]
+  },
+  {
+   "id": "XPA",
+   "nickname": null,
+   "aliases": [],
+   "category": "digital",
+   "language": null,
+   "mode": "digital",
+   "voice": "none",
+   "status": "active",
+   "years": "pre-2007–present",
+   "attribution": "Russian 7 operator; priyom's SVR hypothesis rests on one XPA schedule matching the 2011 Anschlag spy case (unconfirmed)",
+   "country": "Russia",
+   "summary": "The original MFSK mode of the 'Russian 7' operator, whose 17 tones map almost one-to-one onto the digits and pauses of the voice format. Priyom ties one of its schedules to the Russian agents arrested in Germany in 2011.",
+   "format": {
+    "description": "17-tone MFSK at 10 baud with 40 Hz spacing. It starts with the 3-digit ID three times and a message count (only once, at the start), then a 5-digit header beginning with 0, a 5-digit field holding the group count minus 3, and single 5-digit groups. Multiple messages are separated by '00000 00000'. A null sends the ID and '000' followed by a fixed set of short groups.",
+    "callup": "{ID} {ID} {ID} {MC}",
+    "preamble": null,
+    "messageStart": "0{HHHH} {GC-3 padded to 5 digits}",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": false,
+    "ending": null,
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    12137,
+    11137,
+    10237,
+    14564,
+    13564,
+    11464,
+    13875,
+    13375,
+    10875
+   ],
+   "scheduleSummary": "Twice weekly, three transmissions 20 minutes apart, moving 1–2 MHz, with monthly frequency changes. Late 2026: Wednesday and Friday 13:10/13:30/13:50 UTC (an hour earlier during European summer time).",
+   "history": "Heidrun and Andreas Anschlag, SVR agents, were arrested in Germany on 18 October 2011 while she was receiving a broadcast. An XPA schedule then running on Tuesdays and Thursdays matched the reported timing, sent only nulls afterwards, and disappeared after 7 June 2012. In October 2020 a busy M12 schedule was converted to XPA.",
+   "sources": [
+    {
+     "name": "Priyom – XPA",
+     "url": "https://priyom.org/number-stations/digital/xpa"
+    },
+    {
+     "name": "Priyom – Russian 7 operator (SVR hypothesis)",
+     "url": "https://priyom.org/number-stations/operators/russian-7#svr-hypothesis"
+    },
+    {
+     "name": "Wikipedia – Numbers station",
+     "url": "https://en.wikipedia.org/wiki/Numbers_station"
+    }
+   ]
+  },
+  {
+   "id": "XPA2",
+   "nickname": null,
+   "aliases": [],
+   "category": "digital",
+   "language": null,
+   "mode": "digital",
+   "voice": "none",
+   "status": "active",
+   "years": "by 2013–present",
+   "attribution": "Russian 7 operator: believed to be a major Russian intelligence agency",
+   "country": "Russia",
+   "summary": "A slower 14-tone MFSK successor to XPA from the 'Russian 7' operator, and one of its busiest modes. Unlike XPA it drops the voice-style call-up and starts directly with the message header.",
+   "format": {
+    "description": "14-tone MFSK at 7.8125 baud with 15.625 Hz spacing. Each message: a 5-digit header beginning with 0, the group count minus 3 padded to five digits, then single 5-digit groups. Multiple messages are separated by '00000 00000'.",
+    "callup": null,
+    "preamble": null,
+    "messageStart": "0{HHHH} {GC-3 padded to 5 digits}",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": false,
+    "ending": null,
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    17431,
+    16279,
+    19587,
+    18375,
+    17432,
+    13431,
+    12131,
+    11431
+   ],
+   "scheduleSummary": "Many twice-weekly schedules, each with three transmissions 20 minutes apart moving 1–2 MHz, and monthly frequency changes. Late 2026 has slots between 06:30 and 17:40 UTC on six days of the week.",
+   "history": "In 2013 an E07 schedule whose long messages kept overrunning its slots was converted to XPA2, and another E07 schedule followed in October 2020.",
+   "sources": [
+    {
+     "name": "Priyom – XPA2",
+     "url": "https://priyom.org/number-stations/digital/xpa2"
+    },
+    {
+     "name": "Priyom – Russian 7 operator",
+     "url": "https://priyom.org/number-stations/operators/russian-7"
+    }
+   ]
+  },
+  {
+   "id": "XPB",
+   "nickname": null,
+   "aliases": [],
+   "category": "digital",
+   "language": null,
+   "mode": "digital",
+   "voice": "none",
+   "status": "active",
+   "years": "2018–present (tests from 2014)",
+   "attribution": "Russian 7 operator: believed to be a major Russian intelligence agency",
+   "country": "Russia",
+   "summary": "A faster 16-tone MFSK mode from the 'Russian 7' operator that grew out of several years of on-air experiments.",
+   "format": {
+    "description": "16-tone MFSK at about 65.79 baud with 175 Hz spacing, in USB.",
+    "callup": null,
+    "preamble": null,
+    "messageStart": null,
+    "groupSize": null,
+    "groupsRepeated": null,
+    "messageRepeated": null,
+    "ending": null,
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    17444,
+    16244,
+    19544,
+    19044,
+    18444,
+    15844
+   ],
+   "scheduleSummary": "Twice weekly, six transmissions 10 minutes apart, moving 1–2 MHz, with monthly frequency changes. Late 2026: Monday, Tuesday, Thursday and Friday 06:00–06:50 UTC, and Tuesday/Friday 13:00–13:50 UTC.",
+   "history": "Its waveform was tested at several baud rates between late 2014 and mid 2018, in long runs repeating every 10 or 20 minutes. The first regular schedule appeared in November 2018 and a second in September 2019.",
+   "sources": [
+    {
+     "name": "Priyom – XPB",
+     "url": "https://priyom.org/number-stations/digital/xpb"
+    }
+   ]
+  },
+  {
+   "id": "F03",
+   "nickname": null,
+   "aliases": [
+    "F03j",
+    "F03l",
+    "F03d",
+    "F03f",
+    "F03i"
+   ],
+   "category": "digital",
+   "language": null,
+   "mode": "digital",
+   "voice": "none",
+   "status": "active",
+   "years": "2014–present",
+   "attribution": "Polish 11 operator: believed Polish military intelligence (Służba Wywiadu Wojskowego)",
+   "country": "Poland",
+   "summary": "The FSK family of the 'Polish 11' operator's custom modem, broadcast on days that match the E11 and S11a voice schedules. Several sub-variants are on air at once.",
+   "format": {
+    "description": "Custom modem bursts in USB. FSK variants run at 100–400 baud with shifts from 200 to 960 Hz; F03j is 4-level FSK. FSK variants begin with a repeating 16-bit word. Each weekday carries its own message, repeated every week until it is replaced at the start of the next month; no null messages are known.",
+    "callup": null,
+    "preamble": "Repeating 16-bit sync word",
+    "messageStart": null,
+    "groupSize": null,
+    "groupsRepeated": null,
+    "messageRepeated": null,
+    "ending": null,
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    4828,
+    21854,
+    18030,
+    20586,
+    13873,
+    6849,
+    15915
+   ],
+   "scheduleSummary": "Twice weekly, two identical transmissions 5 minutes apart, at fixed UTC times, using the operator's seasonal three-frequency sets. Late 2026: F03j and F03l slots mostly between 04:30 and 10:30 UTC on weekdays.",
+   "history": "The operator has been testing this modem since at least early 2014. It followed the older F11 mode, which sent the same traffic as the voice broadcasts and was last heard in December 2018.",
+   "sources": [
+    {
+     "name": "Priyom – Polish 11 digital modes (F03, P03)",
+     "url": "https://priyom.org/number-stations/operators/polish-11/digital-modes"
+    },
+    {
+     "name": "Priyom – Polish 11 operator",
+     "url": "https://priyom.org/number-stations/operators/polish-11"
+    }
+   ]
+  },
+  {
+   "id": "P03",
+   "nickname": null,
+   "aliases": [
+    "P03e",
+    "P03f",
+    "P03g",
+    "P03h",
+    "P03i",
+    "P03j",
+    "P03k",
+    "P03l"
+   ],
+   "category": "digital",
+   "language": null,
+   "mode": "digital",
+   "voice": "none",
+   "status": "active",
+   "years": "2014–present",
+   "attribution": "Polish 11 operator: believed Polish military intelligence (Służba Wywiadu Wojskowego)",
+   "country": "Poland",
+   "summary": "The PSK family of the 'Polish 11' operator's custom modem, the phase-shift counterpart of F03. It shares the same protocol and scheduling habits.",
+   "format": {
+    "description": "BPSK and QPSK variants from 50 to 200 baud, centred about 1000 Hz above the carrier, in USB. PSK variants start with a repeating 4-bit word. Each weekday carries its own message, repeated every week until a monthly change; no nulls are known.",
+    "callup": null,
+    "preamble": "Repeating 4-bit sync word",
+    "messageStart": null,
+    "groupSize": null,
+    "groupsRepeated": null,
+    "messageRepeated": null,
+    "ending": null,
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    7391,
+    7637,
+    5844,
+    6252,
+    6524,
+    21906
+   ],
+   "scheduleSummary": "Twice weekly, two identical transmissions 5 minutes apart, at fixed UTC times on the operator's seasonal frequency sets. Late 2026 shows P03 slots every day, from 04:30 to 19:50 UTC.",
+   "history": "In use since at least early 2014. On 12 October 2018, E11 audio running on other frequencies leaked into a P03b transmission, confirming the shared operator.",
+   "sources": [
+    {
+     "name": "Priyom – Polish 11 digital modes (F03, P03)",
+     "url": "https://priyom.org/number-stations/operators/polish-11/digital-modes"
+    },
+    {
+     "name": "Priyom – Polish 11 operator",
+     "url": "https://priyom.org/number-stations/operators/polish-11"
+    }
+   ]
+  },
+  {
+   "id": "HM01",
+   "nickname": null,
+   "aliases": [],
+   "category": "digital",
+   "language": "es",
+   "mode": "hybrid",
+   "voice": "female",
+   "status": "inactive",
+   "years": "2012–2024 (hibernated since)",
+   "attribution": "Cuban Intelligence Directorate (DGI), per priyom; DGI numbers broadcasts were named in US court cases",
+   "country": "Cuba",
+   "summary": "A Cuban hybrid station: a Spanish-speaking female voice reads message headers, then digital bursts carry encrypted files. It was on air almost all day until its transmitter failed in August 2024, and priyom now lists it as hibernated.",
+   "format": {
+    "description": "The voice first reads a list of six 5-digit headers (about three minutes). After a tone, each header is spoken again and followed by a digital data burst carrying an encrypted file (HamDRM OFDM since mid-2021, RDFT before), about 20 minutes in total. Each header is the last four digits of the file name plus a one-digit age counter.",
+    "callup": "{HDR1} {HDR2} {HDR3} {HDR4} {HDR5} {HDR6}",
+    "preamble": null,
+    "messageStart": "{HDR} spoken, then the data burst",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": false,
+    "ending": null,
+    "intervalSignal": "A tone between the header list and the data section",
+    "typicalDurationMin": 23
+   },
+   "frequenciesKhz": [
+    9065,
+    9155,
+    9240,
+    9330,
+    10345,
+    10715,
+    10860,
+    11435,
+    11462,
+    11530,
+    11635,
+    12180,
+    13435,
+    14375,
+    16180,
+    17480
+   ],
+   "scheduleSummary": "When active: every hour from 16:00 UTC to 10:00 UTC the next day, aired on the hour and again at half past, with the same six messages on every slot. Messages rotated daily, tracked by the counter digit. Off the air since 23 August 2024.",
+   "history": "First heard on 17 November 2012, replacing V02a and SK01. Switched from RDFT to HamDRM in June 2021. Silent during the Hurricane Ian blackout (28 September–5 October 2022). Its transmitter failed for good on 23 August 2024, though a few seconds of HM01 leaked into Radio Habana Cuba as late as February 2026.",
+   "sources": [
+    {
+     "name": "Priyom – HM01",
+     "url": "https://priyom.org/number-stations/digital/hm01"
+    },
+    {
+     "name": "Priyom – DGI operator",
+     "url": "https://priyom.org/number-stations/operators/dgi"
+    },
+    {
+     "name": "Wikipedia – Numbers station",
+     "url": "https://en.wikipedia.org/wiki/Numbers_station"
+    }
+   ]
+  }
+ ]
+}

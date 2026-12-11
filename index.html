@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Numbers Station Simulator</title>
+  <meta name="description" content="A shortwave numbers-station simulator: listen to simulated transmissions, see upcoming real broadcasts from the priyom.org schedule, keep a logbook, and run your own station with one-time pads shared between browsers.">
+  <meta name="theme-color" content="#3e4a40">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%233e4a40'/%3E%3Crect x='8' y='20' width='48' height='18' rx='3' fill='%23f0b955'/%3E%3Cpath d='M30 16v26' stroke='%23c1271f' stroke-width='3'/%3E%3Ccircle cx='20' cy='50' r='5' fill='%23e6e2d3'/%3E%3Ccircle cx='44' cy='50' r='5' fill='%23e6e2d3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  } }
+  </script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#view">Skip to content</a>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="intro-ui" hidden>
+    <p id="intro-caption" aria-live="polite">Loading the radio room…</p>
+    <button type="button" id="skip-intro">Skip intro</button>
+  </div>
+
+  <header class="nameplate">
+    <div class="plate">
+      <h1>Numbers Station Simulator</h1>
+      <p>Shortwave receiver, schedule and logbook</p>
+    </div>
+    <div class="clocks" aria-label="Clocks">
+      <div class="clock clock-utc"><span id="clock-utc">--:--:--</span><small>UTC</small></div>
+      <div class="clock clock-local" id="clock-local-wrap"><span id="clock-local">--:--</span><small>Local</small></div>
+      <button type="button" id="view-toggle" class="quiet view-toggle" aria-pressed="false" title="Switch between the 3D room and the flat 2D view">2D view</button>
+    </div>
+  </header>
+
+  <section class="receiver" aria-label="Receiver">
+    <div class="dial-window">
+      <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Tuning dial. Arrow keys tune 1 kHz, Shift+arrow 0.1 kHz, Page Up and Down 10 kHz.">
+        <svg id="dial-scale" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="needle" id="needle" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="power" class="power" aria-pressed="false"><span class="lamp" aria-hidden="true"></span>Power</button>
+      <div class="sources" role="group" aria-label="Real receivers">
+        <button type="button" id="live-btn" aria-pressed="false" title="Listen to a real KiwiSDR receiver instead of the simulator">KiwiSDR</button>
+        <select id="live-mode" hidden aria-label="KiwiSDR demodulator">
+          <option value="auto">Auto mode</option><option value="am">AM</option><option value="usb">USB</option><option value="lsb">LSB</option><option value="cw">CW</option>
+        </select>
+        <button type="button" id="websdr-btn" class="quiet" title="Open a WebSDR in its own window; it follows this dial">WebSDR ↗</button>
+      </div>
+      <div class="bands" id="bands" role="group" aria-label="Band"></div>
+      <div class="tuning">
+        <button type="button" id="seek-down" class="seek" aria-label="Seek down to the previous station on air">Seek down</button>
+        <label class="freq-readout">
+          <span class="visually-hidden">Frequency in kHz</span>
+          <input id="freq-input" inputmode="decimal" autocomplete="off" spellcheck="false">
+          <span class="unit">kHz</span>
+        </label>
+        <button type="button" id="seek-up" class="seek" aria-label="Seek up to the next station on air">Seek up</button>
+      </div>
+      <div class="knobs">
+        <label>Volume <input type="range" id="vol" min="0" max="1" step="0.01"></label>
+        <label>Static <input type="range" id="noise" min="0" max="1" step="0.01"></label>
+      </div>
+      <div class="smeter" id="smeter" role="meter" aria-label="Signal strength" aria-valuemin="0" aria-valuemax="9">
+        <span class="smeter-bar"></span>
+        <span class="smeter-scale" aria-hidden="true"><i>1</i><i>3</i><i>5</i><i>7</i><i>9</i></span>
+      </div>
+    </div>
+
+    <div class="receiver-lower">
+      <canvas id="waterfall" aria-label="Waterfall display, 15 kHz either side of the dial" role="img"></canvas>
+      <div class="onair" id="onair" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div class="sheet">
+  <nav class="functions" aria-label="Sections">
+    <a href="#/listen" data-view="listen">Listen</a>
+    <a href="#/schedule" data-view="schedule">Schedule</a>
+    <a href="#/log" data-view="log">Logbook</a>
+    <a href="#/stations" data-view="stations">Stations</a>
+    <a href="#/pads" data-view="pads">Pads and networks</a>
+    <a href="#/settings" data-view="settings">Settings</a>
+  </nav>
+
+  <main id="view" tabindex="-1"></main>
+
+  <footer class="colophon">
+    <p>Real-station facts and schedules are summarised from <a href="https://priyom.org" target="_blank" rel="noopener">Priyom.org</a> (CC BY-NC-SA 4.0) and <a href="https://en.wikipedia.org/wiki/Numbers_station" target="_blank" rel="noopener">Wikipedia</a>; broadcaster frequencies from <a href="http://www.eibispace.de/" target="_blank" rel="noopener">EiBi</a> and the broadcasters themselves. Numbers stations you hear in the simulator are imitations synthesized in your browser: their groups are random stand-ins, not real traffic. Broadcasters play their own official internet streams. For the real signals, connect a <a href="http://rx.kiwisdr.com/" target="_blank" rel="noopener">KiwiSDR</a> or open a WebSDR such as the <a href="http://websdr.ewi.utwente.nl:8901/" target="_blank" rel="noopener">University of Twente's</a>.</p>
+    <p>Your logbook, recordings, pads and settings stay in this browser. Nothing is sent anywhere unless you turn on a network's relay. The 3D room loads three.js from jsDelivr.</p>
+  </footer>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <dialog id="modal"></dialog>
+</body>
+</html>

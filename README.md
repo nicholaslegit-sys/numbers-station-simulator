@@ -1,0 +1,75 @@
+# Numbers Station Simulator
+
+A shortwave numbers-station simulator, schedule and logbook that runs entirely in your browser. Sit at a 1960s radio in a 3D room, tune through the static, hear real broadcasters and imitations of real numbers stations, log what you catch, and run your own station with one-time pads that work across browsers and computers.
+
+**Live site:** https://nicholaslegit-sys.github.io/numbers-station-simulator/
+
+## What it does
+
+- **3D radio room.** When the page opens, a man walks in, sits at the desk, switches on the radio and picks up a pen. Then the room is yours. Drag the tuning knob or click the dial to tune, scroll over the radio to fine-tune (Shift for 10 kHz steps), and click the power and band knobs. His pad shows the groups as they are copied. A **2D view** button switches to a flat interface. You can turn the intro or the 3D room off in Settings. Without WebGL the 2D view is used, and with reduced motion the intro is skipped.
+- **Real stations between the static.** About twenty shortwave broadcasters (BBC World Service, China Radio International, Radio Exterior de España, RNZ Pacific, NHK World, Radio Habana Cuba and others) sit on their real frequencies during their real hours. The receiver plays each broadcaster's own official internet stream, filtered and faded like a shortwave signal. Time stations (WWV, WWVH, CHU) are listed too.
+- **Numbers stations.** 36 stations from Priyom's database (E11, S06, V02a, M12, V13, XPA and others) appear on their scheduled frequencies with their real formats, using random groups. Stations, schedule and upcoming transmissions come from Priyom.org and Wikipedia.
+- **Schedule.** Upcoming transmissions for the next days, with countdowns in UTC and local time, reminders, and a watch list.
+- **Logbook, automatic and manual.** What you listen to is logged automatically (station, frequency, mode, time and copied groups). Your own networks' traffic is logged in the background, and watched real stations can be added as "unconfirmed" entries. You can add and edit entries by hand with SINPO, call-up and notes. Exports to CSV, JSON or text.
+- **Real receivers (KiwiSDR and WebSDR).** Connect a KiwiSDR and the radio plays it instead of the simulator. The dial tunes it, the mode follows what is scheduled there, and the meter shows its real signal level. Anything scheduled that you listen to for 30 s or more is logged with its signal level and a WAV recording you can play back or download. The **KiwiSDR monitor** records watched stations when they are due, as long as the page is open. The **WebSDR** button opens a WebSDR (University of Twente by default) in its own window that follows the dial.
+- **Your own station with one-time pads.** Create a network (call-up, schedule, frequency, voice or Morse format), write a message, and it is encrypted with a straddling checkerboard and a one-time pad and sent on air at the next slot. Give the network to another browser or computer and they hear the same broadcast at the same time and can decrypt it.
+
+## One-time pads between browsers
+
+Every browser computes the schedule and the broadcast from the network's settings and the clock, so two browsers with the same settings hear exactly the same transmission. The only things to share are the settings and the pad.
+
+1. **Pads** → **Create a network**. Pick a format, schedule and pad type:
+   - *Seeded* pads are derived from a secret key with HMAC-SHA-256 (1000 pages, small to share).
+   - *Random* pads use the browser's secure random generator (larger to share).
+2. Open the network and choose **Share key**. You get a link, a key text (`NSS1.…`) or a key file. Add a passphrase to seal it with AES-GCM (key from PBKDF2, 310,000 iterations); the other side enters the passphrase when they join.
+3. On the other computer, open the link (or **Pads** → **Join with a station key** and paste the key). They become a receiving station with the same pad.
+4. Write a message and choose **Encrypt and schedule**. On the next slot both browsers broadcast it. The receiver copies the groups and decrypts them under **Traffic**, or by hand with **Decode by hand**.
+
+Messages themselves aren't shared. Both sides compute the slot and its groups. For a message sent outside the schedule, share a **traffic slip** (`NSST1.…`), or turn on the network's **relay**, which posts encrypted groups through an ntfy-compatible server (ntfy.sh by default). Pages are used once: the first group of every message is the page number, and the sender never reuses a page.
+
+The pad is the key. Anyone with the share link (and passphrase) can read the traffic. This is a simulator and a teaching tool, not a secure messaging system.
+
+## KiwiSDR and WebSDR limits
+
+- **KiwiSDR.** This site is served over https, and browsers don't let an https page open a plain `ws://` connection. Most KiwiSDRs only speak plain http, so they can only stream here if their owner put them behind an https address (for example `https://sdr.shortwave.am/`). For the others, the KiwiSDR button opens the receiver's own page tuned to your frequency, and you log by hand. Some operators also allow only their own web page; those disconnect third-party apps after about 10 s, and the site tells you so. Each connection uses one of the receiver's few channels, so please disconnect when you're done, and keep the monitor to the stations you actually want. Find receivers at [rx.kiwisdr.com](http://rx.kiwisdr.com/).
+- **WebSDR.** WebSDR's audio can't be used inside other sites (its licence forbids that), so WebSDRs open in their own window. On WebSDRs that support it (Twente does), that window follows the dial. Logging from a WebSDR is manual.
+
+## Running it locally
+
+No build step and no dependencies. Serve the folder with any static server:
+
+```bash
+python3 -m http.server 8080
+```
+
+Then open http://localhost:8080. Plain-http KiwiSDRs work locally, because the page isn't https.
+
+```bash
+npm test
+```
+
+runs the unit tests (one-time pad, checkerboard, sharing tokens, schedules, broadcaster hours, KiwiSDR frames) with Node 22's built-in test runner.
+
+### Layout
+
+| Path | What |
+| --- | --- |
+| `index.html`, `css/style.css` | The page |
+| `js/app.js` | Start-up, routing, background jobs |
+| `js/scene3d.js` | The 3D room and intro (three.js from jsDelivr) |
+| `js/receiver.js`, `js/audio.js` | Tuning, dial, waterfall, Web Audio radio |
+| `js/kiwi.js`, `js/live.js` | KiwiSDR client, live listening, recordings, monitor, WebSDR window |
+| `js/core/` | Pads, checkerboard, sharing, station formats, schedules |
+| `js/views/` | Listen, Stations, Schedule, Log, Pads, Settings |
+| `data/` | Stations, schedule, upcoming transmissions, broadcasters |
+| `scripts/fetch-upcoming.mjs` | Mirrors Priyom's public event feed into `data/upcoming.json` (daily GitHub Action) |
+
+## Data and credits
+
+- Station profiles, schedules and upcoming transmissions are summarised from **[Priyom.org](https://priyom.org)**, licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), and from Wikipedia's [numbers station](https://en.wikipedia.org/wiki/Numbers_station) articles. Priyom's work makes this possible. If you hear something new, report it to them, not here.
+- Broadcaster frequencies and hours come from the broadcasters' own schedules and [EiBi](http://www.eibispace.de/). The audio streams belong to the broadcasters and are played from their official URLs.
+- Recordings and logs stay in your browser. The site sends nothing anywhere except: the stream you tune to, a KiwiSDR you connect, a relay you turn on, and three.js and hls.js from jsDelivr.
+
+## Licence
+
+Code: [MIT](LICENSE). The data in `data/` keeps its source licences (see [data/LICENSE.md](data/LICENSE.md)): Priyom-derived data is CC BY-NC-SA 4.0, non-commercial.
