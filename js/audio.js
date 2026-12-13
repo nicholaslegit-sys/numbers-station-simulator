@@ -203,6 +203,7 @@ export class Radio {
       this.ctx.createMediaElementSource(this.streamEl).connect(this.streamGain);
     }
     const el = this.streamEl;
+    el.loop = !!b.loop; // closed stations: a short archive clip, over and over
     el.onerror = () => { if (this.streamUrl === url) this.onStreamError?.(b); };
     try {
       if (b.streamType === 'hls' && !el.canPlayType('application/vnd.apple.mpegurl')) {

@@ -72,7 +72,7 @@ export function profileForStation(st) {
     mode: 'voice',
     lang: langOf(st.language),
     voice: st.voice === 'male' ? 'male' : 'female',
-    interval: f.intervalSignal && !/^none/i.test(f.intervalSignal) ? (st.id.startsWith('E03') ? 'tones' : 'musicbox') : 'none',
+    interval: f.intervalSignal && !/^none/i.test(f.intervalSignal) ? (st.id.startsWith('E03') ? 'tones' : /gong|chime/i.test(f.intervalSignal) ? 'chime' : 'musicbox') : 'none',
     callupRepeats: 4,
     groupRepeat: !!f.groupsRepeated,
     messageRepeat: f.messageRepeated !== false,
@@ -187,11 +187,14 @@ export function windowAt(hours, t) {
   return null;
 }
 
-/** Broadcasters on air at t. Without a live receiver only those with a stream make a sound. */
+/**
+ * Broadcasters on air at t. Without a live receiver only those with a stream make a sound.
+ * Closed ones (an archive clip on their old frequency) only exist in the simulator, never on a real receiver.
+ */
 export function broadcastersOnAir(t, all = false) {
   const out = [];
   for (const b of catalog.broadcasters) {
-    if (!all && !b.stream) continue;
+    if (all ? b.closed : !b.stream) continue;
     const w = windowAt(b.hoursUtc, t);
     if (!w) continue;
     out.push({

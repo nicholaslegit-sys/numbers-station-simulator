@@ -519,6 +519,9 @@ dialog .note { color: var(--ink); }
 .sources { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .sources select { font: inherit; font-size: var(--s-xs); padding: 5px 6px; border-radius: var(--r-key); background: var(--bakelite); color: var(--dial-ink); border: 1px solid #8e846b; }
 #live-btn[aria-pressed="true"] { background: var(--needle); color: #fff; border-color: #7d140f; box-shadow: 0 0 10px rgba(193, 39, 31, 0.5); }
+.recording { margin: 12px 0 0; }
+.recording figcaption { font-size: var(--s-sm); margin-bottom: 6px; }
+.recording audio { width: 100%; }
 .rec-player { width: 100%; margin-top: 10px; }
 
 /* ---------- 3D room ---------- */

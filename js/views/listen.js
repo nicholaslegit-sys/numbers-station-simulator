@@ -79,12 +79,14 @@ export function tick() {
 function row(x, live) {
   const freqs = (x.freqs?.length ? x.freqs : [x.freq]).filter((f) => f != null);
   const end = live && x.kind !== 'net' ? x.start + contentOf(x).script.duration : x.end;
-  const kind = x.kind === 'net' ? '<span class="badge badge-net">Your network</span>' : x.kind === 'demo' ? '<span class="badge badge-sim">Sample</span>' : x.kind === 'broadcast' ? '<span class="badge badge-live">Broadcaster</span>' : '';
+  const kind = x.kind === 'net' ? '<span class="badge badge-net">Your network</span>' : x.kind === 'demo' ? '<span class="badge badge-sim">Sample</span>' : x.kind === 'broadcast' ? (x.broadcaster.closed ? '<span class="badge badge-sim">Closed station</span>' : '<span class="badge badge-live">Broadcaster</span>') : '';
   const allDay = x.continuous && x.kind !== 'broadcast';
+  const closed = x.broadcaster?.closed;
+  const when = closed ? `Archive<small>${esc(x.broadcaster.yearsOnAir || '')}</small>` : `${allDay ? '24/7' : fmtUTC(x.start)}<small>${allDay ? 'marker' : state.settings.showLocal ? esc(fmtLocal(x.start)) : 'UTC'}</small>`;
   return `<li class="${live ? 'live' : ''}">
-    <div class="when">${allDay ? '24/7' : fmtUTC(x.start)}<small>${allDay ? 'marker' : state.settings.showLocal ? esc(fmtLocal(x.start)) : 'UTC'}</small></div>
+    <div class="when">${when}</div>
     <div class="what"><b>${esc(titleOf(x))}</b> ${kind}
-      <div class="sub"><span>${freqs.length ? `${freqs.map(fmtKhz).join(', ')} kHz` : 'Frequency not known yet'}</span>${x.mode ? `<span>${esc(x.mode)}</span>` : ''}<span class="countdown" data-count="${x.start}" data-end="${allDay ? 0 : end}">${allDay ? 'around the clock' : ''}</span></div>
+      <div class="sub"><span>${freqs.length ? `${freqs.map(fmtKhz).join(', ')} kHz` : 'Frequency not known yet'}</span>${x.mode ? `<span>${esc(x.mode)}</span>` : ''}<span class="countdown" data-count="${x.start}" data-end="${allDay || closed ? 0 : end}">${allDay ? 'around the clock' : closed ? 'archive recording' : ''}</span></div>
     </div>
     <div class="acts">${freqs.slice(0, 2).map((f) => `<button type="button" data-act="tune" data-freq="${f}">Tune ${fmtKhz(f)}</button>`).join('')}</div>
   </li>`;

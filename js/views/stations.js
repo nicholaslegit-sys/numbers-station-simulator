@@ -23,7 +23,7 @@ export function render(el, param) {
           <input type="search" id="sq" placeholder="Search stations" aria-label="Search stations" value="${esc(q)}" style="width:100%">
           <label><input type="checkbox" id="sinactive" ${showInactive ? 'checked' : ''}> Include inactive</label>
         </div>
-        <div id="sindex"></div>
+        <div id="sindex" class="station-index"></div>
       </nav>
       <article id="sdetail"></article>
     </div>`;
@@ -90,6 +90,10 @@ function drawDetail(id) {
         ${fact('Voice', s.voice && s.voice !== 'none' ? s.voice : null)}
       </dl>
       <p class="prose">${esc(s.summary || '')}</p>
+      ${s.recording ? `<figure class="recording">
+        <figcaption><b>Hear the real station:</b> ${esc(s.recording.what)}. ${esc(s.recording.license)}, ${esc(s.recording.author)}, from <a href="${esc(s.recording.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>.</figcaption>
+        <audio controls preload="none" src="${esc(s.recording.url)}"></audio>
+      </figure>` : ''}
     </div>
 
     <div class="panel">

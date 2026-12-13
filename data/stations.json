@@ -1,7 +1,7 @@
 {
  "about": "Reference data for the Numbers Station Simulator. Descriptions are original summaries written for this project from the sources listed per station.",
  "license": "CC BY-NC-SA 4.0 (derived from priyom.org, which is CC BY-NC-SA 4.0; facts also checked against Wikipedia, CC BY-SA 4.0)",
- "retrieved": "2026-12-11",
+ "retrieved": "2026-12-13",
  "sources": [
   {
    "name": "Priyom.org",
@@ -10,6 +10,10 @@
   {
    "name": "Wikipedia: Numbers station",
    "url": "https://en.wikipedia.org/wiki/Numbers_station"
+  },
+  {
+   "name": "Wikimedia Commons: numbers station recordings",
+   "url": "https://commons.wikimedia.org/wiki/Category:Numbers_stations"
   }
  ],
  "stations": [
@@ -272,7 +276,14 @@
      "name": "Wikipedia – Numbers station",
      "url": "https://en.wikipedia.org/wiki/Numbers_station"
     }
-   ]
+   ],
+   "recording": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4a/Poacher.ogg/Poacher.ogg.mp3",
+    "page": "https://commons.wikimedia.org/wiki/File:Poacher.ogg",
+    "what": "a short, noisy clip of a transmission, recorded in 2007",
+    "license": "Public domain",
+    "author": "Oona Räisänen"
+   }
   },
   {
    "id": "E03a",
@@ -313,7 +324,14 @@
      "name": "Wikipedia – Cherry Ripe (numbers station)",
      "url": "https://en.wikipedia.org/wiki/Cherry_Ripe_(numbers_station)"
     }
-   ]
+   ],
+   "recording": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bf/Cherry_Ripe_%28number_station%29.ogg/Cherry_Ripe_%28number_station%29.ogg.mp3",
+    "page": "https://commons.wikimedia.org/wiki/File:Cherry_Ripe_(number_station).ogg",
+    "what": "a recording of a transmission",
+    "license": "CC0 1.0",
+    "author": "Chrumps"
+   }
   },
   {
    "id": "E05",
@@ -435,6 +453,64 @@
    ]
   },
   {
+   "id": "E09",
+   "nickname": "Magnetic Fields",
+   "aliases": [],
+   "category": "english",
+   "language": "en",
+   "mode": "voice",
+   "voice": "female",
+   "status": "inactive",
+   "years": "1995–1997",
+   "attribution": "Unknown agency; believed to have originated from a North African country",
+   "country": "Unknown (believed North Africa)",
+   "summary": "A short-lived English-language station that wrapped its numbers in five minutes of Jean-Michel Jarre's synthesizer music at each end. It ran alongside an Arabic-language sister station, V08, and was notorious for starting late or not showing up at all.",
+   "format": {
+    "description": "A live female announcer. About five minutes of 'Magnetic Fields – Part 1' opens the broadcast, followed by the call-up, a message of single 5-digit groups, the words 'Again, again', the whole message a second time, and another five minutes of the same music to close.",
+    "callup": "Forty-four dee, forty-four dee",
+    "preamble": "'Magnetic Fields – Part 1' by Jean-Michel Jarre, about 5 minutes",
+    "messageStart": null,
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": true,
+    "ending": "'Magnetic Fields – Part 1' played again for about 5 minutes",
+    "intervalSignal": "'Magnetic Fields – Part 1' from Jean-Michel Jarre's 1981 album Les Chants Magnétiques",
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    6645,
+    11290
+   ],
+   "scheduleSummary": "Two schedules: Mondays at 18:00 UTC on 6645 kHz and Saturdays at 08:20 UTC on 11290 kHz (each ±5 kHz), shifted an hour later in winter. Operation was erratic, with late or missing broadcasts.",
+   "history": "First heard in February 1995, E09 often repeated the same message for months; its first message ran from February to May 1995. It was last reported in July 1997, after which V08 sometimes borrowed the Magnetic Fields music as its own intro, confusing listeners.",
+   "sources": [
+    {
+     "name": "Priyom – E09",
+     "url": "https://priyom.org/number-stations/english/e09"
+    },
+    {
+     "name": "Priyom – English stations",
+     "url": "https://priyom.org/number-stations/english"
+    },
+    {
+     "name": "Priyom – V08",
+     "url": "https://priyom.org/number-stations/other/v08"
+    },
+    {
+     "name": "Wikipedia – Numbers station",
+     "url": "https://en.wikipedia.org/wiki/Numbers_station"
+    },
+    {
+     "name": "Wikipedia – Interval signal",
+     "url": "https://en.wikipedia.org/wiki/Interval_signal"
+    },
+    {
+     "name": "Wikipedia – The Conet Project",
+     "url": "https://en.wikipedia.org/wiki/The_Conet_Project"
+    }
+   ]
+  },
+  {
    "id": "G02",
    "nickname": "Swedish Rhapsody",
    "aliases": [
@@ -522,6 +598,105 @@
      "url": "https://priyom.org/number-stations/operators/russian-6"
     }
    ]
+  },
+  {
+   "id": "G01",
+   "nickname": "Tyrolean Music Station",
+   "aliases": [],
+   "category": "german",
+   "language": "de",
+   "mode": "voice",
+   "voice": "male",
+   "status": "inactive",
+   "years": "unknown–1975",
+   "attribution": "French external intelligence agency SDECE (Service de Documentation Extérieure et de Contre-Espionnage), predecessor of the DGSE",
+   "country": "France (transmitting from the Chartres area)",
+   "summary": "A German-language station run by French intelligence that preceded its traffic with Tyrolean yodeling records, a long silent carrier and a music-box rendition of The Internationale. Besides number groups, it sometimes read out cryptic everyday sentences as coded messages.",
+   "format": {
+    "description": "From 11:30 UTC, about ten minutes of Tyrolean songs from a Franzl Lang record, then a silent carrier until 11:55, then a music-box loop of the chorus of 'The Internationale', played faster in the last minute. At 12:00 a male announcer read out German names used as recipient codenames, then called each one again and read a short message (about a dozen 5-figure groups) introduced by 'Achtung' and closed with 'Ende'. Variant G01b interrupted the music with coded plain-language sentences.",
+    "callup": "German names read out as recipient codenames",
+    "preamble": "Tyrolean songs (11:30–11:40 UTC), silent carrier until 11:55, then a music-box loop of the chorus of 'The Internationale' until 12:00",
+    "messageStart": "Achtung (repeated)",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": false,
+    "ending": "Ende",
+    "intervalSignal": "Tyrolean songs and yodeling, followed by the chorus of 'The Internationale' on a music box",
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    6425,
+    6660
+   ],
+   "scheduleSummary": "Saturdays and Sundays at 11:30 UTC, simultaneously on 6425 kHz and a second channel around 6660 kHz (sources variously give 6640, 6650, 6660, 6665 or 6675 kHz). A lesser-known schedule possibly ran Monday and Friday evenings at 18:30 UTC on lower frequencies.",
+   "history": "Operations were sloppy, with rewinding tapes, clicks and coughing audible on air. The station went silent in 1975, a few days after the French magazine Interférences revealed that SDECE ran it from near Chartres.",
+   "sources": [
+    {
+     "name": "Priyom – G01",
+     "url": "https://priyom.org/number-stations/german/g01"
+    },
+    {
+     "name": "Priyom – German stations",
+     "url": "https://priyom.org/number-stations/german"
+    },
+    {
+     "name": "Wikipedia – The Conet Project",
+     "url": "https://en.wikipedia.org/wiki/The_Conet_Project"
+    }
+   ]
+  },
+  {
+   "id": "G03",
+   "nickname": "Gongs or Chimes",
+   "aliases": [],
+   "category": "german",
+   "language": "de",
+   "mode": "voice",
+   "voice": "female",
+   "status": "inactive",
+   "years": "unknown–1990",
+   "attribution": "East German National People's Army (NVA)",
+   "country": "East Germany (German Democratic Republic)",
+   "summary": "An East German military station that opened each broadcast with a taped clock chime before an automated woman read paired five-figure groups. It fell silent in the months before German reunification.",
+   "format": {
+    "description": "Automated female voice. A clock-gong interval signal for about five minutes, then a call-up of 'Achtung', a 5-figure recipient ID, 'Trennung' and the group count, repeated for five minutes and listing more recipients when needed. Each message then repeats the call-up and reads paired 5-figure groups, closing with 'Ende'.",
+    "callup": "Achtung {ID5} Trennung {COUNT}",
+    "preamble": "Clock gongs for about 5 minutes, then the call-up repeated for 5 minutes",
+    "messageStart": "Achtung {ID5} Trennung {COUNT}",
+    "groupSize": 5,
+    "groupsRepeated": true,
+    "messageRepeated": false,
+    "ending": "Ende",
+    "intervalSignal": "Clock gongs played from a tape that had stretched with age",
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    3258,
+    5410
+   ],
+   "scheduleSummary": "Daily every half hour from 18:00 to 23:00 on 3258 kHz, and Saturdays at 10:00 on 5410 kHz (from Langley Pierce's 1994 book Intercepting Numbers Stations).",
+   "history": "G03 was transmitted from Zeesen and remotely controlled from Wernsdorf. It was last heard in May 1990, shortly before German unification.",
+   "sources": [
+    {
+     "name": "Priyom – G03",
+     "url": "https://priyom.org/number-stations/german/g03"
+    },
+    {
+     "name": "Priyom – German stations",
+     "url": "https://priyom.org/number-stations/german"
+    },
+    {
+     "name": "Wikimedia Commons – Gong numbers station.ogg",
+     "url": "https://commons.wikimedia.org/wiki/File:Gong_numbers_station.ogg"
+    }
+   ],
+   "recording": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/15/Gong_numbers_station.ogg/Gong_numbers_station.ogg.mp3",
+    "page": "https://commons.wikimedia.org/wiki/File:Gong_numbers_station.ogg",
+    "license": "Public domain",
+    "author": "unknown (via Simon Mason)",
+    "what": "'The Gong', an East German station with an eight-chime clock opening, recorded around 1988; Commons doesn't give its designator, but it matches G03"
+   }
   },
   {
    "id": "S06",
@@ -622,209 +797,45 @@
    ]
   },
   {
-   "id": "S28",
-   "nickname": "The Buzzer",
-   "aliases": [
-    "UVB-76",
-    "UZB-76",
-    "MDZhB",
-    "ZhUOZ",
-    "ANVF",
-    "NZhTI",
-    "Zhuzhzhalka"
-   ],
-   "category": "noise",
-   "language": "ru",
-   "mode": "noise",
-   "voice": "male",
-   "status": "active",
-   "years": "1970s–present",
-   "attribution": "Russian military command network (Leningrad Military District): the accepted explanation, not officially confirmed; not an intelligence numbers station",
-   "country": "Russia",
-   "summary": "A Russian military channel on 4625 kHz that buzzes day and night and occasionally breaks for live voice messages in Russian. It is often called a numbers station, but priyom files it with military stations.",
-   "format": {
-    "description": "When idle, a buzzing channel marker keeps the frequency occupied. Traffic is read live in Russian by male or female operators. Most messages are 'Monolith' type: a 4-character recipient callsign, a 5-digit group, then one or more code words each followed by two 4-digit groups. The shorter 'Uzor' type (code word plus one 4-digit group) and 'Komanda' commands have not been used on this channel since about 2022–2023.",
-    "callup": "{CALLSIGN} {GROUP5} {CODEWORD} {NNNN} {NNNN}",
-    "preamble": null,
-    "messageStart": null,
-    "groupSize": 4,
-    "groupsRepeated": null,
-    "messageRepeated": null,
-    "ending": null,
-    "intervalSignal": "A buzz about 1.2 s long, repeating roughly 21–34 times a minute (Wikipedia); a longer, steadier marker replaced it on 14 March 2026 (priyom)",
-    "typicalDurationMin": null
-   },
-   "frequenciesKhz": [
-    4625
-   ],
-   "scheduleSummary": "The marker runs 24 hours a day. Messages can come at any time but mostly fall in weekday daytime, Moscow time (UTC+3).",
-   "history": "Reported since the 1970s, with the oldest surviving recording from 1982; before 1990 the marker was a short high tone every two seconds. It served the Moscow Military District from Povarovo until September 2010, then the Western Military District and, since February 2024, the Leningrad Military District. Its collective callsign changed from UZB76 to MDZhB (2010), ZhUOZ (2015), ANVF (2019) and NZhTI (December 2020).",
-   "sources": [
-    {
-     "name": "Priyom – The Buzzer",
-     "url": "https://priyom.org/military-stations/russia/the-buzzer"
-    },
-    {
-     "name": "Priyom – Russian military message format",
-     "url": "https://priyom.org/military-stations/russia/message-format"
-    },
-    {
-     "name": "Wikipedia – UVB-76",
-     "url": "https://en.wikipedia.org/wiki/UVB-76"
-    }
-   ],
-   "continuous": true,
-   "continuousFreqsKhz": [
-    4625
-   ]
-  },
-  {
-   "id": "S30",
-   "nickname": "The Pip",
-   "aliases": [
-    "Kaplya",
-    "8S1Shch",
-    "JVB1"
-   ],
-   "category": "noise",
-   "language": "ru",
-   "mode": "noise",
-   "voice": "male",
-   "status": "active",
-   "years": "1986–present",
-   "attribution": "Russian military command network of the Southern Military District, run from the 72nd Communication Hub 'Akatsiya' near Rostov-on-Don (believed)",
-   "country": "Russia",
-   "summary": "A Russian military marker station for the Southern Military District that sends short pips day and night, broken by live Russian voice traffic. It switches between a daytime and a nighttime frequency.",
-   "format": {
-    "description": "Two message types. Reception checks start with 'dlya' (for), list about ten 4-character callsigns, ask 'kak slyshno' (how do you hear me) twice and end with 'priyom' (over). Monolith messages go to the collective callsign JVB1 (ЙВБ1) or to individual units, using a code word plus digit groups. Some traffic is also relayed on extra frequencies without the marker.",
-    "callup": "Dlya {CS1} {CS2} … {CS10}, kak slyshno, kak slyshno? Priyom",
-    "preamble": null,
-    "messageStart": "Dlya (for)",
-    "groupSize": null,
-    "groupsRepeated": null,
-    "messageRepeated": null,
-    "ending": "Priyom (over)",
-    "intervalSignal": "Short beeps at about 50 per minute (Wikipedia); a lower-tone pip since 23 February 2024 (priyom)",
-    "typicalDurationMin": null
-   },
-   "frequenciesKhz": [
-    5448,
-    3756
-   ],
-   "scheduleSummary": "5448 kHz by day and 3756 kHz by night; the switch times move with the seasons (all quoted in Moscow time, UTC+3). A 'dlya' reception check usually comes between 18:00 and 19:00 MSK.",
-   "history": "Before 1986 its frequencies carried 'Kolos', a voice alert network of the North Caucasus Military District; a marker generator was then added so receiving units could tune in. The collective callsign 8S1Shch was used for over ten years before being changed at the start of 2021. Monolith messages on the Pip have typically been followed a few minutes later by one on the Squeaky Wheel.",
-   "sources": [
-    {
-     "name": "Priyom – The Pip",
-     "url": "https://priyom.org/military-stations/russia/the-pip"
-    },
-    {
-     "name": "Wikipedia – The Pip",
-     "url": "https://en.wikipedia.org/wiki/The_Pip"
-    }
-   ],
-   "continuous": true,
-   "continuousFreqsKhz": [
-    5448,
-    3756
-   ]
-  },
-  {
-   "id": "S32",
-   "nickname": "The Squeaky Wheel",
-   "aliases": [
-    "Skripucheye Koleso",
-    "XSW (2000–2005 designation)"
-   ],
-   "category": "noise",
-   "language": "ru",
-   "mode": "noise",
-   "voice": "female",
-   "status": "active",
-   "years": "c. 2000–present",
-   "attribution": "Russian military command network of the Southern Military District near Rostov-on-Don (believed; exact site unconfirmed)",
-   "country": "Russia",
-   "summary": "A Russian military marker station closely tied to the Pip, serving the Southern Military District. It also mirrors its voice traffic in Morse on separate frequencies.",
-   "format": {
-    "description": "Reception checks begin with 'dlya' (for) and list callsigns made of a word plus a number, ask 'kak slyshno' (how do you hear me) twice and end with 'priyom' (over). Monolith messages go to the collective callsign Alfa-45 or to individual units and are repeated in Morse on 5361 kHz under the callsign VZFY.",
-    "callup": "Dlya {WORD-NN} {WORD-NN} …, kak slyshno, kak slyshno? Priyom",
-    "preamble": null,
-    "messageStart": "Dlya (for)",
-    "groupSize": null,
-    "groupsRepeated": null,
-    "messageRepeated": null,
-    "ending": "Priyom (over)",
-    "intervalSignal": "A two-tone 'squeak' until 2008, then two short tones in sequence; a low-tone pip since 17 August 2023",
-    "typicalDurationMin": null
-   },
-   "frequenciesKhz": [
-    5367,
-    3363.5,
-    5361,
-    4108
-   ],
-   "scheduleSummary": "Voice on 5367 kHz by day and 3363.5 kHz at night (USB); Morse on 5361 kHz by day and 4108 kHz at night. Switch times shift with the seasons and are quoted in Moscow time.",
-   "history": "ENIGMA labelled it XSW from 2000 to 2005, before any voice was heard, and later S32. On 9 May 2019 its operator started reading a message that had just aired on the Pip before correcting herself, confirming that it relays Pip traffic. Its signal is often weak in Central Europe.",
-   "sources": [
-    {
-     "name": "Priyom – The Squeaky Wheel",
-     "url": "https://priyom.org/military-stations/russia/the-squeaky-wheel"
-    },
-    {
-     "name": "Wikipedia – The Squeaky Wheel",
-     "url": "https://en.wikipedia.org/wiki/The_Squeaky_Wheel"
-    }
-   ],
-   "continuous": true,
-   "continuousFreqsKhz": [
-    5367,
-    3363.5
-   ]
-  },
-  {
-   "id": "V02a",
-   "nickname": "Atención",
-   "aliases": [
-    "Cuban Lady"
-   ],
-   "category": "other",
-   "language": "es",
+   "id": "S02",
+   "nickname": "Drums and Trumpets",
+   "aliases": [],
+   "category": "slavic",
+   "language": "bg",
    "mode": "voice",
    "voice": "female",
    "status": "inactive",
-   "years": "1997–2012 (sporadic until 2019)",
-   "attribution": "Cuban Intelligence Directorate (DGI); Cuban 'Atención' broadcasts were cited in US espionage prosecutions (confirmed)",
-   "country": "Cuba",
-   "summary": "The Spanish-language voice of Cuba's intelligence service, opening with 'Atención' and three message headers. Cuban numbers broadcasts of this kind were central evidence in US spy trials, including the Wasp Network ('Cuban Five') case.",
+   "years": "unknown–1996",
+   "attribution": "Bulgarian intelligence",
+   "country": "Bulgaria",
+   "summary": "A Bulgarian-language station that announced itself with a fanfare of drums and trumpets before reading its message twice. An hour before some broadcasts, a separate signal played the opening bars of 'Il Silenzio', nicknamed the Bugle.",
    "format": {
-    "description": "'Atención' plus three 5-digit message headers, looped for about three minutes. Each message then gives its header five times followed by 150 single 5-digit groups. 'Final' said three times ends the broadcast. Only the first four digits of a header mattered; the fifth was 1 or 2.",
-    "callup": "Atención {HDR1} {HDR2} {HDR3}",
-    "preamble": null,
-    "messageStart": "{HDR} said five times",
+    "description": "Automated female voice in Bulgarian. About five minutes of drums and trumpets, then 'Nomer' with a number and 'Grupi' with the group count, each said twice, then the message as paired 5-figure groups. The number and count are given again and the message is read a second time as single groups, ending with 'Kray'.",
+    "callup": "Nomer {NN} (twice)",
+    "preamble": "Drums and trumpets for about 5 minutes",
+    "messageStart": "Grupi {COUNT} (twice)",
     "groupSize": 5,
-    "groupsRepeated": false,
-    "messageRepeated": false,
-    "ending": "Final (×3)",
-    "intervalSignal": null,
+    "groupsRepeated": true,
+    "messageRepeated": true,
+    "ending": "Kray",
+    "intervalSignal": "Drums and trumpets",
     "typicalDurationMin": null
    },
    "frequenciesKhz": [
-    7555
+    4740,
+    5500,
+    6675
    ],
-   "scheduleSummary": "After 2012 it appeared only sporadically on the Tuesday/Thursday 20:00 UTC slot of its Morse sister M08a, and stopped when M08a went quiet after February 2019.",
-   "history": "Replaced the earlier V02 format in 1997 and was superseded by the hybrid HM01 in November 2012. US prosecutors in the 1998–2001 Wasp Network case said the spies decoded orders from the 'Atención' station; it was the first numbers station publicly accused in court of sending orders to spies.",
+   "scheduleSummary": "In 1995 there was one schedule: the 9th of each month at 19:30 UTC while CET daylight saving time applied, otherwise 20:30 UTC, on 4740 kHz.",
+   "history": "An hour before the 1995 broadcasts, the first bars of 'Il Silenzio' were played; listeners called this 'the Bugle' (ENIGMA X01). On variant S02a it came right before the broadcast instead. S02 was last heard in 1996.",
    "sources": [
     {
-     "name": "Priyom – V02a",
-     "url": "https://priyom.org/number-stations/other/v02a"
+     "name": "Priyom – S02",
+     "url": "https://priyom.org/number-stations/slavic/s02"
     },
     {
-     "name": "Priyom – DGI operator",
-     "url": "https://priyom.org/number-stations/operators/dgi"
-    },
-    {
-     "name": "Wikipedia – Numbers station (Atención spy case)",
-     "url": "https://en.wikipedia.org/wiki/Numbers_station#Atenci%C3%B3n_spy_case"
+     "name": "Priyom – Slavic stations",
+     "url": "https://priyom.org/number-stations/slavic"
     }
    ]
   },
@@ -1019,6 +1030,216 @@
    ]
   },
   {
+   "id": "V02a",
+   "nickname": "Atención",
+   "aliases": [
+    "Cuban Lady"
+   ],
+   "category": "other",
+   "language": "es",
+   "mode": "voice",
+   "voice": "female",
+   "status": "inactive",
+   "years": "1997–2012 (sporadic until 2019)",
+   "attribution": "Cuban Intelligence Directorate (DGI); Cuban 'Atención' broadcasts were cited in US espionage prosecutions (confirmed)",
+   "country": "Cuba",
+   "summary": "The Spanish-language voice of Cuba's intelligence service, opening with 'Atención' and three message headers. Cuban numbers broadcasts of this kind were central evidence in US spy trials, including the Wasp Network ('Cuban Five') case.",
+   "format": {
+    "description": "'Atención' plus three 5-digit message headers, looped for about three minutes. Each message then gives its header five times followed by 150 single 5-digit groups. 'Final' said three times ends the broadcast. Only the first four digits of a header mattered; the fifth was 1 or 2.",
+    "callup": "Atención {HDR1} {HDR2} {HDR3}",
+    "preamble": null,
+    "messageStart": "{HDR} said five times",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": false,
+    "ending": "Final (×3)",
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    7555
+   ],
+   "scheduleSummary": "After 2012 it appeared only sporadically on the Tuesday/Thursday 20:00 UTC slot of its Morse sister M08a, and stopped when M08a went quiet after February 2019.",
+   "history": "Replaced the earlier V02 format in 1997 and was superseded by the hybrid HM01 in November 2012. US prosecutors in the 1998–2001 Wasp Network case said the spies decoded orders from the 'Atención' station; it was the first numbers station publicly accused in court of sending orders to spies.",
+   "sources": [
+    {
+     "name": "Priyom – V02a",
+     "url": "https://priyom.org/number-stations/other/v02a"
+    },
+    {
+     "name": "Priyom – DGI operator",
+     "url": "https://priyom.org/number-stations/operators/dgi"
+    },
+    {
+     "name": "Wikipedia – Numbers station (Atención spy case)",
+     "url": "https://en.wikipedia.org/wiki/Numbers_station#Atenci%C3%B3n_spy_case"
+    }
+   ]
+  },
+  {
+   "id": "V01",
+   "nickname": "Ciocârlia",
+   "aliases": [
+    "The Skylark"
+   ],
+   "category": "other",
+   "language": "ro",
+   "mode": "voice",
+   "voice": "male",
+   "status": "inactive",
+   "years": "unknown–soon after 1989",
+   "attribution": "Romanian intelligence (Priyom); Wikipedia names the Securitate",
+   "country": "Romania",
+   "summary": "Romania's communist-era spy station, which opened with the Romanian folk tune Ciocârlia ('The Skylark') before men read number groups from tape. It signed off with the word 'Terminat' and went silent soon after the 1989 revolution.",
+   "format": {
+    "description": "Pre-recorded tapes with live male voices in Romanian. The Ciocârlia tune plays twice, then a 5-digit header whose first digit is always 0 and whose next two give the group count, then the message as single 5-figure groups, ending with 'Terminat' three times. With no traffic, only the tune and 'Terminat' were sent.",
+    "callup": "{HEADER5}: first digit always 0, next two digits give the group count",
+    "preamble": "The Ciocârlia tune, played twice",
+    "messageStart": "5-digit header",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": false,
+    "ending": "Terminat (three times)",
+    "intervalSignal": "Ciocârlia ('The Skylark'), a Romanian folk tune",
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    3885,
+    4585,
+    5185,
+    5425,
+    5835,
+    5889,
+    6824,
+    6840,
+    7385,
+    8170
+   ],
+   "scheduleSummary": "As listed in Simon Mason's 1991 book Secret Signals: 00:00 UTC on 5425, 04:00 on 6824 and 18:00 on 5889 kHz, with several frequencies in parallel at 19:00, 20:00, 21:00 and 22:00 UTC (5425 kHz appearing in most slots).",
+   "history": "The broadcasts were pre-recorded and played back from tape. The station stopped soon after the Romanian revolution of 1989.",
+   "sources": [
+    {
+     "name": "Priyom – V01",
+     "url": "https://priyom.org/number-stations/other/v01"
+    },
+    {
+     "name": "Priyom – Other stations",
+     "url": "https://priyom.org/number-stations/other"
+    },
+    {
+     "name": "Wikipedia – Ciocârlia (Romanian folk tune)",
+     "url": "https://en.wikipedia.org/wiki/Ciocârlia_(Romanian_folk_tune)"
+    },
+    {
+     "name": "Wikipedia – The Conet Project",
+     "url": "https://en.wikipedia.org/wiki/The_Conet_Project"
+    },
+    {
+     "name": "Wikimedia Commons – V01 Ciocârlia numbers station with interval signal and message.ogg",
+     "url": "https://commons.wikimedia.org/wiki/File:V01_Ciocârlia_numbers_station_with_interval_signal_and_message.ogg"
+    }
+   ],
+   "recording": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a1/V01_Cioc%C3%A2rlia_numbers_station_with_interval_signal_and_message.ogg/V01_Cioc%C3%A2rlia_numbers_station_with_interval_signal_and_message.ogg.mp3",
+    "page": "https://commons.wikimedia.org/wiki/File:V01_Ciocârlia_numbers_station_with_interval_signal_and_message.ogg",
+    "license": "Public domain",
+    "author": "a member of ENIGMA",
+    "what": "the identification tune and a message, recorded before 1991"
+   }
+  },
+  {
+   "id": "V15",
+   "nickname": null,
+   "aliases": [],
+   "category": "other",
+   "language": "ko",
+   "mode": "voice",
+   "voice": "female",
+   "status": "inactive",
+   "years": "2016–2020",
+   "attribution": "North Korea; aired as a programme on the domestic broadcaster Pyongyang Broadcasting Station",
+   "country": "North Korea",
+   "summary": "North Korea's revived numbers broadcast, presented on state radio as homework assignments for university students. It made world news when it returned in 2016 and fell silent in 2020.",
+   "format": {
+    "description": "A female Korean announcer. Schedule-specific music, then a recipient introduction (a 3-digit agent number and a school subject such as mathematics, chemistry or physics). Then 'Let's call the problem', a list of page and exercise numbers (pages 100–999, exercises 10–100), 'I call it again', the list a second time, and 'That is all'.",
+    "callup": "3-digit agent number plus a school subject",
+    "preamble": "Schedule-specific musical introduction",
+    "messageStart": "문제를부르겠습니다 (munjeleul buleu gessseubnida, 'Let's call the problem')",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": true,
+    "ending": "이상입니다 (i-sangibnida, 'That is all')",
+    "intervalSignal": "Schedule-specific musical introduction",
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    657,
+    3320,
+    6400
+   ],
+   "scheduleSummary": "Weekly until 27 June 2019; afterwards heard only on 19 September 2019, 9 November 2019, 7 March 2020 and 12 March 2020. Schedules moved 30 minutes earlier in UTC when North Korea returned to UTC+9 on 5 May 2018. Also carried on FM from 21 December 2016.",
+   "history": "Before the June 2000 inter-Korean summit, Pyongyang Broadcasting Station carried coded messages in a different format. Priyom dates the revived V15's first broadcast to 23 June 2016 (Wikipedia says July 2016, after a 16-year hiatus), a revival South Korea's Ministry of Unification criticised. It has not been heard since 12 March 2020.",
+   "sources": [
+    {
+     "name": "Priyom – V15",
+     "url": "https://priyom.org/number-stations/other/v15"
+    },
+    {
+     "name": "Priyom – Other stations",
+     "url": "https://priyom.org/number-stations/other"
+    },
+    {
+     "name": "Wikipedia – Numbers station",
+     "url": "https://en.wikipedia.org/wiki/Numbers_station"
+    }
+   ]
+  },
+  {
+   "id": "V30",
+   "nickname": "The Lighthouse",
+   "aliases": [],
+   "category": "other",
+   "language": "vi",
+   "mode": "voice",
+   "voice": null,
+   "status": "inactive",
+   "years": "2010–2016",
+   "attribution": "Unknown agency; Priyom lists the location as Vietnam",
+   "country": "Vietnam",
+   "summary": "A Vietnamese-language station that called 'the lighthouse' with four-digit numbers and repeated the same message, sometimes for months or years. A Morse sister station, M97, often went out shortly before it.",
+   "format": {
+    "description": "Voices changed over its life: first live or pre-recorded male and female readers, sometimes with traffic noise in the background, later an automated voice. A call to 'the lighthouse' with a 4-digit number, 'private message', a key group and the group count, then the 5-figure groups, ending with a second call to the lighthouse using a different number. The whole message was repeated several times.",
+    "callup": "Sơn Ca gọi Hải Đăng {ID4} ('Sơn Ca is calling the lighthouse {ID4}')",
+    "preamble": "Tin nhắn ('private message'), key {KEY5}, Số nhóm ('number of groups') {COUNT}",
+    "messageStart": "Nội dung của đầu: ('Contents of the message:')",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": true,
+    "ending": "Sơn Ca gọi Hải Đăng {ID4} (a different 4-digit number from the call-up)",
+    "intervalSignal": null,
+    "typicalDurationMin": 30
+   },
+   "frequenciesKhz": [
+    10255
+   ],
+   "scheduleSummary": "One erratic schedule at 16:00 UTC on 10255 kHz that did not always transmit. The transmitting computer's clock ran fast, so the start crept a few seconds earlier each day, as early as 15:54, until it was reset. M97 was noted around 15:00 UTC on 10375 kHz and often preceded it.",
+   "history": "First heard on 21 February 2010 and last heard on 6 May 2016. It was the voice counterpart of the Morse station M97, which went silent on the same date.",
+   "sources": [
+    {
+     "name": "Priyom – V30",
+     "url": "https://priyom.org/number-stations/other/v30"
+    },
+    {
+     "name": "Priyom – Other stations",
+     "url": "https://priyom.org/number-stations/other"
+    },
+    {
+     "name": "Priyom – M97",
+     "url": "https://priyom.org/number-stations/morse/m97"
+    }
+   ]
+  },
+  {
    "id": "M01",
    "nickname": null,
    "aliases": [],
@@ -1187,6 +1408,77 @@
     {
      "name": "Priyom – M23",
      "url": "https://priyom.org/number-stations/morse/m23"
+    }
+   ]
+  },
+  {
+   "id": "M40",
+   "nickname": null,
+   "aliases": [],
+   "category": "morse",
+   "language": null,
+   "mode": "morse",
+   "voice": null,
+   "status": "inactive",
+   "years": "unknown–2003",
+   "attribution": "Transmitted from North Korea; former agent Kim Hyon-hui described using it in her memoir",
+   "country": "North Korea",
+   "summary": "A busy North Korean Morse station that sent five-figure group messages many times a day on seasonally changing frequencies. Former agent Kim Hyon-hui, whose 1987 case Priyom lists among espionage cases involving numbers stations, described using it in her memoir.",
+   "format": {
+    "description": "Morse at 20 words per minute, with zero sent as a single dash. 'VVV' and a 'CQ' call (3-digit station ID plus 3-digit recipient ID), each sent three times and repeated for about five minutes. Then 'HR', the group count, 'BT BT', single 5-figure groups and 'AR AR'. After 'RPT RPT' the message is sent again with the recipient ID alone, and the broadcast ends 'SK SK'.",
+    "callup": "VVV VVV VVV CQ {STATION3}.{RECIPIENT3} (x3), repeated for about 5 minutes",
+    "preamble": "HR HR {COUNT} {COUNT}",
+    "messageStart": "BT BT",
+    "groupSize": 5,
+    "groupsRepeated": false,
+    "messageRepeated": true,
+    "ending": "AR AR, then after the repeat SK SK",
+    "intervalSignal": null,
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    4600,
+    4660,
+    4670,
+    4700,
+    5150,
+    5190,
+    5200,
+    5210,
+    5535,
+    5590,
+    5650,
+    5670,
+    5810,
+    5900,
+    6425,
+    6630,
+    6750,
+    6870,
+    7400,
+    8110,
+    8210,
+    8620,
+    8880,
+    10620,
+    12300,
+    12948,
+    16100
+   ],
+   "scheduleSummary": "In 1999: most schedules ran daily between 14:00 and 17:30 UTC, sent on the hour and repeated 30 minutes later, on frequencies that changed with the season. Other slots: 'CQ 466' at 06:30 Tuesday to Thursday, 'CQ 747' at 09:00, 10:00 and 20:00 on 10620 kHz and at 09:30, 10:30 and 20:30 on 12948 kHz, and 'CQ 616' at 23:00 and 23:30 on the 4th, 5th, 20th and 21st of the month. Only IDs 747 and 515 were audible in Europe.",
+   "history": "M40 transmitted very often while active, and its regular broadcasts ceased in October 2003. In the Japanese edition of her memoir, Kim Hyon-hui describes using it as a North Korean agent.",
+   "sources": [
+    {
+     "name": "Priyom – M40",
+     "url": "https://priyom.org/number-stations/morse/m40"
+    },
+    {
+     "name": "Priyom – Morse stations",
+     "url": "https://priyom.org/number-stations/morse"
+    },
+    {
+     "name": "Priyom – Number Stations",
+     "url": "https://priyom.org/number-stations"
     }
    ]
   },
@@ -1731,6 +2023,166 @@
      "name": "Wikipedia – Numbers station",
      "url": "https://en.wikipedia.org/wiki/Numbers_station"
     }
+   ]
+  },
+  {
+   "id": "S28",
+   "nickname": "The Buzzer",
+   "aliases": [
+    "UVB-76",
+    "UZB-76",
+    "MDZhB",
+    "ZhUOZ",
+    "ANVF",
+    "NZhTI",
+    "Zhuzhzhalka"
+   ],
+   "category": "noise",
+   "language": "ru",
+   "mode": "noise",
+   "voice": "male",
+   "status": "active",
+   "years": "1970s–present",
+   "attribution": "Russian military command network (Leningrad Military District): the accepted explanation, not officially confirmed; not an intelligence numbers station",
+   "country": "Russia",
+   "summary": "A Russian military channel on 4625 kHz that buzzes day and night and occasionally breaks for live voice messages in Russian. It is often called a numbers station, but priyom files it with military stations.",
+   "format": {
+    "description": "When idle, a buzzing channel marker keeps the frequency occupied. Traffic is read live in Russian by male or female operators. Most messages are 'Monolith' type: a 4-character recipient callsign, a 5-digit group, then one or more code words each followed by two 4-digit groups. The shorter 'Uzor' type (code word plus one 4-digit group) and 'Komanda' commands have not been used on this channel since about 2022–2023.",
+    "callup": "{CALLSIGN} {GROUP5} {CODEWORD} {NNNN} {NNNN}",
+    "preamble": null,
+    "messageStart": null,
+    "groupSize": 4,
+    "groupsRepeated": null,
+    "messageRepeated": null,
+    "ending": null,
+    "intervalSignal": "A buzz about 1.2 s long, repeating roughly 21–34 times a minute (Wikipedia); a longer, steadier marker replaced it on 14 March 2026 (priyom)",
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    4625
+   ],
+   "scheduleSummary": "The marker runs 24 hours a day. Messages can come at any time but mostly fall in weekday daytime, Moscow time (UTC+3).",
+   "history": "Reported since the 1970s, with the oldest surviving recording from 1982; before 1990 the marker was a short high tone every two seconds. It served the Moscow Military District from Povarovo until September 2010, then the Western Military District and, since February 2024, the Leningrad Military District. Its collective callsign changed from UZB76 to MDZhB (2010), ZhUOZ (2015), ANVF (2019) and NZhTI (December 2020).",
+   "sources": [
+    {
+     "name": "Priyom – The Buzzer",
+     "url": "https://priyom.org/military-stations/russia/the-buzzer"
+    },
+    {
+     "name": "Priyom – Russian military message format",
+     "url": "https://priyom.org/military-stations/russia/message-format"
+    },
+    {
+     "name": "Wikipedia – UVB-76",
+     "url": "https://en.wikipedia.org/wiki/UVB-76"
+    }
+   ],
+   "continuous": true,
+   "continuousFreqsKhz": [
+    4625
+   ]
+  },
+  {
+   "id": "S30",
+   "nickname": "The Pip",
+   "aliases": [
+    "Kaplya",
+    "8S1Shch",
+    "JVB1"
+   ],
+   "category": "noise",
+   "language": "ru",
+   "mode": "noise",
+   "voice": "male",
+   "status": "active",
+   "years": "1986–present",
+   "attribution": "Russian military command network of the Southern Military District, run from the 72nd Communication Hub 'Akatsiya' near Rostov-on-Don (believed)",
+   "country": "Russia",
+   "summary": "A Russian military marker station for the Southern Military District that sends short pips day and night, broken by live Russian voice traffic. It switches between a daytime and a nighttime frequency.",
+   "format": {
+    "description": "Two message types. Reception checks start with 'dlya' (for), list about ten 4-character callsigns, ask 'kak slyshno' (how do you hear me) twice and end with 'priyom' (over). Monolith messages go to the collective callsign JVB1 (ЙВБ1) or to individual units, using a code word plus digit groups. Some traffic is also relayed on extra frequencies without the marker.",
+    "callup": "Dlya {CS1} {CS2} … {CS10}, kak slyshno, kak slyshno? Priyom",
+    "preamble": null,
+    "messageStart": "Dlya (for)",
+    "groupSize": null,
+    "groupsRepeated": null,
+    "messageRepeated": null,
+    "ending": "Priyom (over)",
+    "intervalSignal": "Short beeps at about 50 per minute (Wikipedia); a lower-tone pip since 23 February 2024 (priyom)",
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    5448,
+    3756
+   ],
+   "scheduleSummary": "5448 kHz by day and 3756 kHz by night; the switch times move with the seasons (all quoted in Moscow time, UTC+3). A 'dlya' reception check usually comes between 18:00 and 19:00 MSK.",
+   "history": "Before 1986 its frequencies carried 'Kolos', a voice alert network of the North Caucasus Military District; a marker generator was then added so receiving units could tune in. The collective callsign 8S1Shch was used for over ten years before being changed at the start of 2021. Monolith messages on the Pip have typically been followed a few minutes later by one on the Squeaky Wheel.",
+   "sources": [
+    {
+     "name": "Priyom – The Pip",
+     "url": "https://priyom.org/military-stations/russia/the-pip"
+    },
+    {
+     "name": "Wikipedia – The Pip",
+     "url": "https://en.wikipedia.org/wiki/The_Pip"
+    }
+   ],
+   "continuous": true,
+   "continuousFreqsKhz": [
+    5448,
+    3756
+   ]
+  },
+  {
+   "id": "S32",
+   "nickname": "The Squeaky Wheel",
+   "aliases": [
+    "Skripucheye Koleso",
+    "XSW (2000–2005 designation)"
+   ],
+   "category": "noise",
+   "language": "ru",
+   "mode": "noise",
+   "voice": "female",
+   "status": "active",
+   "years": "c. 2000–present",
+   "attribution": "Russian military command network of the Southern Military District near Rostov-on-Don (believed; exact site unconfirmed)",
+   "country": "Russia",
+   "summary": "A Russian military marker station closely tied to the Pip, serving the Southern Military District. It also mirrors its voice traffic in Morse on separate frequencies.",
+   "format": {
+    "description": "Reception checks begin with 'dlya' (for) and list callsigns made of a word plus a number, ask 'kak slyshno' (how do you hear me) twice and end with 'priyom' (over). Monolith messages go to the collective callsign Alfa-45 or to individual units and are repeated in Morse on 5361 kHz under the callsign VZFY.",
+    "callup": "Dlya {WORD-NN} {WORD-NN} …, kak slyshno, kak slyshno? Priyom",
+    "preamble": null,
+    "messageStart": "Dlya (for)",
+    "groupSize": null,
+    "groupsRepeated": null,
+    "messageRepeated": null,
+    "ending": "Priyom (over)",
+    "intervalSignal": "A two-tone 'squeak' until 2008, then two short tones in sequence; a low-tone pip since 17 August 2023",
+    "typicalDurationMin": null
+   },
+   "frequenciesKhz": [
+    5367,
+    3363.5,
+    5361,
+    4108
+   ],
+   "scheduleSummary": "Voice on 5367 kHz by day and 3363.5 kHz at night (USB); Morse on 5361 kHz by day and 4108 kHz at night. Switch times shift with the seasons and are quoted in Moscow time.",
+   "history": "ENIGMA labelled it XSW from 2000 to 2005, before any voice was heard, and later S32. On 9 May 2019 its operator started reading a message that had just aired on the Pip before correcting herself, confirming that it relays Pip traffic. Its signal is often weak in Central Europe.",
+   "sources": [
+    {
+     "name": "Priyom – The Squeaky Wheel",
+     "url": "https://priyom.org/military-stations/russia/the-squeaky-wheel"
+    },
+    {
+     "name": "Wikipedia – The Squeaky Wheel",
+     "url": "https://en.wikipedia.org/wiki/The_Squeaky_Wheel"
+    }
+   ],
+   "continuous": true,
+   "continuousFreqsKhz": [
+    5367,
+    3363.5
    ]
   }
  ]

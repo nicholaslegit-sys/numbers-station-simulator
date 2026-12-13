@@ -218,9 +218,11 @@ function renderOnAir() {
     onAirKey = key;
     const kind = tx.kind === 'net'
       ? '<span class="badge badge-net">Your network</span>'
-      : bc ? `<span class="badge badge-live">${bc.stream ? 'Live stream' : 'Real station'}</span>`
+      : bc ? (bc.closed ? `<span class="badge badge-sim">Closed ${esc(String(bc.closed).match(/\d{4}/)?.[0] || bc.closed)}</span>` : `<span class="badge badge-live">${bc.stream ? 'Live stream' : 'Real station'}</span>`)
       : tx.kind === 'demo' ? '<span class="badge badge-sim">Sample</span>' : '<span class="badge badge-sim">Simulated imitation</span>';
-    const links = bc
+    const links = bc?.closed
+      ? `<a href="${esc(bc.recording.page)}" target="_blank" rel="noopener">The recording on Wikimedia Commons</a>`
+      : bc
       ? `${bc.sources?.[0] ? `<a href="${esc(bc.sources[0])}" target="_blank" rel="noopener">Schedule source</a>` : ''}`
       : station ? `<a href="#/stations/${esc(station.id)}">About ${esc(station.id)}</a>` : `<a href="#/pads/${esc(tx.netId)}">Open network</a>`;
     box.innerHTML = `
@@ -230,9 +232,10 @@ function renderOnAir() {
       <div class="onair-actions">
         <button type="button" data-act="log">Log it</button>
         ${links}
-        ${station || bc ? `<a href="${esc(websdrUrl(nearestFreq(tx, state.settings.tune), tx.mode))}" target="_blank" rel="noopener">Hear it on shortwave (WebSDR)</a>` : ''}
+        ${station || (bc && !bc.closed) ? `<a href="${esc(websdrUrl(nearestFreq(tx, state.settings.tune), tx.mode))}" target="_blank" rel="noopener">Hear it on shortwave (WebSDR)</a>` : ''}
       </div>
-      ${bc && !app.live ? `<p class="muted small">${bc.stream ? 'The broadcaster\'s own internet stream, mixed into the static. The frequency and hours are its real shortwave ones.' : 'No stream to play here: connect a KiwiSDR to hear it off the air.'}</p>` : ''}
+      ${bc?.closed ? `<p class="muted small">${esc(bc.notes || '')} Nothing is on ${esc(fmtKhz(nearestFreq(tx, state.settings.tune)))} kHz now: you're hearing ${esc(bc.recording.what)}, an archive recording looped into the static (${esc(bc.recording.license)}, ${esc(bc.recording.author)}).</p>` : ''}
+      ${bc && !bc.closed && !app.live ? `<p class="muted small">${bc.stream ? 'The broadcaster\'s own internet stream, mixed into the static. The frequency and hours are its real shortwave ones.' : 'No stream to play here: connect a KiwiSDR to hear it off the air.'}</p>` : ''}
       ${app.radio.on ? '' : '<p class="hint">Power is off. Press Power to hear it.</p>'}`;
     box.querySelector('[data-act="log"]').onclick = () => app.hooks.openLog({ fromTx: tx });
   }
@@ -242,10 +245,11 @@ function renderOnAir() {
   const pct = Math.min(100, ((t - tx.start) / dur) * 100);
   const set = (f, v) => { const el = box.querySelector(`[data-f="${f}"]`); if (el && el.textContent !== v) el.textContent = v; };
   set('freq', `${fmtKhz(nearestFreq(tx, state.settings.tune))} kHz`);
-  set('started', bc ? `On air ${fmtUTC(tx.start)}–${fmtUTC(tx.end)} UTC` : tx.continuous ? 'Around the clock' : `Started ${fmtUTC(tx.start)} UTC`);
-  set('left', tx.continuous && !bc ? '' : `${fmtDuration(Math.max(0, tx.start + dur - t))} left`);
+  set('started', bc?.closed ? `On the air ${bc.yearsOnAir || ''}`.trim() : bc ? `On air ${fmtUTC(tx.start)}–${fmtUTC(tx.end)} UTC` : tx.continuous ? 'Around the clock' : `Started ${fmtUTC(tx.start)} UTC`);
+  set('left', bc?.closed || (tx.continuous && !bc) ? '' : `${fmtDuration(Math.max(0, tx.start + dur - t))} left`);
   set('detune', Math.abs(s.detune) > 0.15 ? `${s.detune > 0 ? '+' : ''}${s.detune.toFixed(1)} kHz off tune` : '');
   const bar = box.querySelector('.progress');
+  bar.hidden = !!bc?.closed;
   bar.setAttribute('aria-valuenow', String(Math.round(pct)));
   bar.firstElementChild.style.width = `${pct}%`;
 }

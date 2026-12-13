@@ -1,5 +1,5 @@
 {
- "about": "International shortwave broadcasters with their published frequencies (EiBi B26 / broadcaster schedules, winter 2026-27) and official internet streams. The simulator plays the stream when you tune to one of the frequencies during the listed hours.",
+ "about": "International shortwave broadcasters with their published frequencies (EiBi B26 / broadcaster schedules, winter 2026-27) and official internet streams. The simulator plays the stream when you tune to one of the frequencies during the listed hours. Closed stations: no longer on the air; each plays a freely licensed archive recording from Wikimedia Commons, looped, on a frequency it used.",
  "retrieved": "2026-12-11",
  "broadcasters": [
   {
@@ -429,6 +429,164 @@
     "http://www.eibispace.de/dx/sked-a26.csv",
     "https://swling.com/blog/2026/06/chu-closure-on-june-22-2026/",
     "https://en.wikipedia.org/wiki/CHU_(radio_station)"
+   ]
+  },
+  {
+   "id": "sri",
+   "short": "SRI",
+   "name": "Swiss Radio International",
+   "country": "Switzerland",
+   "language": "de",
+   "freqsKhz": [
+    6165,
+    9535,
+    3985
+   ],
+   "hoursUtc": null,
+   "closed": "2004-10-30",
+   "yearsOnAir": "1935–2004",
+   "stream": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7c/Swiss_Radio_International.ogg/Swiss_Radio_International.ogg.mp3",
+   "streamType": "mp3",
+   "loop": true,
+   "notes": "Switzerland's international service, run by the SRG and called the Swiss Shortwave Service until 1978, served Swiss expatriates and foreign listeners from transmitters at Schwarzenburg, Beromünster, Sottens and other sites. In the Cold War it reached an estimated five to ten million listeners. In 2001 the decision was taken to abandon shortwave, and the station went silent on 30 October 2004, replaced by the swissinfo website.",
+   "intervalSignal": "The opening lines of the Swiss folk song 'Lueget, vo Berg und Tal'.",
+   "recording": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7c/Swiss_Radio_International.ogg/Swiss_Radio_International.ogg.mp3",
+    "page": "https://commons.wikimedia.org/wiki/File:Swiss_Radio_International.ogg",
+    "what": "interval signal ('Lueget, vo Berg und Tal'), recorded 22 October 2000",
+    "durationSec": 22.7,
+    "license": "Public domain (PD-old)",
+    "author": "composer is Ferdinand F. Huber 1791-1863 (own recording by uploader)"
+   },
+   "sources": [
+    "https://en.wikipedia.org/wiki/Swiss_Radio_International",
+    "https://de.wikipedia.org/wiki/Schweizer_Radio_International",
+    "https://commons.wikimedia.org/wiki/File:Swiss_Radio_International.ogg"
+   ]
+  },
+  {
+   "id": "rnw",
+   "short": "RNW",
+   "name": "Radio Netherlands Worldwide (Radio Nederland Wereldomroep)",
+   "country": "Netherlands",
+   "language": "en",
+   "freqsKhz": [
+    9895
+   ],
+   "hoursUtc": null,
+   "closed": "2014-08-01",
+   "yearsOnAir": "1947–2014",
+   "stream": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bc/Radio_Netherlands_-_A_Golden_Anniversary_-_Part_1_of_8.ogg/Radio_Netherlands_-_A_Golden_Anniversary_-_Part_1_of_8.ogg.mp3",
+   "streamType": "mp3",
+   "loop": true,
+   "notes": "The Dutch international broadcaster was set up in Hilversum in 1947 as heir to the pre-war Philips shortwave stations, and reached the world through relay sites on Bonaire and Madagascar. After a 70 percent budget cut, the Dutch service signed off on 11 May 2012 and English on 29 June 2012; the last shortwave programme, the Spanish-language El Toque for Cuba, aired on 1 August 2014. Its English service was known for long-running shows such as Happy Station and Media Network.",
+   "intervalSignal": "A carillon version of the Eighty Years' War song 'Merck toch hoe sterck', first recorded on the carillon of the cathedral in Den Bosch and replaced in August 1987 by a recording of the Breda carillon.",
+   "recording": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bc/Radio_Netherlands_-_A_Golden_Anniversary_-_Part_1_of_8.ogg/Radio_Netherlands_-_A_Golden_Anniversary_-_Part_1_of_8.ogg.mp3",
+    "page": "https://commons.wikimedia.org/wiki/File:Radio_Netherlands_-_A_Golden_Anniversary_-_Part_1_of_8.ogg",
+    "what": "'Radio Netherlands – A Golden Anniversary', part 1 of 8: English-language history of the station presented by Pete Myers, broadcast February 1997",
+    "durationSec": 1780.8,
+    "license": "CC BY 4.0",
+    "author": "Jonathan Marks / Radio Nederland Wereldomroep"
+   },
+   "sources": [
+    "https://en.wikipedia.org/wiki/Radio_Netherlands_Worldwide",
+    "https://de.wikipedia.org/wiki/Radio_Nederland_Wereldomroep",
+    "https://commons.wikimedia.org/wiki/File:Radio_Netherlands_-_A_Golden_Anniversary_-_Part_1_of_8.ogg"
+   ]
+  },
+  {
+   "id": "radiomoscow",
+   "short": "R. Moscow",
+   "name": "Radio Moscow (from 1993 Voice of Russia)",
+   "country": "Soviet Union / Russia",
+   "language": "en",
+   "freqsKhz": [
+    10400
+   ],
+   "hoursUtc": null,
+   "closed": "2014-04-01",
+   "yearsOnAir": "1929–2014",
+   "stream": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ea/1980s_R.Moscow.ogg/1980s_R.Moscow.ogg.mp3",
+   "streamType": "mp3",
+   "loop": true,
+   "notes": "The Soviet Union's official international broadcaster began foreign-language programmes in German on 29 October 1929 and by the 1970s broadcast in more than 60 languages from transmitters in the USSR, Eastern Europe and Cuba. A decree of 22 December 1993 turned it into Voice of Russia, which stopped its shortwave and European mediumwave transmissions on 1 April 2014 before being reorganised as Radio Sputnik.",
+   "intervalSignal": "Radio Moscow used the song 'Wide Is My Motherland' as its interval signal, with 'Moscow Nights' as its signature tune from 1978; its successor Voice of Russia used a chime version of the 'Majestic' chorus from the Great Gate of Kiev in Mussorgsky's Pictures at an Exhibition.",
+   "recording": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ea/1980s_R.Moscow.ogg/1980s_R.Moscow.ogg.mp3",
+    "page": "https://commons.wikimedia.org/wiki/File:1980s_R.Moscow.ogg",
+    "what": "1980s English-language pop music programme for North America, received on 10.400 MHz shortwave, with a '1040 AM, Radio Moscow' ID",
+    "durationSec": 88.1,
+    "license": "CC BY-SA 3.0 (GFDL, relicensed)",
+    "author": "LuckyLouie"
+   },
+   "sources": [
+    "https://en.wikipedia.org/wiki/Radio_Moscow",
+    "https://en.wikipedia.org/wiki/Voice_of_Russia",
+    "https://de.wikipedia.org/wiki/Stimme_Russlands",
+    "https://commons.wikimedia.org/wiki/File:1980s_R.Moscow.ogg"
+   ]
+  },
+  {
+   "id": "radiotirana",
+   "short": "R. Tirana",
+   "name": "Radio Tirana (international service)",
+   "country": "Albania",
+   "language": "en",
+   "freqsKhz": [
+    1395
+   ],
+   "hoursUtc": null,
+   "closed": "2017",
+   "yearsOnAir": "1938–2017",
+   "stream": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3b/Radio_Tirana_announcing_the_death_of_Enver_Hoxha_on_April_11th%2C_1985_%28English%29.ogg/Radio_Tirana_announcing_the_death_of_Enver_Hoxha_on_April_11th%2C_1985_%28English%29.ogg.mp3",
+   "streamType": "mp3",
+   "loop": true,
+   "notes": "Albania's first radio station went on air on 28 November 1938 and grew into a sizeable Cold War international broadcaster, carrying 66 hours a day in 20 foreign languages by 1987, with programming dominated by politics. In the 1980s and early 1990s its external service was also heard across Europe on 1395 kHz mediumwave. Its mediumwave and shortwave transmissions were switched off in 2017, and the international service now continues online and by satellite.",
+   "intervalSignal": "The opening bars of the revolutionary song 'With a Pickaxe in One Hand and a Rifle in the Other' (a trumpet version), which also served as the signature tune of its foreign-language broadcasts; 'Këputa një gjethe dafine' was used as a transmission intro.",
+   "recording": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3b/Radio_Tirana_announcing_the_death_of_Enver_Hoxha_on_April_11th%2C_1985_%28English%29.ogg/Radio_Tirana_announcing_the_death_of_Enver_Hoxha_on_April_11th%2C_1985_%28English%29.ogg.mp3",
+    "page": "https://commons.wikimedia.org/wiki/File:Radio_Tirana_announcing_the_death_of_Enver_Hoxha_on_April_11th,_1985_(English).ogg",
+    "what": "English-language broadcast announcing the death of Enver Hoxha, 11 April 1985",
+    "durationSec": 1871.5,
+    "license": "CC0",
+    "author": "BackyardSocialist"
+   },
+   "sources": [
+    "https://en.wikipedia.org/wiki/RTSH",
+    "https://en.wikipedia.org/wiki/Interval_signal",
+    "https://commons.wikimedia.org/wiki/File:Radio_Tirana_announcing_the_death_of_Enver_Hoxha_on_April_11th,_1985_(English).ogg"
+   ]
+  },
+  {
+   "id": "phohi",
+   "short": "PHOHI",
+   "name": "Philips Omroep Holland-Indië",
+   "country": "Netherlands",
+   "language": "nl",
+   "freqsKhz": [
+    17760
+   ],
+   "hoursUtc": null,
+   "closed": "May 1940",
+   "yearsOnAir": "1927–1940",
+   "stream": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/05/Edward_Startz_kondigt_PHOHI-zender_aan_%281927%29.wav/Edward_Startz_kondigt_PHOHI-zender_aan_%281927%29.wav.mp3",
+   "streamType": "mp3",
+   "loop": true,
+   "notes": "Philips and seven colonial trading companies founded PHOHI in 1927 to send Dutch-language programmes by shortwave from Huizen to listeners in the Dutch East Indies; regular broadcasts started on 22 January 1929, with announcer Eddy Startz among the first staff. It was off the air for a period in the early 1930s over a dispute about air-time, and fell silent with the German invasion in May 1940, when the last transmitter was blown up. Its role passed after the war to Radio Nederland Wereldomroep.",
+   "intervalSignal": null,
+   "recording": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/05/Edward_Startz_kondigt_PHOHI-zender_aan_%281927%29.wav/Edward_Startz_kondigt_PHOHI-zender_aan_%281927%29.wav.mp3",
+    "page": "https://commons.wikimedia.org/wiki/File:Edward_Startz_kondigt_PHOHI-zender_aan_(1927).wav",
+    "what": "1927 station announcement by Edward Startz in Dutch, Malay, English, French, German and Spanish, with the interval signal and several identification tunes",
+    "durationSec": 140.8,
+    "license": "Public domain (PD-EU-audio)",
+    "author": "PHOHI (via Netherlands Institute for Sound and Vision)"
+   },
+   "sources": [
+    "https://nl.wikipedia.org/wiki/Philips_Omroep_Holland-Indi%C3%AB",
+    "https://en.wikipedia.org/wiki/PCJJ",
+    "https://commons.wikimedia.org/wiki/File:Edward_Startz_kondigt_PHOHI-zender_aan_(1927).wav"
    ]
   }
  ]

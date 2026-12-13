@@ -13,6 +13,9 @@ export const LANGS = {
   pl: { name: 'Polish', tts: 'pl-PL', digits: ['zero', 'jeden', 'dwa', 'trzy', 'cztery', 'pięć', 'sześć', 'siedem', 'osiem', 'dziewięć'], attention: 'Uwaga', message: 'Wiadomość', repeat: 'Powtarzam', end: 'Koniec', nothing: 'Brak wiadomości' },
   zh: { name: 'Mandarin', tts: 'zh-CN', digits: ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'], attention: '注意', message: '电文', repeat: '重复', end: '完毕', nothing: '无电文' },
   ko: { name: 'Korean', tts: 'ko-KR', digits: ['영', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], attention: '주의', message: '통보', repeat: '반복', end: '끝', nothing: '통보 없음' },
+  bg: { name: 'Bulgarian', tts: 'bg-BG', digits: ['нула', 'едно', 'две', 'три', 'четири', 'пет', 'шест', 'седем', 'осем', 'девет'], attention: 'Внимание', message: 'Съобщение', repeat: 'Повтарям', end: 'Край', nothing: 'Няма съобщение' },
+  ro: { name: 'Romanian', tts: 'ro-RO', digits: ['zero', 'unu', 'doi', 'trei', 'patru', 'cinci', 'șase', 'șapte', 'opt', 'nouă'], attention: 'Atenție', message: 'Mesaj', repeat: 'Repet', end: 'Sfârșit', nothing: 'Niciun mesaj' },
+  vi: { name: 'Vietnamese', tts: 'vi-VN', digits: ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'], attention: 'Chú ý', message: 'Tin nhắn', repeat: 'Nhắc lại', end: 'Hết', nothing: 'Không có tin' },
   fa: { name: 'Persian', tts: 'fa-IR', digits: ['صفر', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'], attention: 'توجه', message: 'پیام', repeat: 'تکرار', end: 'پایان', nothing: 'پیامی نیست' },
   fr: { name: 'French', tts: 'fr-FR', digits: ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf'], attention: 'Attention', message: 'Message', repeat: 'Je répète', end: 'Fin', nothing: 'Pas de message' },
 };

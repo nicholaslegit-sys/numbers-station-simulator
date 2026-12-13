@@ -1,4 +1,4 @@
-// Schedule: upcoming transmissions from real stations and your networks.
+// Schedule: upcoming and past transmissions from real stations and your networks.
 
 import { state, save, now } from '../store.js';
 import { app, transmissions, titleOf, tuneTo, contentOf } from '../context.js';
@@ -6,7 +6,10 @@ import { catalog, websdrUrl, CATEGORY_LABELS } from '../catalog.js';
 import { $, esc, fmtUTC, fmtLocal, fmtKhz, fmtDayHeading, download, toast } from '../ui.js';
 import { fmtDuration, HOUR, DAY, utcDate } from '../core/util.js';
 
+// negative spans look back: what was scheduled, newest first
 const RANGES = [
+  ['-168', 'Past 7 days', -7 * DAY],
+  ['-24', 'Past 24 hours', -DAY],
   ['6', 'Next 6 hours', 6 * HOUR],
   ['24', 'Next 24 hours', DAY],
   ['72', 'Next 3 days', 3 * DAY],
@@ -24,7 +27,8 @@ export function render(el) {
   el.innerHTML = `
     <div class="view-head">
       <div>
-        <h2>Upcoming transmissions</h2>
+        <h2 id="sched-title">${past() ? 'Past transmissions' : 'Upcoming transmissions'}</h2>
+        <p id="sched-past" class="muted small" ${past() ? '' : 'hidden'}>Past slots are what the schedule said would air, not confirmed reception; the ones in your logbook are marked.</p>
         <p>Times are UTC first, as monitors log them${state.settings.showLocal ? ', with your local time underneath' : ''}. Real-station times come from the Priyom schedule${meta.retrieved ? ` as of ${esc(meta.retrieved)}` : ''}; they shift with daylight saving and stations go quiet without warning, so check <a href="https://priyom.org/number-stations/station-schedule" target="_blank" rel="noopener">priyom.org</a> before a listening session.</p>
       </div>
       <div class="toolbar">
@@ -40,7 +44,13 @@ export function render(el) {
       <label><input type="checkbox" id="f-watched" ${filters.watched ? 'checked' : ''}> Watched only</label>
     </div>
     <div id="sched"></div>`;
-  const bind = (id, key, prop = 'value') => $(id, el).addEventListener('input', (e) => { filters[key] = e.target[prop]; rendered = ''; tick(); });
+  const bind = (id, key, prop = 'value') => $(id, el).addEventListener('input', (e) => {
+    filters[key] = e.target[prop];
+    rendered = '';
+    $('#sched-title', el).textContent = past() ? 'Past transmissions' : 'Upcoming transmissions';
+    $('#sched-past', el).hidden = !past();
+    tick();
+  });
   bind('#f-range', 'range');
   bind('#f-q', 'q');
   bind('#f-cat', 'cat');
@@ -55,12 +65,15 @@ export function render(el) {
 export function unmount() { root?.removeEventListener('click', onClick); root = null; }
 export function onChange() { rendered = ''; tick(); }
 
+const past = () => RANGES.find((r) => r[0] === filters.range)[2] < 0;
+
 function list() {
   const t = now();
   const span = RANGES.find((r) => r[0] === filters.range)[2];
   const q = filters.q.trim().toLowerCase();
-  return transmissions(t, t + span, { real: filters.real, nets: filters.nets }).filter((x) => {
-    if (x.end <= t) return false;
+  const all = span < 0 ? transmissions(t + span, t, { real: filters.real, nets: filters.nets }).reverse() : transmissions(t, t + span, { real: filters.real, nets: filters.nets });
+  return all.filter((x) => {
+    if (span < 0 ? x.start >= t : x.end <= t) return false;
     if (filters.watched && !(x.kind === 'real' ? state.watch.includes(x.stationId) : x.local?.monitor)) return false;
     if (filters.cat && (x.kind !== 'real' || x.station?.category !== filters.cat)) return false;
     if (q) {
@@ -86,11 +99,12 @@ export function tick() {
     let day = '';
     let out = '';
     for (const x of items) {
-      const d = utcDate(Math.max(x.start, t));
+      const at = past() ? x.start : Math.max(x.start, t);
+      const d = utcDate(at);
       if (d !== day) {
         if (day) out += '</ul></div>';
         day = d;
-        out += `<h3 class="sched-day">${esc(fmtDayHeading(Math.max(x.start, t)))} (UTC)</h3><div class="panel"><ul class="list">`;
+        out += `<h3 class="sched-day">${esc(fmtDayHeading(at))} (UTC)</h3><div class="panel"><ul class="list">`;
       }
       out += row(x, t);
     }
@@ -101,20 +115,22 @@ export function tick() {
     const li = el.closest('li');
     const live = start <= t && end > t;
     li.classList.toggle('live', live);
-    el.textContent = live ? `On air, ${fmtDuration(end - t)} left` : `in ${fmtDuration(start - t)}`;
+    el.textContent = live ? `On air, ${fmtDuration(end - t)} left` : start < t ? `${fmtDuration(t - end)} ago` : `in ${fmtDuration(start - t)}`;
   });
 }
 
 function row(x, t) {
   const freqs = (x.freqs?.length ? x.freqs : [x.freq]).filter((f) => f != null);
   const watched = x.kind === 'real' ? state.watch.includes(x.stationId) : !!x.local?.monitor;
+  const logged = x.start < t && state.logs.some((l) => l.txKey === x.key);
   const subtitle = x.kind === 'net'
     ? `<span class="badge badge-net">Your network</span> <span>call ${esc(x.tx.callsign)}${x.tx.traffic ? ', carries your traffic' : ''}</span>`
     : `${x.station?.status === 'inactive' ? '<span class="badge badge-sim">Listed, but reported inactive</span>' : ''}`;
+  const loggedBadge = logged ? ' <span class="badge badge-net">In your logbook</span>' : '';
   return `<li data-key="${esc(x.key)}">
     <div class="when">${fmtUTC(x.start)}<small>${state.settings.showLocal ? esc(fmtLocal(x.start, true)) : 'UTC'}</small></div>
     <div class="what">
-      <b>${x.kind === 'real' ? `<a href="#/stations/${esc(x.stationId)}">${esc(titleOf(x))}</a>` : `<a href="#/pads/${esc(x.netId)}">${esc(titleOf(x))}</a>`}</b> ${subtitle}
+      <b>${x.kind === 'real' ? `<a href="#/stations/${esc(x.stationId)}">${esc(titleOf(x))}</a>` : `<a href="#/pads/${esc(x.netId)}">${esc(titleOf(x))}</a>`}</b> ${subtitle}${loggedBadge}
       <div class="sub">
         <span>${freqs.length ? `${freqs.map(fmtKhz).join(', ')} kHz` : 'Frequency not known yet'}</span>
         ${x.mode ? `<span>${esc(x.mode)}</span>` : ''}
@@ -123,7 +139,7 @@ function row(x, t) {
       </div>
     </div>
     <div class="acts">
-      <button type="button" data-act="tune" data-freq="${freqs[0] ?? ''}" ${freqs.length ? '' : 'disabled'}>Tune</button>
+      ${x.end > t ? `<button type="button" data-act="tune" data-freq="${freqs[0] ?? ''}" ${freqs.length ? '' : 'disabled'}>Tune</button>` : ''}
       <button type="button" data-act="watch" aria-pressed="${watched}" title="${x.kind === 'real' ? 'Watch this station: reminders and optional auto-logging' : 'Monitor this network: auto-log and reminders'}">${watched ? 'Watching' : 'Watch'}</button>
       <button type="button" data-act="log">Log</button>
       ${x.kind === 'real' && freqs.length ? `<a class="btn quiet" href="${esc(websdrUrl(freqs[0], x.mode))}" target="_blank" rel="noopener">WebSDR</a>` : ''}
