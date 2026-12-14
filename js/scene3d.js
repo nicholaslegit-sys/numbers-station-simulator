@@ -1206,13 +1206,15 @@ function drawPad() {
     line(0, `${fmtUTC(c.start)} UTC  ${fmtKhz(c.freq)} kHz`, `26px ${HAND}`);
     line(1, c.title, `bold 30px ${HAND}`);
     const calls = [...c.callups.keys()];
-    line(2, calls.length ? `Call ${calls.join(' ')}` : '');
+    const byEar = c.recording && !c.tx.continuous;
+    line(2, byEar ? 'Real recording:' : calls.length ? `Call ${calls.join(' ')}` : '');
+    if (byEar) line(3, 'copying by ear');
     let row = 3;
     for (let i = 0; i < c.groups.length && row < 15; i += 3, row++) {
       line(row, c.groups.slice(i, i + 3).map((x) => x || '_____').join('  '), `32px ${TYPE}`, '#1d2a5a');
     }
     if (c.plaintext) line(Math.min(row + 1, 15), c.plaintext.slice(0, 34), `bold 28px ${HAND}`, '#a3202b');
-    if (c.ended && !c.groups.length) line(row, '(no message)');
+    if (c.ended && !c.groups.length && !c.recording) line(row, '(no message)');
   }
   padTex.t.needsUpdate = true;
 }

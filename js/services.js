@@ -20,7 +20,8 @@ export const playerHooks = {
     const evs = cur.tx.script.events;
     const msgIdx = new Map();
     let i = 0;
-    for (const ev of evs) if (ev.section === 'message' && ev.copy) msgIdx.set(ev, i++);
+    const recording = !!cur.tx.recording; // a real recording: the script only keeps time, its groups aren't what you hear
+    if (!recording) for (const ev of evs) if (ev.section === 'message' && ev.copy) msgIdx.set(ev, i++);
     let j = 0;
     for (const ev of evs) if (ev.section === 'repeat' && ev.copy) msgIdx.set(ev, j++);
     app.copy = {
@@ -44,12 +45,13 @@ export const playerHooks = {
       poweredMs: 0,
       lastTick: now(),
       plaintext: null,
+      recording,
     };
     emitCopy();
   },
   onEvent(ev, { missed }) {
     const c = app.copy;
-    if (!c) return;
+    if (!c || c.recording) return;
     if (ev.section === 'callup' && ev.copy && !missed) c.callups.set(ev.copy, (c.callups.get(ev.copy) || 0) + 1);
     if ((ev.section === 'message' || ev.section === 'repeat') && ev.copy) {
       const i = c.msgIdx.get(ev);
@@ -136,7 +138,7 @@ export function logFromCopy(c) {
     groupCount: c.expected,
     groups: c.groups.map((g) => g ?? '?????'),
     decrypted: c.plaintext || '',
-    notes: c.joinedAt > 15000 ? `Tuned in ${Math.round(c.joinedAt / 60000)} min after the start.` : '',
+    notes: [c.recording ? 'Heard as the station\'s real archive recording; groups not copied.' : '', c.joinedAt > 15000 ? `Tuned in ${Math.round(c.joinedAt / 60000)} min after the start.` : ''].filter(Boolean).join(' '),
     source: 'auto',
     trigger: 'listened',
     status: 'heard',

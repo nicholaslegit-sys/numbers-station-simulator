@@ -46,7 +46,8 @@ function onClick(e) {
   if (act === 'tune') tuneTo(Number(b.dataset.freq));
   if (act === 'log-copy') {
     const c = app.copy || app.lastCopy;
-    if (c) logFromCopy(c);
+    if (c?.recording) app.hooks.openLog({ fromTx: c.tx }); // groups copied by ear go in the log form
+    else if (c) logFromCopy(c);
   }
   if (act === 'decrypt') {
     decryptCopyNow().then((t) => { if (!t) toast('The copy is not complete yet, or this traffic is for another callsign.', 'error'); });
@@ -111,11 +112,11 @@ function drawCopy() {
   box.innerHTML = `<div class="paper">
     <h3>${esc(c.title)}</h3>
     <div class="copy-head"><span><b>${fmtKhz(c.freq)}</b> kHz</span><span>${fmtUTC(c.start, true)} UTC</span><span>${status}</span></div>
-    ${callups.length ? callups.map(([line, n]) => `<div class="typed">${esc(line)}${n > 1 ? ` <span class="muted">×${n}</span>` : ''}</div>`).join('') : `<div class="muted">${c.tx.continuous ? 'Marker only. Voice messages on this channel are rare and unannounced.' : 'Waiting for the call-up…'}</div>`}
+    ${c.recording && !c.tx.continuous ? '<p>You\'re hearing a real recording, so nothing is filled in for you: copy the groups by ear, then <b>Log this copy</b> to type them in.</p>' : callups.length ? callups.map(([line, n]) => `<div class="typed">${esc(line)}${n > 1 ? ` <span class="muted">×${n}</span>` : ''}</div>`).join('') : `<div class="muted">${c.tx.continuous ? 'Marker only. Voice messages on this channel are rare and unannounced.' : 'Waiting for the call-up…'}</div>`}
     ${c.words.length ? `<div class="muted small">${esc([...new Set(c.words)].join(' / '))}</div>` : ''}
     ${c.expected ? `<div class="copy-groups" aria-label="Message groups">${c.groups.map((g) => (g ? `<span>${esc(g)}</span>` : '<span class="missing">·····</span>')).join('')}</div>` : ''}
     ${c.plaintext ? `<div class="plaintext">${esc(c.plaintext)}</div>` : ''}
-    ${c.tx.kind !== 'net' ? '<p class="muted small">Simulated imitation: the call-up and groups are random, not real traffic.</p>' : ''}
+    ${c.tx.kind !== 'net' && !c.recording ? '<p class="muted small">Simulated imitation: the call-up and groups are random, not real traffic.</p>' : ''}
     ${isNet && !content.traffic && content.groups.length ? `<p class="muted small">Traffic for ${esc(content.callsign)}. Your callsign is ${esc(c.tx.net.callsign)}, so this one is not for you.</p>` : ''}
     <div class="row no-print">
       <button type="button" data-act="log-copy">Log this copy</button>

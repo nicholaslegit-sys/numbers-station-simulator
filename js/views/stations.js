@@ -57,7 +57,7 @@ function drawDetail(id) {
     box.innerHTML = `<div class="panel prose">
       <h3>What numbers stations are</h3>
       <p>Numbers stations are shortwave broadcasts that read out groups of digits, letters or tones, usually attributed to intelligence services sending one-way messages to officers in the field. A recipient with the matching one-time pad can read the message; to everyone else the groups are indistinguishable from random noise, which is why the method has survived since the Cold War.</p>
-      <p>Pick a station to see its format, frequencies, schedule and history, and to hear a simulated sample of what a transmission sounds like.</p>
+      <p>Pick a station to see its format, frequencies, schedule and history, and to hear a real recording of it (a simulated sample for the few with no free recording).</p>
       ${watched.length ? `<h3>Watching</h3><p>${watched.map((s) => `<a href="#/stations/${esc(s.id)}">${esc(s.id)} ${esc(s.nickname || '')}</a>`).join(', ')}</p>` : ''}
     </div>`;
     return;
@@ -75,7 +75,7 @@ function drawDetail(id) {
       <div class="view-head" style="margin-top:0">
         <div><h3 style="margin:0;font-size:var(--s-xl)">${esc(s.id)} ${esc(s.nickname || '')}</h3>${s.aliases?.length ? `<p class="muted">Also known as ${esc(s.aliases.join(', '))}</p>` : ''}</div>
         <div class="toolbar">
-          <button type="button" data-act="sample">Play a simulated sample</button>
+          ${s.recording ? '' : '<button type="button" data-act="sample">Play a simulated sample</button>'}
           <button type="button" data-act="watch" aria-pressed="${watching}">${watching ? 'Watching' : 'Watch'}</button>
           <button type="button" class="quiet" data-act="log">Log a catch</button>
         </div>
@@ -91,7 +91,7 @@ function drawDetail(id) {
       </dl>
       <p class="prose">${esc(s.summary || '')}</p>
       ${s.recording ? `<figure class="recording">
-        <figcaption><b>Hear the real station:</b> ${esc(s.recording.what)}. ${esc(s.recording.license)}, ${esc(s.recording.author)}, from <a href="${esc(s.recording.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>.</figcaption>
+        <figcaption><b>Hear the real station:</b> ${esc(s.recording.what)}. ${esc(s.recording.license)}, ${esc(s.recording.author)}, from <a href="${esc(s.recording.page)}" target="_blank" rel="noopener">${esc(s.recording.source)}</a>${s.recording.edited ? ` (${esc(s.recording.edited)})` : ''}. On the dial it plays whenever the station is on the air.</figcaption>
         <audio controls preload="none" src="${esc(s.recording.url)}"></audio>
       </figure>` : ''}
     </div>
@@ -110,7 +110,7 @@ function drawDetail(id) {
         ${fact('Interval signal', f.intervalSignal)}
         ${fact('Typical length', f.typicalDurationMin ? `${f.typicalDurationMin} min` : null)}
       </dl>
-      <p class="muted small">The simulator's sample follows this layout with random groups and synthetic speech, so it is an approximation, not a recording.</p>
+      ${s.recording ? '' : '<p class="muted small">No freely licensed recording of this station turned up, so its sample follows this layout with random groups and synthetic speech: an approximation, not a recording.</p>'}
     </div>
 
     <div class="panel">

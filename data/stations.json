@@ -65,7 +65,16 @@
      "name": "Priyom – station schedule",
      "url": "https://priyom.org/number-stations/station-schedule"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/e06.mp3",
+    "page": "https://priyom.org/number-stations/english/e06",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 83.4
+   }
   },
   {
    "id": "E07",
@@ -120,7 +129,16 @@
      "name": "Priyom – station schedule",
      "url": "https://priyom.org/number-stations/station-schedule"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/e07.mp3",
+    "page": "https://priyom.org/number-stations/english/e07",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 83.6
+   }
   },
   {
    "id": "E11",
@@ -176,7 +194,16 @@
      "name": "Priyom – station schedule",
      "url": "https://priyom.org/number-stations/station-schedule"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/e11.mp3",
+    "page": "https://priyom.org/number-stations/english/e11",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 63.5
+   }
   },
   {
    "id": "E25",
@@ -215,7 +242,16 @@
      "name": "Priyom – E25",
      "url": "https://priyom.org/number-stations/english/e25"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/e25.mp3",
+    "page": "https://priyom.org/number-stations/english/e25",
+    "what": "on 6140 kHz AM, 20 November 2012 at 08:25 UTC, with a message",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "r6mco, via Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 193.3
+   }
   },
   {
    "id": "E03",
@@ -278,11 +314,13 @@
     }
    ],
    "recording": {
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4a/Poacher.ogg/Poacher.ogg.mp3",
-    "page": "https://commons.wikimedia.org/wiki/File:Poacher.ogg",
-    "what": "a short, noisy clip of a transmission, recorded in 2007",
-    "license": "Public domain",
-    "author": "Oona Räisänen"
+    "url": "audio/stations/e03.mp3",
+    "page": "https://priyom.org/number-stations/english/e03",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 51.3
    }
   },
   {
@@ -326,11 +364,13 @@
     }
    ],
    "recording": {
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bf/Cherry_Ripe_%28number_station%29.ogg/Cherry_Ripe_%28number_station%29.ogg.mp3",
+    "url": "audio/stations/e03a.mp3",
     "page": "https://commons.wikimedia.org/wiki/File:Cherry_Ripe_(number_station).ogg",
     "what": "a recording of a transmission",
     "license": "CC0 1.0",
-    "author": "Chrumps"
+    "author": "Chrumps",
+    "source": "Wikimedia Commons",
+    "durationSec": 70.3
    }
   },
   {
@@ -450,7 +490,16 @@
      "name": "Priyom – Ukrainian sz operator",
      "url": "https://priyom.org/number-stations/operators/ukrainian-sz"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/e17z.mp3",
+    "page": "https://priyom.org/number-stations/english/e17z",
+    "what": "on 14260 kHz USB, 12 September 2013 at 08:00 UTC, with a message",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "r6mco, via Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 101.9
+   }
   },
   {
    "id": "E09",
@@ -508,7 +557,16 @@
      "name": "Wikipedia – The Conet Project",
      "url": "https://en.wikipedia.org/wiki/The_Conet_Project"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/e09.mp3",
+    "page": "https://priyom.org/number-stations/english/e09",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 224.6
+   }
   },
   {
    "id": "G02",
@@ -556,7 +614,16 @@
      "name": "Wikipedia – Swedish Rhapsody (numbers station)",
      "url": "https://en.wikipedia.org/wiki/Swedish_Rhapsody_(numbers_station)"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/g02.mp3",
+    "page": "https://priyom.org/number-stations/german/g02",
+    "what": "from 23 August 1987 at 13:00 UTC",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 236.2
+   }
   },
   {
    "id": "G06",
@@ -597,7 +664,16 @@
      "name": "Priyom – Russian 6 operator",
      "url": "https://priyom.org/number-stations/operators/russian-6"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/g06.mp3",
+    "page": "https://priyom.org/number-stations/german/g06",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 33.4
+   }
   },
   {
    "id": "G01",
@@ -691,11 +767,13 @@
     }
    ],
    "recording": {
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/15/Gong_numbers_station.ogg/Gong_numbers_station.ogg.mp3",
+    "url": "audio/stations/g03.mp3",
     "page": "https://commons.wikimedia.org/wiki/File:Gong_numbers_station.ogg",
     "license": "Public domain",
     "author": "unknown (via Simon Mason)",
-    "what": "'The Gong', an East German station with an eight-chime clock opening, recorded around 1988; Commons doesn't give its designator, but it matches G03"
+    "what": "'The Gong', an East German station with an eight-chime clock opening, recorded around 1988; Commons doesn't give its designator, but it matches G03",
+    "source": "Wikimedia Commons",
+    "durationSec": 141
    }
   },
   {
@@ -746,7 +824,16 @@
      "name": "Wikipedia – Numbers station",
      "url": "https://en.wikipedia.org/wiki/Numbers_station"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/s06.mp3",
+    "page": "https://priyom.org/number-stations/slavic/s06",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 37
+   }
   },
   {
    "id": "S11a",
@@ -794,7 +881,16 @@
      "name": "Priyom – Polish 11 operator",
      "url": "https://priyom.org/number-stations/operators/polish-11"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/s11a.mp3",
+    "page": "https://priyom.org/number-stations/slavic/s11a",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 79.9
+   }
   },
   {
    "id": "S02",
@@ -885,7 +981,16 @@
      "name": "Priyom – Russian 7 operator",
      "url": "https://priyom.org/number-stations/operators/russian-7"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/v07.mp3",
+    "page": "https://priyom.org/number-stations/other/v07",
+    "what": "on 12163 kHz USB, 1 July 2018 at 07:20 UTC",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 139.7
+   }
   },
   {
    "id": "V13",
@@ -942,7 +1047,17 @@
      "name": "Wikipedia – Star Star Broadcasting Station",
      "url": "https://en.wikipedia.org/wiki/Star_Star_Broadcasting_Station"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/v13.mp3",
+    "page": "https://priyom.org/number-stations/other/v13",
+    "what": "the whole format, from the opening music to the outro: Priyom's seven format clips joined in order",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 192.4,
+    "edited": "seven clips joined into one"
+   }
   },
   {
    "id": "V28",
@@ -981,7 +1096,16 @@
      "name": "Priyom – V28",
      "url": "https://priyom.org/number-stations/other/v28"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/v28.mp3",
+    "page": "https://priyom.org/number-stations/other/v28",
+    "what": "on 3266.9 kHz",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 294.1
+   }
   },
   {
    "id": "V32",
@@ -1027,7 +1151,16 @@
      "name": "Wikipedia – Numbers station",
      "url": "https://en.wikipedia.org/wiki/Numbers_station"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/v32.mp3",
+    "page": "https://priyom.org/number-stations/other/v32",
+    "what": "on 7910 kHz USB, 19 March 2026 at 02:40 UTC",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "linkfanel, via Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 60
+   }
   },
   {
    "id": "V02a",
@@ -1074,7 +1207,16 @@
      "name": "Wikipedia – Numbers station (Atención spy case)",
      "url": "https://en.wikipedia.org/wiki/Numbers_station#Atenci%C3%B3n_spy_case"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/v02a.mp3",
+    "page": "https://priyom.org/number-stations/other/v02a",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 71.7
+   }
   },
   {
    "id": "V01",
@@ -1140,11 +1282,14 @@
     }
    ],
    "recording": {
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a1/V01_Cioc%C3%A2rlia_numbers_station_with_interval_signal_and_message.ogg/V01_Cioc%C3%A2rlia_numbers_station_with_interval_signal_and_message.ogg.mp3",
+    "url": "audio/stations/v01.mp3",
     "page": "https://commons.wikimedia.org/wiki/File:V01_Ciocârlia_numbers_station_with_interval_signal_and_message.ogg",
     "license": "Public domain",
     "author": "a member of ENIGMA",
-    "what": "the identification tune and a message, recorded before 1991"
+    "what": "the identification tune and a message, recorded before 1991",
+    "source": "Wikimedia Commons",
+    "durationSec": 300,
+    "edited": "shortened to five minutes"
    }
   },
   {
@@ -1192,7 +1337,16 @@
      "name": "Wikipedia – Numbers station",
      "url": "https://en.wikipedia.org/wiki/Numbers_station"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/v15.mp3",
+    "page": "https://priyom.org/number-stations/other/v15",
+    "what": "on 3250 kHz AM, 12 August 2016 at 16:15 UTC",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "moomin999, via Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 261.9
+   }
   },
   {
    "id": "V30",
@@ -1237,7 +1391,16 @@
      "name": "Priyom – M97",
      "url": "https://priyom.org/number-stations/morse/m97"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/v30.mp3",
+    "page": "https://priyom.org/number-stations/other/v30",
+    "what": "on 10255 kHz USB, 2 December 2011 at 16:05 UTC, with a message",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "avare, via Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 141.8
+   }
   },
   {
    "id": "M01",
@@ -1281,7 +1444,16 @@
      "name": "Priyom – M01",
      "url": "https://priyom.org/number-stations/morse/m01"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/m01.mp3",
+    "page": "https://priyom.org/number-stations/morse/m01",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 81.1
+   }
   },
   {
    "id": "M12",
@@ -1330,7 +1502,16 @@
      "name": "Priyom – Russian 7 operator",
      "url": "https://priyom.org/number-stations/operators/russian-7"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/m12.mp3",
+    "page": "https://priyom.org/number-stations/morse/m12",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 60.2
+   }
   },
   {
    "id": "M14",
@@ -1374,7 +1555,16 @@
      "name": "Priyom – Russian 6 operator",
      "url": "https://priyom.org/number-stations/operators/russian-6"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/m14.mp3",
+    "page": "https://priyom.org/number-stations/morse/m14",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 67.1
+   }
   },
   {
    "id": "M23",
@@ -1409,7 +1599,16 @@
      "name": "Priyom – M23",
      "url": "https://priyom.org/number-stations/morse/m23"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/m23.mp3",
+    "page": "https://priyom.org/number-stations/morse/m23",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 26.7
+   }
   },
   {
    "id": "M40",
@@ -1532,7 +1731,16 @@
      "name": "Priyom – Russian 6 operator",
      "url": "https://priyom.org/number-stations/operators/russian-6"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/f01.mp3",
+    "page": "https://priyom.org/number-stations/digital/f01",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 12.9
+   }
   },
   {
    "id": "F06",
@@ -1582,7 +1790,16 @@
      "name": "Priyom – Russian 6 operator",
      "url": "https://priyom.org/number-stations/operators/russian-6"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/f06.mp3",
+    "page": "https://priyom.org/number-stations/digital/f06",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 21.3
+   }
   },
   {
    "id": "F06a",
@@ -1626,7 +1843,17 @@
      "name": "Priyom – F06a",
      "url": "https://priyom.org/number-stations/digital/f06a"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/f06a.mp3",
+    "page": "https://priyom.org/number-stations/digital/f06a",
+    "what": "on 14643 kHz USB, 15 March 2017 at 15:50 UTC",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 300,
+    "edited": "shortened to five minutes"
+   }
   },
   {
    "id": "F07",
@@ -1668,7 +1895,16 @@
      "name": "Priyom – F07",
      "url": "https://priyom.org/number-stations/digital/f07"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/f07.mp3",
+    "page": "https://priyom.org/number-stations/digital/f07",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 50.6
+   }
   },
   {
    "id": "P07",
@@ -1712,7 +1948,16 @@
      "name": "Priyom – P07",
      "url": "https://priyom.org/number-stations/digital/p07"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/p07.mp3",
+    "page": "https://priyom.org/number-stations/digital/p07",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 29
+   }
   },
   {
    "id": "XPA",
@@ -1765,7 +2010,16 @@
      "name": "Wikipedia – Numbers station",
      "url": "https://en.wikipedia.org/wiki/Numbers_station"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/xpa.mp3",
+    "page": "https://priyom.org/number-stations/digital/xpa",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 170.1
+   }
   },
   {
    "id": "XPA2",
@@ -1813,7 +2067,16 @@
      "name": "Priyom – Russian 7 operator",
      "url": "https://priyom.org/number-stations/operators/russian-7"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/xpa2.mp3",
+    "page": "https://priyom.org/number-stations/digital/xpa2",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 95.3
+   }
   },
   {
    "id": "XPB",
@@ -1855,7 +2118,16 @@
      "name": "Priyom – XPB",
      "url": "https://priyom.org/number-stations/digital/xpb"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/xpb.mp3",
+    "page": "https://priyom.org/number-stations/digital/xpb",
+    "what": "the 65.79-baud variant",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 30
+   }
   },
   {
    "id": "F03",
@@ -1908,7 +2180,16 @@
      "name": "Priyom – Polish 11 operator",
      "url": "https://priyom.org/number-stations/operators/polish-11"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/f03.mp3",
+    "page": "https://priyom.org/number-stations/operators/polish-11/digital-modes",
+    "what": "a GFSK transmission on 10728 kHz USB, 8 October 2019 at 09:45 UTC",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 109.1
+   }
   },
   {
    "id": "P03",
@@ -1963,7 +2244,16 @@
      "name": "Priyom – Polish 11 operator",
      "url": "https://priyom.org/number-stations/operators/polish-11"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/p03.mp3",
+    "page": "https://priyom.org/number-stations/operators/polish-11/digital-modes",
+    "what": "on 13537 kHz USB, 17 July 2019 at 05:30 UTC",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 25.5
+   }
   },
   {
    "id": "HM01",
@@ -2023,7 +2313,16 @@
      "name": "Wikipedia – Numbers station",
      "url": "https://en.wikipedia.org/wiki/Numbers_station"
     }
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/hm01.mp3",
+    "page": "https://priyom.org/number-stations/digital/hm01",
+    "what": "Priyom's sample recording",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 88
+   }
   },
   {
    "id": "S28",
@@ -2080,7 +2379,16 @@
    "continuous": true,
    "continuousFreqsKhz": [
     4625
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/s28.mp3",
+    "page": "https://priyom.org/number-stations/slavic/s28",
+    "what": "the Buzzer's channel marker",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 11.5
+   }
   },
   {
    "id": "S30",
@@ -2131,7 +2439,16 @@
    "continuousFreqsKhz": [
     5448,
     3756
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/s30.mp3",
+    "page": "https://priyom.org/number-stations/slavic/s30",
+    "what": "the Pip's channel marker",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 18.6
+   }
   },
   {
    "id": "S32",
@@ -2183,7 +2500,16 @@
    "continuousFreqsKhz": [
     5367,
     3363.5
-   ]
+   ],
+   "recording": {
+    "url": "audio/stations/s32.mp3",
+    "page": "https://priyom.org/number-stations/slavic/s32",
+    "what": "the Squeaky Wheel's channel marker",
+    "license": "CC BY-NC-SA 4.0",
+    "author": "Priyom.org",
+    "source": "Priyom.org",
+    "durationSec": 14.4
+   }
   }
  ]
 }

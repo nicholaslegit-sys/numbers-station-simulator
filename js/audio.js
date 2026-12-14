@@ -204,6 +204,10 @@ export class Radio {
     }
     const el = this.streamEl;
     el.loop = !!b.loop; // closed stations: a short archive clip, over and over
+    // a numbers station's recording runs with its slot, so retuning lands part-way through
+    el.onloadedmetadata = b.start == null ? null : () => {
+      if (this.streamUrl === url && Number.isFinite(el.duration)) el.currentTime = ((now() - b.start) / 1000) % el.duration;
+    };
     el.onerror = () => { if (this.streamUrl === url) this.onStreamError?.(b); };
     try {
       if (b.streamType === 'hls' && !el.canPlayType('application/vnd.apple.mpegurl')) {
@@ -440,7 +444,7 @@ export class Player {
       const late = offset - ev.t;
       const sustained = ev.kind === 'interval' || ev.kind === 'marker';
       const missed = !sustained && late > 450;
-      if (!missed && this.radio.on) this.radio.fire(ev, late);
+      if (!missed && this.radio.on && !c.tx.recording) this.radio.fire(ev, late); // a real recording makes its own sound
       this.hooks.onEvent?.(ev, { missed, offset });
     }
     if (offset >= c.tx.script.duration) {

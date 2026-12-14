@@ -170,13 +170,14 @@ export function update() {
   }
   tuned = best;
   const bc = best?.tx.kind === 'broadcast' ? best.tx.broadcaster : null;
-  app.radio.setStream(bc);
+  const rec = !bc && best?.tx.station?.recording;
+  app.radio.setStream(bc || (rec ? { stream: rec.url, loop: true, start: best.tx.start } : null));
   app.hooks.syncLive?.(best);
   if (app.live) {
     if (app.player.current) app.player.stop();
   } else if (best && !bc) {
     const c = contentOf(best.tx);
-    app.player.set({ key: best.tx.key, start: best.tx.start, script: c.script, voice: c.voice, meta: best.tx, content: c });
+    app.player.set({ key: best.tx.key, start: best.tx.start, script: c.script, voice: c.voice, meta: best.tx, content: c, recording: rec || null });
   } else if (app.player.current) {
     app.player.stop();
   }
@@ -219,7 +220,9 @@ function renderOnAir() {
     const kind = tx.kind === 'net'
       ? '<span class="badge badge-net">Your network</span>'
       : bc ? (bc.closed ? `<span class="badge badge-sim">Closed ${esc(String(bc.closed).match(/\d{4}/)?.[0] || bc.closed)}</span>` : `<span class="badge badge-live">${bc.stream ? 'Live stream' : 'Real station'}</span>`)
-      : tx.kind === 'demo' ? '<span class="badge badge-sim">Sample</span>' : '<span class="badge badge-sim">Simulated imitation</span>';
+      : tx.kind === 'demo' ? '<span class="badge badge-sim">Sample</span>'
+      : station?.recording ? '<span class="badge badge-live">Real recording</span>' : '<span class="badge badge-sim">Simulated imitation</span>';
+    const rec = tx.kind !== 'demo' && station?.recording;
     const links = bc?.closed
       ? `<a href="${esc(bc.recording.page)}" target="_blank" rel="noopener">The recording on Wikimedia Commons</a>`
       : bc
@@ -234,6 +237,7 @@ function renderOnAir() {
         ${links}
         ${station || (bc && !bc.closed) ? `<a href="${esc(websdrUrl(nearestFreq(tx, state.settings.tune), tx.mode))}" target="_blank" rel="noopener">Hear it on shortwave (WebSDR)</a>` : ''}
       </div>
+      ${rec ? `<p class="muted small">${tx.continuous ? `${esc(rec.what[0].toUpperCase() + rec.what.slice(1))}, recorded off the air and looped into the static.` : `A real off-air recording of ${esc(station.id)} (${esc(rec.what)}), played into the static during this scheduled slot, so the groups are that recording's, not today's.`} ${esc(rec.license)}, ${esc(rec.author)}, from <a href="${esc(rec.page)}" target="_blank" rel="noopener">${esc(rec.source)}</a>.</p>` : ''}
       ${bc?.closed ? `<p class="muted small">${esc(bc.notes || '')} Nothing is on ${esc(fmtKhz(nearestFreq(tx, state.settings.tune)))} kHz now: you're hearing ${esc(bc.recording.what)}, an archive recording looped into the static (${esc(bc.recording.license)}, ${esc(bc.recording.author)}).</p>` : ''}
       ${bc && !bc.closed && !app.live ? `<p class="muted small">${bc.stream ? 'The broadcaster\'s own internet stream, mixed into the static. The frequency and hours are its real shortwave ones.' : 'No stream to play here: connect a KiwiSDR to hear it off the air.'}</p>` : ''}
       ${app.radio.on ? '' : '<p class="hint">Power is off. Press Power to hear it.</p>'}`;
@@ -394,7 +398,7 @@ function drawWaterfall(ts) {
   for (const tx of app.live ? [] : onAirNow) {
     const c = contentOf(tx);
     let busy = false, kind = 'say';
-    if (tx.kind === 'broadcast') {
+    if (tx.kind === 'broadcast' || tx.station?.recording) {
       busy = true;
     } else if (app.player.current?.tx.key === tx.key) {
       const a = app.player.activity();
