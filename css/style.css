@@ -491,6 +491,8 @@ dialog .note { color: var(--ink); }
 .panel .note { color: var(--engrave); background: rgba(240, 185, 85, 0.12); }
 
 /* ---------- toasts ---------- */
+.load-error { position: fixed; top: 0; left: 0; right: 0; z-index: 200; padding: 12px 16px; background: var(--needle); color: #fff; text-align: center; }
+.load-error button { margin-left: 8px; }
 .toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 100; max-width: min(420px, calc(100vw - 32px)); }
 .toast {
   background: var(--paper);

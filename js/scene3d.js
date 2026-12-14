@@ -737,7 +737,18 @@ function buildHand(lower, side, skin) {
   const inward = -side;
   h.inward = inward;
   h.fingers = [];
-  mesh(new RoundedBoxGeometry(0.03, 0.085, 0.072, 3, 0.012), skin, 0, -0.045, 0, h);
+  // palm: narrower and thicker towards the wrist, a domed back, the knuckles in an arc
+  const pg = new RoundedBoxGeometry(0.03, 0.085, 0.072, 5, 0.0145);
+  const pp = pg.attributes.position;
+  for (let i = 0; i < pp.count; i++) {
+    const x = pp.getX(i), y = pp.getY(i), z = pp.getZ(i);
+    const w = (y + 0.0425) / 0.085; // 0 at the knuckles, 1 at the wrist
+    const across = Math.max(0, 1 - (z / 0.036) ** 2);
+    pp.setZ(i, z * (1 - 0.22 * w));
+    pp.setX(i, x * (1 + 0.15 * w) - inward * 0.007 * across * Math.max(0, -x * inward / 0.015));
+    pp.setY(i, y - 0.006 * across * (1 - w) ** 3);
+  }
+  mesh(smooth(pg), skin, 0, -0.045, 0, h);
   for (const [z, l1, l2] of [[0.026, 0.044, 0.032], [0.009, 0.05, 0.036], [-0.009, 0.047, 0.034], [-0.026, 0.038, 0.028]]) {
     const f1 = new THREE.Group();
     f1.position.set(0, -0.083, z);
@@ -749,7 +760,10 @@ function buildHand(lower, side, skin) {
     f2.rotation.z = inward * 0.7;
     f1.add(f2);
     mesh(taper(0.0088, 0.0078, l2, 10), skin, 0, 0, 0, f2);
-    h.fingers.push([f1, f2]);
+    const tip = new THREE.Object3D();
+    tip.position.y = -l2;
+    f2.add(tip);
+    h.fingers.push([f1, f2, tip]);
   }
   const th = new THREE.Group();
   th.position.set(inward * 0.006, -0.022, 0.032);
@@ -761,6 +775,9 @@ function buildHand(lower, side, skin) {
   th2.rotation.z = inward * 0.3;
   th.add(th2);
   mesh(taper(0.0098, 0.0088, 0.028, 10), skin, 0, 0, 0, th2);
+  h.thumbTip = new THREE.Object3D();
+  h.thumbTip.position.y = -0.028;
+  th2.add(h.thumbTip);
   h.thumb = th;
   h.thumbRest = th.quaternion.clone();
   return h;
@@ -941,8 +958,28 @@ const POLE_R = new THREE.Vector3(-0.6, -1, -0.5);
 const POLE_L = new THREE.Vector3(0.6, -1, -0.5);
 const _lh = new THREE.Vector3(), _rh = new THREE.Vector3(), _look = new THREE.Vector3(), _cam = new THREE.Vector3();
 let leftRest, rightWrite, grip;
-// the pen in his right hand: tip past the index finger, body resting in the web of the thumb
-const PEN_GRIP = { pos: new THREE.Vector3(0.035, -0.135, 0.028), q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0.6, -0.78, -0.1).normalize()) };
+let penGrip;
+
+/**
+ * Curl his right hand (palm +x) round a pen: thumb and index tips pinch it, the middle finger
+ * under it, ring and little fingers tucked. Returns the pen's pose in hand space: through the
+ * pinch, back over the web of the thumb, the nib a little past the fingertips.
+ */
+function writingGrip(h) {
+  const th = h.thumb;
+  th.position.set(0.011, -0.042, 0.035);
+  th.rotation.set(0.17, -0.05, 0.56);
+  th.children.find((c) => c.isGroup).rotation.z = 0.29;
+  [[0.71, 0.97], [0.8, 1.0], [1.05, 1.3], [1.15, 1.4]].forEach(([a, b], i) => {
+    h.fingers[i][0].rotation.z = a;
+    h.fingers[i][1].rotation.z = b;
+  });
+  h.updateMatrixWorld(true);
+  const at = (o) => h.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
+  const pinch = at(h.fingers[0][2]).add(at(h.thumbTip)).multiplyScalar(0.5);
+  const dir = pinch.clone().sub(new THREE.Vector3(0, -0.07, 0.042)).normalize();
+  return { pos: pinch.addScaledVector(dir, 0.035), q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir) };
+}
 
 /**
  * His left hand on the tuning knob, in world space: the palm just off the knob's near
@@ -1037,7 +1074,7 @@ function applyScene(t, live) {
   const armsW = span(t, 6.0, 7.2);
   _lh.copy(leftRest).lerp(grip.wrist, reach);
   m.left.b = 0.31 - 0.04 * reach; // aim the wrist, not the palm, while he holds the knob
-  _f.copy(pen.rest.pos).add(_v.set(0, 0.03, 0));
+  _f.copy(pen.rest.pos).add(_v.set(0, 0.06, 0));
   _rh.copy(rightWrite).lerp(_f, span(t, 6.9, 7.7)).lerp(rightWrite, span(t, 8.0, 8.8));
   const writing = live && (secs() < writeUntil);
   if (writing) _rh.add(_v.set(0.012 * Math.sin(secs() * 13), 0.006 * Math.abs(Math.sin(secs() * 26)), 0.005 * Math.sin(secs() * 7)));
@@ -1053,8 +1090,8 @@ function applyScene(t, live) {
   // the pen: on the desk until he picks it up
   if (t >= 7.9 && pen.parent !== m.right.hand) {
     m.right.hand.add(pen);
-    pen.position.copy(PEN_GRIP.pos);
-    pen.quaternion.copy(PEN_GRIP.q);
+    pen.position.copy(penGrip.pos);
+    pen.quaternion.copy(penGrip.q);
   } else if (t < 7.9 && pen.parent !== scene) {
     scene.add(pen);
     pen.position.copy(pen.rest.pos);
@@ -1362,7 +1399,8 @@ function build() {
   buildRadio();
   man = buildMan();
   // Put the pad where his writing hand naturally lands.
-  rightWrite = new THREE.Vector3(0.14, D + 0.035, -0.3);
+  rightWrite = new THREE.Vector3(0.14, D + 0.067, -0.3); // resting on his curled little finger
+  penGrip = writingGrip(man.right.hand);
   leftRest = new THREE.Vector3(-0.12, D + 0.03, -0.3);
   radio.updateMatrixWorld(true);
   grip = gripPose(man.left.hand.inward);
