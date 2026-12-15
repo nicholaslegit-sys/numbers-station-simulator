@@ -3,7 +3,8 @@
 
 import { realTransmissions, concreteTransmissions } from './core/schedule.js';
 import { buildScript, dummyGroups, langOf, T } from './core/formats.js';
-import { rngFor, randInt, MIN, DAY } from './core/util.js';
+import { rngFor, randInt, MIN, HOUR, DAY } from './core/util.js';
+import { sunElevation, siteFor } from './core/propagation.js';
 
 export const catalog = {
   stations: [],
@@ -132,12 +133,12 @@ export function scheduleSource() {
 }
 
 /** Round-the-clock stations (e.g. the Buzzer), as 10-minute windows for the receiver. */
-export function continuousOnAir(t) {
+export function continuousOnAir(t, era = 'now') {
   const out = [];
   const span = 10 * MIN;
   for (const st of catalog.stations) {
     const freqs = st.continuousFreqsKhz || st.frequenciesKhz;
-    if (!st.continuous || st.status === 'inactive' || !freqs?.length) continue;
+    if (!st.continuous || !freqs?.length || (era === '1980s' ? !inEighties(st.years) : st.status === 'inactive')) continue;
     const start = Math.floor(t / span) * span;
     out.push({
       kind: 'real', continuous: true, key: `cont:${st.id}:${start}`, stationId: st.id, station: st,
@@ -191,10 +192,11 @@ export function windowAt(hours, t) {
  * Broadcasters on air at t. Without a live receiver only those with a stream make a sound.
  * Closed ones (an archive clip on their old frequency) only exist in the simulator, never on a real receiver.
  */
-export function broadcastersOnAir(t, all = false) {
+export function broadcastersOnAir(t, all = false, era = 'now') {
   const out = [];
   for (const b of catalog.broadcasters) {
-    if (all ? b.closed : !b.stream) continue;
+    // the 1980s dial: only the closed services that were on the air then (today's streams would be anachronisms)
+    if (era === '1980s' ? !(b.closed && inEighties(b.yearsOnAir)) : all ? b.closed : !b.stream) continue;
     const w = windowAt(b.hoursUtc, t);
     if (!w) continue;
     out.push({
@@ -203,4 +205,48 @@ export function broadcastersOnAir(t, all = false) {
     });
   }
   return out;
+}
+
+// ---------- the 1980s dial ----------
+// Stations whose documented years cover the 1980s, on frequencies they're known
+// to have used. Exact Cold War schedules are mostly lost, so the slots are
+// illustrative: a fixed pattern per station, lower frequencies after dark.
+
+/** Was a "years on air" text (e.g. "mid-1970s–2008", "unknown–1990") on the air in the 1980s? */
+export function inEighties(years) {
+  if (!years) return false;
+  const [a = '', b = ''] = String(years).split(/\s*[–-]\s*(?=[^–-]*$)/);
+  const end = /present/i.test(b) ? 9999 : Number(/(\d{4})/.exec(b)?.[1] ?? NaN);
+  const y = /(\d{4})s?/.exec(a);
+  const start = /soviet era/i.test(a) ? 1950 : y ? Number(y[1]) + (/late/i.test(a) && /\d{4}s/.test(a) ? 7 : /mid/i.test(a) ? 5 : 0) : null;
+  if (!Number.isFinite(end) || end < 1980) return false;
+  return start != null ? start <= 1989 : end <= 1991; // unknown start: only if it closed with the Cold War
+}
+
+export const eightiesStations = () => catalog.stations.filter((st) => !st.continuous && st.frequenciesKhz?.length && inEighties(st.years));
+
+export function eightiesTransmissions(from, to) {
+  const out = [];
+  for (const st of eightiesStations()) {
+    const rng = rngFor('1980s', st.id);
+    const period = (2 + randInt(rng, 3)) * HOUR;
+    const offset = randInt(rng, period / MIN) * MIN;
+    const dur = (st.format?.typicalDurationMin || 10 + randInt(rng, 16)) * MIN;
+    const freqs = [...st.frequenciesKhz].sort((x, y) => x - y);
+    const night = freqs.slice(0, Math.ceil(freqs.length / 2));
+    const day = freqs.slice(Math.floor(freqs.length / 2));
+    const site = siteFor(st.country) || { lat: 50, lon: 20 };
+    for (let s = Math.floor((from - dur - offset) / period) * period + offset; s < to; s += period) {
+      if (s + dur <= from) continue;
+      const k = Math.round(s / period);
+      const dark = sunElevation(s, site.lat, site.lon) < 0;
+      const list = dark ? night : day;
+      const freq = list[k % list.length];
+      out.push({
+        kind: 'real', key: `1980s:${st.id}:${s}`, stationId: st.id, station: st, start: s, end: s + dur,
+        freq, freqs: [freq], mode: st.mode === 'morse' ? 'CW' : 'AM', note: 'Illustrative 1980s slot', confidence: 'illustrative', rule: null,
+      });
+    }
+  }
+  return out.sort((a, b) => a.start - b.start);
 }

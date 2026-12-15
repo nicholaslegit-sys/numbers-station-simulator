@@ -196,6 +196,9 @@ button.danger { color: #7d140f; }
 
 .tuning { display: flex; align-items: center; gap: 6px; }
 .seek { font-size: var(--s-xs); }
+.rx-mode { display: flex; gap: 4px; }
+.rx-mode button { flex: 1; font-size: var(--s-xs); font-weight: 700; letter-spacing: 0.05em; }
+.rx-mode button[aria-pressed="true"] { background: var(--amber); color: var(--dial-ink); }
 .freq-readout {
   display: inline-flex;
   align-items: baseline;
@@ -419,7 +422,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--amber); width:
 .facts dt { color: var(--engrave-dim); }
 .facts dd { margin: 0; }
 .freq-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.freq-chips button { font-variant-numeric: tabular-nums; padding: 4px 8px; font-size: var(--s-xs); }
+.freq-chips span { font-variant-numeric: tabular-nums; padding: 4px 8px; font-size: var(--s-xs); border: 1px solid currentColor; border-radius: 4px; opacity: 0.85; }
 .prose { max-width: 68ch; }
 
 /* pads */
@@ -535,6 +538,18 @@ body.mode-3d .nameplate, body.mode-3d .receiver, body.mode-3d .sheet { position:
 body.intro .nameplate, body.intro .receiver, body.intro .sheet { opacity: 0; pointer-events: none; }
 body.mode-3d .dial-window { display: none; }
 .view-toggle { align-self: center; font-size: var(--s-xs); }
+.nameplate { position: relative; }
+.watch-state { align-self: center; font-size: var(--s-xs); color: var(--amber); border: 1px solid var(--amber); border-radius: 999px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
+.watch-moved .clock-utc span { color: #f6d58a; text-decoration: underline dotted; }
+.watch-panel { position: absolute; right: 12px; top: calc(100% + 6px); z-index: 60; width: min(320px, calc(100vw - 24px)); display: grid; gap: 10px; padding: 14px; background: var(--enamel-deep); color: var(--engrave); border: 1px solid var(--enamel-line); border-radius: 10px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); }
+.watch-face { display: grid; justify-items: center; padding: 10px; border-radius: 50%; aspect-ratio: 1; width: 132px; margin: 0 auto; align-content: center; background: radial-gradient(circle at 40% 35%, #fbf4df, #d9cba4 70%, #9c8752); border: 5px solid #c9a24a; color: #2a2116; }
+.watch-face span { font-size: var(--s-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
+.watch-face small { font-size: var(--s-xs); text-align: center; }
+.watch-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.watch-row button { flex: 1; }
+.watch-panel label { display: grid; gap: 4px; }
+.watch-row button[aria-pressed="true"] { background: var(--amber); color: var(--dial-ink); }
+body .nameplate, body.mode-3d .nameplate { z-index: 3; } /* the watch panel opens over the receiver */
 #intro-ui { position: fixed; left: 0; right: 0; bottom: 28px; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 #intro-caption { margin: 0; font-family: var(--f-type); color: var(--engrave); text-shadow: 0 1px 6px #000; font-size: var(--s-lg); }
 .scene-tip { position: fixed; z-index: 7; pointer-events: none; background: rgba(20, 22, 18, 0.9); color: var(--engrave); font-size: var(--s-xs); padding: 4px 8px; border-radius: 4px; border: 1px solid var(--enamel-line); }

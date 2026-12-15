@@ -1,7 +1,7 @@
 // Listen: the copy sheet for what you're tuned to, and what's on air now.
 
 import { state, now } from '../store.js';
-import { app, onAir, transmissions, titleOf, contentOf, tuneTo } from '../context.js';
+import { app, onAir, transmissions, titleOf, contentOf } from '../context.js';
 import { onCopy, logFromCopy, decryptCopyNow } from '../services.js';
 import { $, esc, fmtUTC, fmtLocal, fmtKhz, toast } from '../ui.js';
 import { fmtDuration, HOUR } from '../core/util.js';
@@ -43,7 +43,6 @@ function onClick(e) {
   const b = e.target.closest('button[data-act]');
   if (!b) return;
   const act = b.dataset.act;
-  if (act === 'tune') tuneTo(Number(b.dataset.freq));
   if (act === 'log-copy') {
     const c = app.copy || app.lastCopy;
     if (c?.recording) app.hooks.openLog({ fromTx: c.tx }); // groups copied by ear go in the log form
@@ -89,7 +88,6 @@ function row(x, live) {
     <div class="what"><b>${esc(titleOf(x))}</b> ${kind}
       <div class="sub"><span>${freqs.length ? `${freqs.map(fmtKhz).join(', ')} kHz` : 'Frequency not known yet'}</span>${x.mode ? `<span>${esc(x.mode)}</span>` : ''}<span class="countdown" data-count="${x.start}" data-end="${allDay || closed ? 0 : end}">${allDay ? 'around the clock' : closed ? 'archive recording' : ''}</span></div>
     </div>
-    <div class="acts">${freqs.slice(0, 2).map((f) => `<button type="button" data-act="tune" data-freq="${f}">Tune ${fmtKhz(f)}</button>`).join('')}</div>
   </li>`;
 }
 
@@ -99,7 +97,7 @@ function drawCopy() {
   const c = app.copy || app.lastCopy;
   if (!c) {
     box.innerHTML = `<div class="paper"><p class="muted">Nothing copied yet.</p>
-      <p>Press <b>Power</b>, then <b>Seek up</b> to find a station that is on air, or tune to a frequency from the list. Transmissions run in real time, so if you tune in late you join part-way through, just like a real receiver.</p>
+      <p>Press <b>Power</b>, pick a station from the list below and tune to one of its frequencies, in its mode: most voice stations are <b>USB</b>, Morse is <b>CW</b>, broadcasters are <b>AM</b>. Single sideband only sounds right within a few tens of hertz, so finish with the 10 Hz step. Transmissions keep to their schedule, so if you tune in late you join part-way through, and a band that's closed at this hour gives you nothing but static. The pocket watch moves time on.</p>
       <p>Your own stations live on the <a href="#/pads">Pads and networks</a> page. Anyone you share a network with hears the same broadcast at the same moment.</p></div>`;
     return;
   }

@@ -1,6 +1,6 @@
 // Settings: voices, sound, reminders, clock, data.
 
-import { state, save, now, exportAll, importAll, storageUsage, resetAll } from '../store.js';
+import { state, save, now, listener, exportAll, importAll, storageUsage, resetAll } from '../store.js';
 import { app } from '../context.js';
 import { LANGS } from '../core/formats.js';
 import { voicesFor, pickVoice } from '../audio.js';
@@ -52,6 +52,15 @@ export function render(el) {
           <label class="check small"><input type="checkbox" data-bool="autoClock" ${s.autoClock !== false ? 'checked' : ''}> Correct for clock error automatically</label></div>
         </section>
         <section class="panel">
+          <h3>Where you listen</h3>
+          <p class="small">Propagation and the room's daylight depend on where you are. ${listener().guessed ? 'Right now it is guessed from your time zone.' : ''} Two decimals is plenty; it stays in this browser.</p>
+          <div class="row">
+            <label class="small">Latitude <input data-loc="lat" inputmode="decimal" size="7" value="${s.location?.lat ?? ''}" placeholder="${listener().lat}"></label>
+            <label class="small">Longitude <input data-loc="lon" inputmode="decimal" size="7" value="${s.location?.lon ?? ''}" placeholder="${listener().lon}"></label>
+            <button type="button" data-act="locate">Use my location</button>
+          </div>
+        </section>
+        <section class="panel">
           <h3>Display and log</h3>
           <div class="stack small">
             <label class="check"><input type="checkbox" data-bool="showLocal" ${s.showLocal ? 'checked' : ''}> Show local time next to UTC</label>
@@ -90,6 +99,19 @@ export function render(el) {
 
   el.querySelectorAll('[data-num]').forEach((i) => i.addEventListener('change', () => { s[i.dataset.num] = Number(i.value); save('settings'); app.radio.applyLevels(); }));
   el.querySelectorAll('[data-bool]').forEach((i) => i.addEventListener('change', () => { s[i.dataset.bool] = i.checked; if (i.dataset.bool === 'autoClock' && !i.checked) s.timeOffsetMs = 0; save('settings'); }));
+  const setLoc = (lat, lon) => {
+    s.location = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 } : null;
+    save('settings');
+  };
+  el.querySelectorAll('[data-loc]').forEach((i) => i.addEventListener('change', () => {
+    const v = (k) => parseFloat($(`[data-loc="${k}"]`, el).value.replace(',', '.'));
+    setLoc(v('lat'), v('lon'));
+  }));
+  $('[data-act="locate"]', el).addEventListener('click', () => navigator.geolocation?.getCurrentPosition(
+    (pos) => { setLoc(pos.coords.latitude, pos.coords.longitude); render(el); toast('Location set.'); },
+    () => toast('The browser did not share a location. Type it in instead.', 'info'),
+    { maximumAge: 3600e3, timeout: 15000 },
+  ));
   el.querySelectorAll('[data-text]').forEach((i) => i.addEventListener('change', () => { s[i.dataset.text] = i.value.trim(); save('settings'); }));
   $('#notify', el).addEventListener('change', async (e) => {
     if (e.target.checked && typeof Notification !== 'undefined' && Notification.permission !== 'granted') {

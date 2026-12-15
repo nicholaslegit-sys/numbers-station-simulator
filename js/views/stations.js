@@ -115,7 +115,7 @@ function drawDetail(id) {
 
     <div class="panel">
       <h3>Frequencies and schedule</h3>
-      ${s.frequenciesKhz?.length ? `<div class="freq-chips" aria-label="Known frequencies">${s.frequenciesKhz.map((k) => `<button type="button" data-act="tune" data-freq="${k}">${fmtKhz(k)} kHz</button>`).join('')}</div>` : '<p class="muted">No recent frequencies recorded.</p>'}
+      ${s.frequenciesKhz?.length ? `<div class="freq-chips" aria-label="Known frequencies">${s.frequenciesKhz.map((k) => `<span>${fmtKhz(k)} kHz</span>`).join('')}</div>` : '<p class="muted">No recent frequencies recorded.</p>'}
       ${s.scheduleSummary ? `<p class="prose" style="margin-top:10px">${esc(s.scheduleSummary)}</p>` : ''}
       ${rules.length ? `<h4 style="margin:12px 0 4px">Regular slots in the Priyom schedule</h4><ul class="small">${rules.map((r) => `<li>${esc(describeRule(r))}: ${esc((r.freqsKhz || []).map(fmtKhz).join(', '))} kHz${r.mode ? ` ${esc(r.mode)}` : ''}${r.note ? `. ${esc(r.note)}` : ''}</li>`).join('')}</ul>` : ''}
       ${upcoming.length ? `<h4 style="margin:12px 0 4px">Next 7 days</h4><ul class="list">${upcoming.map(({ start, r }) => `<li><div class="when">${fmtUTC(start)}<small>${esc(fmtLocal(start, true))}</small></div><div class="what"><div class="sub"><span>${esc(new Date(start).toUTCString().slice(0, 11))}</span><span>${esc((r.freqsKhz || []).map(fmtKhz).join(', '))} kHz</span></div></div><div class="acts"><a class="btn quiet" href="${esc(websdrUrl(r.freqsKhz?.[0], r.mode))}" target="_blank" rel="noopener">WebSDR</a></div></li>`).join('')}</ul>` : `<p class="muted small" style="margin-top:8px">${s.continuous ? 'On air around the clock.' : s.status === 'inactive' ? 'Not heard recently, so nothing is scheduled.' : 'No regular slot in the current schedule data; it may transmit irregularly.'}</p>`}
@@ -140,7 +140,6 @@ function onClick(e) {
   const id = location.hash.split('/')[2];
   const s = catalog.byId.get(decodeURIComponent(id || ''));
   const act = b.dataset.act;
-  if (act === 'tune') { tuneTo(Number(b.dataset.freq)); return; }
   if (!s) return;
   if (act === 'sample') playSample(s);
   if (act === 'watch') {
@@ -171,6 +170,7 @@ async function playSample(s) {
     content: { script, callsign, groups: groups || [], voice: profile.voice, traffic: false },
   };
   if (!app.radio.on) document.getElementById('power').click();
+  app.hooks.setMode(app.demo.mode);
   tuneTo(freq);
   window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   toast(`Playing a simulated ${s.id} sample on ${fmtKhz(freq)} kHz.`);

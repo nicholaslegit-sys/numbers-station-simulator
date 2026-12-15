@@ -2,7 +2,7 @@
 // this instead of app.js to avoid circular imports.
 
 import { state, now, save } from './store.js';
-import { catalog, realUpcoming, realScript, continuousOnAir, profileForStation, broadcastersOnAir } from './catalog.js';
+import { catalog, realUpcoming, eightiesTransmissions, realScript, continuousOnAir, profileForStation, broadcastersOnAir } from './catalog.js';
 import { slots } from './core/network.js';
 import { PROFILES } from './core/formats.js';
 import { HOUR } from './core/util.js';
@@ -20,9 +20,9 @@ export function networks() {
 }
 
 /** Everything scheduled in [from, to): real stations and your networks. */
-export function transmissions(from, to, { real = true, nets = true } = {}) {
+export function transmissions(from, to, { real = true, nets = true, era = state.settings.era } = {}) {
   const out = [];
-  if (real && catalog.loaded) out.push(...realUpcoming(from, to));
+  if (real && catalog.loaded) out.push(...(era === '1980s' ? eightiesTransmissions(from, to) : realUpcoming(from, to)));
   if (nets) {
     for (const n of state.networks) {
       for (const s of slots(n.config, from, to, state.messages)) {
@@ -46,7 +46,7 @@ export function contentOf(tx) {
 /** Transmissions actually sounding at time t. */
 export function onAir(t = now()) {
   const cands = transmissions(t - 3 * HOUR, t + 1).filter((x) => x.start <= t && x.end > t);
-  cands.push(...continuousOnAir(t), ...broadcastersOnAir(t, !!app.live));
+  cands.push(...continuousOnAir(t, state.settings.era), ...broadcastersOnAir(t, !!app.live, state.settings.era));
   if (app.demo && app.demo.start <= t && app.demo.start + app.demo.content.script.duration > t) cands.push(app.demo);
   return cands.filter((x) => {
     if (x.kind === 'net' || x.kind === 'broadcast') return true;

@@ -1,7 +1,7 @@
 // Schedule: upcoming and past transmissions from real stations and your networks.
 
 import { state, save, now } from '../store.js';
-import { app, transmissions, titleOf, tuneTo, contentOf } from '../context.js';
+import { app, transmissions, titleOf, contentOf } from '../context.js';
 import { catalog, websdrUrl, CATEGORY_LABELS } from '../catalog.js';
 import { $, esc, fmtUTC, fmtLocal, fmtKhz, fmtDayHeading, download, toast } from '../ui.js';
 import { fmtDuration, HOUR, DAY, utcDate } from '../core/util.js';
@@ -139,7 +139,6 @@ function row(x, t) {
       </div>
     </div>
     <div class="acts">
-      ${x.end > t ? `<button type="button" data-act="tune" data-freq="${freqs[0] ?? ''}" ${freqs.length ? '' : 'disabled'}>Tune</button>` : ''}
       <button type="button" data-act="watch" aria-pressed="${watched}" title="${x.kind === 'real' ? 'Watch this station: reminders and optional auto-logging' : 'Monitor this network: auto-log and reminders'}">${watched ? 'Watching' : 'Watch'}</button>
       <button type="button" data-act="log">Log</button>
       ${x.kind === 'real' && freqs.length ? `<a class="btn quiet" href="${esc(websdrUrl(freqs[0], x.mode))}" target="_blank" rel="noopener">WebSDR</a>` : ''}
@@ -153,11 +152,6 @@ function onClick(e) {
   const li = b.closest('li');
   const x = list().find((y) => y.key === li?.dataset.key);
   if (!x) return;
-  if (b.dataset.act === 'tune') {
-    tuneTo(Number(b.dataset.freq));
-    if (x.start > now()) toast(`Tuned to ${fmtKhz(Number(b.dataset.freq))} kHz. ${titleOf(x)} starts in ${fmtDuration(x.start - now())}.`);
-    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }
   if (b.dataset.act === 'watch') toggleWatch(x);
   if (b.dataset.act === 'log') app.hooks.openLog({ fromTx: x });
 }

@@ -37,7 +37,7 @@ export function fmtDayHeading(ms) {
 
 export function fmtKhz(f) {
   if (f == null) return '—';
-  return Number.isInteger(f) ? String(f) : f.toFixed(1);
+  return String(Math.round(f * 100) / 100);
 }
 
 export function toast(message, kind = 'info', ms = 4200) {

@@ -1,11 +1,13 @@
 // The receiver panel: slide-rule dial, tuning, signal meter, waterfall,
 // and the "now on air" readout. Drives the Player.
 
-import { state, save, now } from './store.js';
-import { app, onAir, transmissions, contentOf, titleOf } from './context.js';
+import { state, save, now, listener } from './store.js';
+import { app, onAir, contentOf, titleOf } from './context.js';
 import { $, $$, esc, fmtKhz, fmtUTC, toast } from './ui.js';
 import { eventAt } from './core/formats.js';
-import { fmtDuration, MIN } from './core/util.js';
+import { fmtDuration } from './core/util.js';
+import { demod } from './core/demod.js';
+import { propagation, siteFor } from './core/propagation.js';
 import { websdrUrl } from './catalog.js';
 import { sUnits, kiwiPageUrl } from './kiwi.js';
 
@@ -31,7 +33,10 @@ const TUNE_WIDTH = 3; // kHz either side where a station is audible
 let band = BANDS[2];
 let tuned = null;      // { tx, strength, detune }
 let onAirNow = [];
-let markersKey = '';
+
+export const MODES = ['AM', 'USB', 'LSB', 'CW'];
+export const STEPS = [[0.01, '10 Hz'], [0.1, '100 Hz'], [1, '1 kHz'], [5, '5 kHz']];
+const step = () => state.settings.tuneStep || 1;
 
 export function bandFor(f) {
   return BANDS.find((b) => f >= b.lo && f < b.hi) || BANDS[BANDS.length - 1];
@@ -56,8 +61,6 @@ export function initReceiver() {
     return band.lo + x * (band.hi - band.lo);
   };
   dial.addEventListener('pointerdown', (e) => {
-    const marker = e.target.closest('[data-tune]');
-    if (marker) { tune(Number(marker.dataset.tune)); return; }
     dragging = true;
     dial.setPointerCapture(e.pointerId);
     tune(Math.round(fromX(e.clientX)));
@@ -66,25 +69,36 @@ export function initReceiver() {
   dial.addEventListener('pointerup', () => { dragging = false; });
   dial.addEventListener('wheel', (e) => {
     e.preventDefault();
-    const step = e.shiftKey ? 10 : e.altKey ? 0.1 : 1;
-    tune(round1(state.settings.tune + (e.deltaY > 0 || e.deltaX > 0 ? -step : step)));
+    const st = step() * (e.shiftKey ? 10 : 1);
+    tune(state.settings.tune + (e.deltaY > 0 || e.deltaX > 0 ? -st : st));
   }, { passive: false });
   dial.addEventListener('keydown', (e) => {
-    const step = e.shiftKey ? 0.1 : 1;
-    const map = { ArrowLeft: -step, ArrowDown: -step, ArrowRight: step, ArrowUp: step, PageDown: -10, PageUp: 10 };
-    if (map[e.key] !== undefined) { e.preventDefault(); tune(round1(state.settings.tune + map[e.key])); }
+    const st = step();
+    const map = { ArrowLeft: -st, ArrowDown: -st, ArrowRight: st, ArrowUp: st, PageDown: -10 * st, PageUp: 10 * st };
+    if (map[e.key] !== undefined) { e.preventDefault(); tune(state.settings.tune + map[e.key]); }
   });
 
   const input = $('#freq-input');
   input.addEventListener('change', () => {
     const f = parseFloat(input.value.replace(',', '.'));
-    if (Number.isFinite(f) && f >= 100 && f <= 30000) tune(round1(f));
+    if (Number.isFinite(f) && f >= 100 && f <= 30000) tune(f);
     else { input.value = fmtKhz(state.settings.tune); toast('Enter a frequency between 100 and 30000 kHz.', 'error'); }
   });
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
 
-  $('#seek-down').addEventListener('click', () => seek(-1));
-  $('#seek-up').addEventListener('click', () => seek(1));
+  $('#step-down').addEventListener('click', () => tune(state.settings.tune - step()));
+  $('#step-up').addEventListener('click', () => tune(state.settings.tune + step()));
+  const stepSel = $('#tune-step');
+  stepSel.innerHTML = STEPS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+  stepSel.value = String(step());
+  stepSel.addEventListener('change', () => { state.settings.tuneStep = Number(stepSel.value); save('settings'); });
+  const modes = $('#rx-mode');
+  modes.innerHTML = MODES.map((m) => `<button type="button" data-mode="${m}" aria-pressed="false">${m}</button>`).join('');
+  modes.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mode]');
+    if (b) setMode(b.dataset.mode);
+  });
+  setMode(state.settings.rxMode || 'AM', false);
 
   $('#power').addEventListener('click', () => setPower(!app.radio.on));
 
@@ -97,12 +111,19 @@ export function initReceiver() {
   noise.addEventListener('input', () => { state.settings.noise = Number(noise.value); app.radio.applyLevels(); });
   noise.addEventListener('change', () => save('settings'));
 
-  window.addEventListener('resize', () => { markersKey = ''; drawDial(); });
+  window.addEventListener('resize', drawDial);
   tune(state.settings.tune, false);
   requestAnimationFrame(drawWaterfall);
 }
 
-const round1 = (f) => Math.round(f * 10) / 10;
+const roundHz = (f) => Math.round(f * 100) / 100; // the dial reads to 10 Hz
+
+/** The demodulator: AM, USB, LSB or CW. */
+export function setMode(m, persist = true) {
+  state.settings.rxMode = MODES.includes(m) ? m : 'AM';
+  $$('#rx-mode [data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === state.settings.rxMode)));
+  if (persist) { save('settings'); update(); }
+}
 
 export async function setPower(on) {
   if (!on) {
@@ -119,10 +140,10 @@ export async function setPower(on) {
 }
 
 export function tune(freq, persist = true) {
-  const f = Math.min(30000, Math.max(100, round1(freq)));
+  const f = Math.min(30000, Math.max(100, roundHz(freq)));
   state.settings.tune = f;
   const nb = bandFor(f);
-  if (nb !== band) { band = nb; markersKey = ''; }
+  if (nb !== band) band = nb;
   $('#freq-input').value = fmtKhz(f);
   const dial = $('#dial');
   dial.setAttribute('aria-valuenow', String(f));
@@ -138,37 +159,42 @@ export function tune(freq, persist = true) {
   }
 }
 
-function seek(dir) {
-  const f = state.settings.tune;
-  const freqs = [...new Set(onAir().flatMap((t) => (t.freqs?.length ? t.freqs : [t.freq])).filter((x) => x != null))].sort((a, b) => a - b);
-  const next = dir > 0 ? freqs.find((x) => x > f + 0.5) : freqs.reverse().find((x) => x < f - 0.5);
-  if (next) tune(next);
-  else toast(dir > 0 ? 'Nothing on air above this frequency right now.' : 'Nothing on air below this frequency right now.');
-}
-
-function strengthFor(tx, f) {
-  const freqs = (tx.freqs?.length ? tx.freqs : [tx.freq]).filter((x) => x != null);
-  let best = { strength: 0, detune: 99 };
-  for (const x of freqs) {
+/** The nearest of a station's frequencies within earshot of the dial (kHz off), or null. */
+function nearestOff(tx, f) {
+  let best = null;
+  for (const x of tx.freqs?.length ? tx.freqs : [tx.freq]) {
+    if (x == null) continue;
     const df = f - x;
-    const a = Math.abs(df);
-    if (a > TUNE_WIDTH) continue;
-    const s = a <= 0.4 ? 1 : 1 - ((a - 0.4) / (TUNE_WIDTH - 0.4)) * 0.85;
-    if (s > best.strength) best = { strength: s, detune: df };
+    if (Math.abs(df) <= TUNE_WIDTH && (best == null || Math.abs(df) < Math.abs(best))) best = df;
   }
   return best;
+}
+
+/** How well this transmitter reaches you on f right now (your own networks and samples always do). */
+function reach(tx, f, t) {
+  const where = tx.station?.country || tx.broadcaster?.country;
+  const site = where && siteFor(where);
+  return site ? propagation(f, site, listener(), t) : 1;
 }
 
 /** Called every 250 ms: who's on air, what we're tuned to, feed the player. */
 export function update() {
   const f = state.settings.tune;
+  const t = now();
+  const rx = state.settings.rxMode || 'AM';
   onAirNow = onAir();
   let best = null;
   for (const tx of onAirNow) {
-    const s = strengthFor(tx, f);
-    if (s.strength > 0 && (!best || s.strength > best.strength)) best = { tx, ...s };
+    const detune = nearestOff(tx, f);
+    if (detune == null) continue;
+    const dm = demod(tx.mode, rx, detune * 1000);
+    const strength = reach(tx, f, t);
+    const level = strength * Math.min(1, dm.gain + (dm.whistle ? 0.3 : 0)); // what the S-meter sees
+    if (level > 0 && (!best || level > best.level)) best = { tx, strength, detune, dm, level };
   }
   tuned = best;
+  app.tuned = best;
+  app.clarity = best ? best.dm.clarity * Math.min(1, best.strength / 0.25) : 0;
   const bc = best?.tx.kind === 'broadcast' ? best.tx.broadcaster : null;
   const rec = !bc && best?.tx.station?.recording;
   app.radio.setStream(bc || (rec ? { stream: rec.url, loop: true, start: best.tx.start } : null));
@@ -181,9 +207,9 @@ export function update() {
   } else if (app.player.current) {
     app.player.stop();
   }
+  app.radio.setDemod(best?.dm || null, rx === 'CW');
   app.radio.setTuning(best ? best.strength : 0, best ? best.detune : 0);
   renderOnAir();
-  drawMarkersIfChanged();
 }
 
 export function tunedTx() {
@@ -198,17 +224,25 @@ function renderOnAir() {
   const meter = $('#smeter');
   const level = app.live
     ? (app.live.dBm == null ? 0 : Math.round(sUnits(app.live.dBm)))
-    : s ? Math.round(s.strength * (app.radio.on ? (0.55 + 0.45 * app.radio.fade) : 1) * 9) : 0;
+    : s ? Math.round(s.level * (app.radio.on ? (0.55 + 0.45 * app.radio.fade) : 1) * 9) : 0;
   meter.style.setProperty('--level', String(level / 9));
   meter.setAttribute('aria-valuenow', String(level));
   meter.setAttribute('aria-valuetext', level ? `S${level}` : 'No signal');
   if (app.live) { renderLive(box, s); return; }
+  const rx = state.settings.rxMode || 'AM';
   if (!s) {
-    const count = onAirNow.length;
-    const msg = count
-      ? `No station within ${TUNE_WIDTH} kHz. ${count} on air now: press Seek, or pick one on the Listen page.`
-      : 'Nothing on air right now. The Schedule page lists what is coming up.';
+    const msg = `Static on ${fmtKhz(state.settings.tune)} kHz ${rx}. Stations keep to their schedules: the Schedule page has their times, frequencies and modes. Tune there, slowly.`;
     if (onAirKey !== msg) { onAirKey = msg; box.innerHTML = `<p class="onair-idle">${esc(msg)}</p>`; }
+    return;
+  }
+  if (app.clarity < 0.5) {
+    const msg = hintFor(s, rx);
+    const key = `?|${msg}|${app.radio.on}`;
+    if (onAirKey !== key) {
+      onAirKey = key;
+      box.innerHTML = `<div class="onair-head"><h2>Unidentified signal</h2><span class="badge badge-sim">${esc(rx)}</span></div>
+        <p>${esc(msg)}</p>${app.radio.on ? '' : '<p class="hint">Power is off. Press Power to hear it.</p>'}`;
+    }
     return;
   }
   const tx = s.tx;
@@ -230,7 +264,7 @@ function renderOnAir() {
       : station ? `<a href="#/stations/${esc(station.id)}">About ${esc(station.id)}</a>` : `<a href="#/pads/${esc(tx.netId)}">Open network</a>`;
     box.innerHTML = `
       <div class="onair-head"><h2>${esc(titleOf(tx))}</h2>${kind}</div>
-      <p class="onair-meta"><span data-f="freq"></span><span data-f="started"></span><span data-f="left"></span><span data-f="detune" class="detune"></span></p>
+      <p class="onair-meta"><span data-f="freq"></span><span data-f="started"></span><span data-f="left"></span></p>
       <div class="progress" role="progressbar" aria-label="Transmission progress" aria-valuemin="0" aria-valuemax="100"><span></span></div>
       <div class="onair-actions">
         <button type="button" data-act="log">Log it</button>
@@ -251,7 +285,6 @@ function renderOnAir() {
   set('freq', `${fmtKhz(nearestFreq(tx, state.settings.tune))} kHz`);
   set('started', bc?.closed ? `On the air ${bc.yearsOnAir || ''}`.trim() : bc ? `On air ${fmtUTC(tx.start)}–${fmtUTC(tx.end)} UTC` : tx.continuous ? 'Around the clock' : `Started ${fmtUTC(tx.start)} UTC`);
   set('left', bc?.closed || (tx.continuous && !bc) ? '' : `${fmtDuration(Math.max(0, tx.start + dur - t))} left`);
-  set('detune', Math.abs(s.detune) > 0.15 ? `${s.detune > 0 ? '+' : ''}${s.detune.toFixed(1)} kHz off tune` : '');
   const bar = box.querySelector('.progress');
   bar.hidden = !!bc?.closed;
   bar.setAttribute('aria-valuenow', String(Math.round(pct)));
@@ -267,21 +300,38 @@ function renderLive(box, s) {
     box.innerHTML = `
       <div class="onair-head"><h2>${s ? esc(titleOf(s.tx)) : 'Live receiver'}</h2><span class="badge badge-live">Live · KiwiSDR</span></div>
       <p class="onair-meta"><span data-f="freq"></span><span data-f="sig"></span><span>${esc(L.host)}</span></p>
-      <p class="muted small">${L.status === 'connecting' ? `Connecting to ${esc(L.host)}…` : s ? 'Scheduled on this frequency now. What you hear is the real signal, if it is getting through. Listening for 30 s or more logs it, with a recording.' : 'Real audio from the receiver. Tune to a scheduled station (Seek, or the Listen page) to log and record it.'}</p>
+      <p class="muted small">${L.status === 'connecting' ? `Connecting to ${esc(L.host)}…` : s ? 'Scheduled on this frequency now. What you hear is the real signal, if it is getting through. Listening for 30 s or more logs it, with a recording.' : 'Real audio from the receiver. Tune to a scheduled station\'s frequency (the Schedule has them) to log and record it.'}</p>
       <div class="onair-actions">
         <button type="button" data-act="log">Log it</button>
+        <button type="button" data-act="rec" aria-pressed="false">Record</button>
         <a data-f="page" target="_blank" rel="noopener">Open on the KiwiSDR's page</a>
         <button type="button" class="quiet" data-act="stop">Disconnect</button>
       </div>`;
     box.querySelector('[data-act="log"]').onclick = () => app.hooks.openLog(s ? { fromTx: s.tx } : { station: '', freq: f });
     box.querySelector('[data-act="stop"]').onclick = () => app.hooks.stopLive?.();
+    box.querySelector('[data-act="rec"]').onclick = () => app.hooks.toggleRecord?.();
   }
   const set = (k, v) => { const el = box.querySelector(`[data-f="${k}"]`); if (el && el.textContent !== v) el.textContent = v; };
   set('freq', `${fmtKhz(f)} kHz ${(L.mode || '').toUpperCase()}`);
   set('sig', L.dBm == null ? '' : `${L.dBm.toFixed(0)} dBm (S${Math.round(sUnits(L.dBm))})`);
+  const rec = box.querySelector('[data-act="rec"]');
+  const recText = L.rec ? `Stop recording (${fmtDuration(now() - L.rec.began)})` : 'Record';
+  if (rec.textContent !== recText) { rec.textContent = recText; rec.setAttribute('aria-pressed', String(!!L.rec)); }
   const page = box.querySelector('[data-f="page"]');
   const href = kiwiPageUrl(L.cfg, f, L.mode || 'am');
   if (page.getAttribute('href') !== href) page.setAttribute('href', href);
+}
+
+/** What a listener would make of a signal they can't copy yet. */
+function hintFor(s, rx) {
+  const { dm, strength, tx } = s;
+  if (strength < 0.25) return 'Something faint, mostly lost in the noise. The band may not be open between here and the transmitter at this hour: try its other frequencies, or come back later.';
+  if (dm.kind === 'envelope') return /CW|MCW/i.test(tx.mode || '') ? 'Only clicks and thumps, like a carrier keyed on and off. Morse needs the CW mode (or USB) to become a tone.' : 'A rhythmic, garbled sound with no carrier under it. An AM detector can\'t make sense of single sideband or data: try USB.';
+  if (dm.kind === 'invert') return 'It sounds back to front, like speech played through a scrambler: that\'s the other sideband. Try the other one.';
+  if (!dm.gain && dm.whistle) return 'A steady whistle: a carrier just off the dial. Tune toward it until the whistle drops to nothing.';
+  if (rx === 'CW') return 'Muffled, through the narrow CW filter. Voice needs a wider mode.';
+  if (dm.kind === 'shift') return 'Nearly: a voice, but squeaky or growling. Single sideband has to be tuned to within a few tens of hertz: step in 10 Hz until it sounds natural.';
+  return 'Off to one side of a signal. Tune closer.';
 }
 
 function nearestFreq(tx, f) {
@@ -315,48 +365,8 @@ function drawDial() {
     meters += `<rect x="${x1}" y="82" width="${Math.max(2, x2 - x1)}" height="4" class="meter-band"/><text x="${(x1 + x2) / 2}" y="114" class="meter-label">${name}</text>`;
   }
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.innerHTML = `<g class="scale">${ticks}${meters}</g><g id="dial-markers"></g>`;
-  markersKey = '';
-  drawMarkersIfChanged();
+  svg.innerHTML = `<g class="scale">${ticks}${meters}</g>`;
   $('#needle').style.left = `${((state.settings.tune - lo) / (hi - lo)) * 100}%`;
-}
-
-function drawMarkersIfChanged() {
-  const t = now();
-  const soon = transmissions(t, t + 60 * MIN).filter((x) => x.start > t);
-  const live = onAirNow;
-  const key = `${band.id}|${live.map((x) => x.key).join()}|${soon.map((x) => x.key).join()}`;
-  if (key === markersKey) return;
-  markersKey = key;
-  const g = $('#dial-markers');
-  if (!g) return;
-  const { lo, hi } = band;
-  const W = 1000;
-  const x = (f) => ((f - lo) / (hi - lo)) * W;
-  const items = [];
-  const seen = new Set();
-  const add = (tx, liveNow) => {
-    for (const f of tx.freqs?.length ? tx.freqs : [tx.freq]) {
-      if (f == null || f < lo || f > hi) continue;
-      const id = `${f}|${liveNow}`;
-      const label = tx.kind === 'net' ? tx.net.name : tx.stationId;
-      if (seen.has(id + label)) continue;
-      seen.add(id + label);
-      items.push({ f, liveNow, label, tip: `${titleOf(tx)} · ${fmtKhz(f)} kHz · ${liveNow ? 'on air now' : `starts ${fmtUTC(tx.start)} UTC`}` });
-    }
-  };
-  live.forEach((tx) => add(tx, true));
-  soon.forEach((tx) => add(tx, false));
-  // stagger labels so neighbours don't overprint
-  items.sort((a, b) => a.f - b.f);
-  let lastX = -999, row = 0;
-  g.innerHTML = items.map((it) => {
-    const px = x(it.f);
-    row = px - lastX < 46 ? (row + 1) % 3 : 0;
-    lastX = px;
-    const y = 10 + row * 14;
-    return `<g class="marker ${it.liveNow ? 'live' : 'soon'}" data-tune="${it.f}" role="button" aria-label="${esc(it.tip)}"><title>${esc(it.tip)}</title><line x1="${px}" x2="${px}" y1="${y + 4}" y2="56"/><text x="${px}" y="${y}">${esc(it.label)}</text><rect x="${px - 12}" y="${y - 12}" width="24" height="70" fill="transparent"/></g>`;
-  }).join('');
 }
 
 // ---------- waterfall ----------

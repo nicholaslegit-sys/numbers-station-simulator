@@ -6,8 +6,9 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { state, now } from './store.js';
-import { app, onAir, transmissions, titleOf } from './context.js';
+import { state, now, listener } from './store.js';
+import { sunElevation, daylight } from './core/propagation.js';
+import { app, transmissions, titleOf } from './context.js';
 import { tune, tunedTx, bandFor, BANDS, niceStep } from './receiver.js';
 import { onCopy } from './services.js';
 import { sUnits } from './kiwi.js';
@@ -21,7 +22,9 @@ const TYPE = '"Courier Prime","Courier New",monospace';
 
 let renderer, scene, camera, built = false, running = false;
 let man, radio, pad, pen, chair, door, hallLight, lampLight, dialLight;
-let dial, eye, padTex, board, clockHands;
+let dial, eye, padTex, board, clockHands, watchHands;
+// daylight: the room follows the sun where you listen, on the pocket watch's time
+let hemi, fill, skyLight, sky, skyline, bulbMat, shadeMat, envNight, envDay, dayK = 0, lampK = 1, skyKey = '';
 const pickables = [];
 let introStart = -1, introOn = false, viewBlend = 0;
 let writeUntil = 0, lastTune = -10, lastTuneF = null, knobTurn = 0, tuneReach = 0;
@@ -190,9 +193,9 @@ const lerp = (a, b, k) => a + (b - a) * k;
 // ---------- the room ----------
 
 /** What the room looks like to its shiny things: dark walls, the lamp, the window, the doorway. */
-function nightRoom() {
+function roomEnv(day) {
   const s = new THREE.Scene();
-  const room = new THREE.Mesh(new THREE.BoxGeometry(5, 2.7, 4.6), new THREE.MeshBasicMaterial({ color: 0x0c0a08, side: THREE.BackSide }));
+  const room = new THREE.Mesh(new THREE.BoxGeometry(5, 2.7, 4.6), new THREE.MeshBasicMaterial({ color: day ? 0x403a33 : 0x0c0a08, side: THREE.BackSide }));
   room.position.set(0, 1.35, 1.4);
   s.add(room);
   const glow = (hex, k, w, h, x, y, z, rx, ry) => {
@@ -201,8 +204,8 @@ function nightRoom() {
     m.rotation.set(rx, ry, 0);
     s.add(m);
   };
-  glow(0xffcf94, 14, 0.2, 0.2, 0.36, 1.18, -0.45, Math.PI / 2, 0); // the lamp
-  glow(0x9fb6ee, 0.9, 0.9, 1.0, -1.45, 1.55, -0.89, 0, 0);       // the window
+  if (!day) glow(0xffcf94, 14, 0.2, 0.2, 0.36, 1.18, -0.45, Math.PI / 2, 0); // the lamp
+  glow(day ? 0xd7e6ff : 0x9fb6ee, day ? 6 : 0.9, 0.9, 1.0, -1.45, 1.55, -0.89, 0, 0); // the window
   glow(0xffd7a0, 0.5, 0.9, 2.0, 2.39, 1.0, 1.2, 0, -Math.PI / 2); // the doorway
   glow(0xffb84a, 0.6, 0.6, 0.3, -0.25, 0.95, -0.4, 0, 0.28);     // the dial
   return s;
@@ -328,19 +331,19 @@ function buildRoom() {
   hall.rotation.y = -Math.PI / 2;
 
   // window with a night sky, curtains drawn back
-  const sky = canvasTex(256, 280);
-  { const g = sky.g;
-    const grd = g.createLinearGradient(0, 0, 0, 280);
-    grd.addColorStop(0, '#08112a'); grd.addColorStop(1, '#1c2b4b');
-    g.fillStyle = grd; g.fillRect(0, 0, 256, 280);
-    for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.8})`; g.fillRect(Math.random() * 256, Math.random() * 190, 1.5, 1.5); }
-    g.fillStyle = 'rgba(240,235,210,.18)'; g.beginPath(); g.arc(186, 62, 34, 0, 7); g.fill();
-    g.fillStyle = '#f2edd6'; g.beginPath(); g.arc(186, 62, 20, 0, 7); g.fill();
-    g.fillStyle = '#05070c';
-    for (let x = 0; x < 256; x += 22) { const h = 30 + Math.random() * 60; g.fillRect(x, 280 - h, 20, h); }
-    g.fillStyle = '#e9b85a';
-    for (let i = 0; i < 26; i++) g.fillRect(Math.floor(Math.random() * 12) * 22 + 4 + Math.random() * 10, 280 - Math.random() * 55, 3, 3);
+  sky = canvasTex(256, 280);
+  skyline = {
+    stars: Array.from({ length: 90 }, () => [Math.random() * 256, Math.random() * 190, Math.random() * 0.8]),
+    clouds: Array.from({ length: 5 }, () => [Math.random() * 256, 20 + Math.random() * 120, 25 + Math.random() * 35]),
+    blocks: [],
+    windows: [],
+  };
+  for (let x = 0; x < 256; x += 22) {
+    const h = 30 + Math.random() * 60;
+    skyline.blocks.push([x, h]);
+    for (let y = 280 - h + 6; y < 274; y += 9) for (let wx = x + 3; wx < x + 17; wx += 6) skyline.windows.push([wx, y, Math.random()]);
   }
+  drawSky(0);
   const winX = -1.45, winY = 1.55;
   mesh(new THREE.PlaneGeometry(0.9, 1.0), new THREE.MeshBasicMaterial({ map: sky.t, fog: false }), winX, winY, -0.895);
   mesh(new THREE.PlaneGeometry(0.9, 1.0), glassM(0.12), winX, winY, -0.89).castShadow = false;
@@ -367,14 +370,76 @@ function buildRoom() {
   rod.rotation.z = Math.PI / 2;
   for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(0.02, 16, 12), brass, winX + s * 0.82, winY + 0.66, -0.83);
 
-  scene.add(new THREE.HemisphereLight(0x7f8fa9, 0x2a2018, 0.85));
-  const fill = new THREE.PointLight(0xffe0b8, 2.0);
+  hemi = new THREE.HemisphereLight(0x7f8fa9, 0x2a2018, 0.85);
+  scene.add(hemi);
+  fill = new THREE.PointLight(0xffe0b8, 2.0);
   fill.position.set(0.6, 2.4, 1.2);
   scene.add(fill);
-  const moon = new THREE.DirectionalLight(0x9db4ff, 0.6);
-  moon.position.set(winX, 2.4, -2.2);
-  moon.target.position.set(0.4, 0, 1.2);
-  scene.add(moon, moon.target);
+  skyLight = new THREE.DirectionalLight(0x9db4ff, 0.6); // moonlight, or daylight, through the window
+  skyLight.position.set(winX, 2.4, -2.2);
+  skyLight.target.position.set(0.4, 0, 1.2);
+  scene.add(skyLight, skyLight.target);
+}
+
+const _ca = new THREE.Color(), _cb = new THREE.Color();
+const mix = (a, b, k) => _ca.set(a).lerp(_cb.set(b), k).getStyle();
+
+/** The view out of the window for daylight dl (0 night .. 1 day): sky, moon or clouds, and the flats' lights. */
+function drawSky(dl) {
+  const g = sky.g;
+  const dusk = Math.max(0, 1 - Math.abs(dl - 0.3) / 0.3); // the orange band at sunrise and sunset
+  const grd = g.createLinearGradient(0, 0, 0, 280);
+  grd.addColorStop(0, mix('#08112a', '#3f7cc4', dl));
+  grd.addColorStop(1, mix(mix('#1c2b4b', '#c4dcf0', dl), '#f0a060', dusk * 0.7));
+  g.fillStyle = grd; g.fillRect(0, 0, 256, 280);
+  const night = Math.max(0, 1 - dl * 3);
+  for (const [x, y, a] of skyline.stars) { g.fillStyle = `rgba(255,255,255,${a * night})`; g.fillRect(x, y, 1.5, 1.5); }
+  if (night > 0) {
+    g.fillStyle = `rgba(240,235,210,${0.18 * night})`; g.beginPath(); g.arc(186, 62, 34, 0, 7); g.fill();
+    g.fillStyle = `rgba(242,237,214,${night})`; g.beginPath(); g.arc(186, 62, 20, 0, 7); g.fill();
+  }
+  for (const [x, y, r] of skyline.clouds) {
+    g.fillStyle = `rgba(255,255,255,${0.55 * dl})`;
+    g.beginPath(); g.ellipse(x, y, r, r * 0.28, 0, 0, 7); g.ellipse(x + r * 0.4, y - r * 0.15, r * 0.6, r * 0.25, 0, 0, 7); g.fill();
+  }
+  g.fillStyle = mix('#05070c', '#68727d', dl);
+  for (const [x, h] of skyline.blocks) g.fillRect(x, 280 - h, 20, h);
+  // windows: lit after dark, dark glass by day
+  const lit = Math.max(0, 1 - dl * 2.2);
+  for (const [x, y, r] of skyline.windows) {
+    if (r < 0.22 * lit) g.fillStyle = '#e9b85a';
+    else if (dl > 0.15) g.fillStyle = mix('#05070c', '#3d4650', dl);
+    else continue;
+    g.fillRect(x, y, 3, 3);
+  }
+  sky.t.needsUpdate = true;
+}
+
+/** Once a frame: how light it is where you listen, and what that does to the room. */
+function updateDaylight() {
+  const here = listener();
+  const dl = daylight(sunElevation(now(), here.lat, here.lon));
+  dayK = dl;
+  const key = Math.round(dl * 20);
+  if (key !== skyKey) { skyKey = key; drawSky(dl); }
+  // the lamp goes off once it's light, and on again at dusk
+  const target = dl < 0.45 ? 1 : 0;
+  lampK += (target - lampK) * 0.08;
+  if (Math.abs(target - lampK) < 0.002) lampK = target;
+  lampLight.intensity = (8 + Math.sin(secs() * 31) * 0.06) * lampK;
+  lampLight.visible = lampK > 0.01;
+  bulbMat.color.set(0x8f877a).lerp(_cb.set(0xffe9c4), lampK);
+  shadeMat.emissiveIntensity = 0.25 * lampK;
+  hemi.color.set(0x7f8fa9).lerp(_cb.set(0xd2e2ff), dl);
+  hemi.groundColor.set(0x2a2018).lerp(_cb.set(0x6e5c48), dl);
+  hemi.intensity = 0.85 + 0.9 * dl;
+  fill.intensity = 2 + 0.6 * dl;
+  skyLight.color.set(0x9db4ff).lerp(_cb.set(0xfff0d8), dl);
+  skyLight.intensity = 0.6 + 2.2 * dl;
+  scene.background.set(0x0c0e12).lerp(_cb.set(0x6f7a86), dl);
+  scene.fog.color.copy(scene.background);
+  const env = dl > 0.5 ? envDay : envNight;
+  if (scene.environment !== env) scene.environment = env;
 }
 
 // ---------- desk, radio and props ----------
@@ -442,10 +507,12 @@ function buildDesk() {
   scene.add(shade);
   const bell = [[0.013, 0], [0.026, -0.006], [0.042, -0.026], [0.062, -0.062], [0.086, -0.1], [0.094, -0.112]];
   lathe(bell, phys(0x1d4a31, { roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1, side: THREE.DoubleSide }), 0, 0, 0, shade);
-  lathe(bell.map(([r, y]) => [r * 0.96, y - 0.002]), mat(0xf0e6cc, { roughness: 0.6, emissive: 0xffd9a0, emissiveIntensity: 0.25, side: THREE.DoubleSide }), 0, 0, 0, shade).castShadow = false;
+  shadeMat = mat(0xf0e6cc, { roughness: 0.6, emissive: 0xffd9a0, emissiveIntensity: 0.25, side: THREE.DoubleSide });
+  lathe(bell.map(([r, y]) => [r * 0.96, y - 0.002]), shadeMat, 0, 0, 0, shade).castShadow = false;
   lathe([[0.096, -0.112], [0.098, -0.108], [0.094, -0.104]], brass, 0, 0, 0, shade);
   cyl(0.014, 0.012, 0.03, brass, 0, -0.012, 0, shade, 16);
-  mesh(new THREE.SphereGeometry(0.024, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe9c4 }), 0, -0.05, 0, shade).castShadow = false;
+  bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe9c4 });
+  mesh(new THREE.SphereGeometry(0.024, 20, 14), bulbMat, 0, -0.05, 0, shade).castShadow = false;
   lampLight = new THREE.SpotLight(0xffcf94, 8, 0, 0.85, 0.55);
   lampLight.position.copy(bulb);
   lampLight.target.position.copy(aim);
@@ -454,6 +521,8 @@ function buildDesk() {
   lampLight.shadow.bias = -0.0006;
   lampLight.shadow.camera.near = 0.05;
   scene.add(lampLight, lampLight.target);
+
+  buildWatch(brass);
 
   // mug of coffee
   const glaze = phys(0xddd5c0, { roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08 });
@@ -631,6 +700,68 @@ function buildRadio() {
   radio.power = knob(0.03, 0.021, 'power', 'Power: click to switch on or off');
   radio.band = knob(0.13, 0.021, 'band', 'Band: click for the next band');
   radio.tune = knob(0.23, 0.027, 'tune', 'Tuning: drag or scroll');
+}
+
+/** A pocket watch lying face up, on local time: click it to set or speed up the time. */
+function buildWatch(brass) {
+  const g = new THREE.Group();
+  g.position.set(0.63, D, -0.19);
+  g.rotation.y = 0.5;
+  scene.add(g);
+  const R = 0.024;
+  const gold = phys(0xd4a845, { metalness: 1, roughness: 0.22, clearcoat: 0.5 });
+  const body = lathe([[0, 0], [R * 0.9, 0], [R, 0.003], [R * 1.02, 0.006], [R, 0.0085], [R * 0.93, 0.0095], [0, 0.0095]], gold, 0, 0, 0, g, 48);
+  interactive(body, 'watch', 'Pocket watch: set the time, or speed it up');
+  const face = canvasTex(256, 256);
+  { const c = face.g;
+    c.fillStyle = '#f6efdc'; c.beginPath(); c.arc(128, 128, 128, 0, 7); c.fill();
+    c.strokeStyle = '#2a2116'; c.fillStyle = '#2a2116'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = 'bold 30px Georgia, serif';
+    ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((n, i) => {
+      const a = (i / 12) * Math.PI * 2;
+      c.save(); c.translate(128 + Math.sin(a) * 96, 128 - Math.cos(a) * 96); c.rotate(a); c.fillText(n, 0, 0); c.restore();
+    });
+    for (let i = 0; i < 60; i++) {
+      const a = (i / 60) * Math.PI * 2;
+      c.lineWidth = i % 5 ? 1.5 : 3;
+      c.beginPath(); c.moveTo(128 + Math.sin(a) * 118, 128 - Math.cos(a) * 118); c.lineTo(128 + Math.sin(a) * (i % 5 ? 112 : 108), 128 - Math.cos(a) * (i % 5 ? 112 : 108)); c.stroke();
+    }
+    c.beginPath(); c.arc(128, 175, 22, 0, 7); c.lineWidth = 1.5; c.stroke(); // seconds sub-dial
+  }
+  const dialM = new THREE.MeshStandardMaterial({ map: face.t, roughness: 0.5 });
+  const disc = mesh(new THREE.CircleGeometry(R * 0.86, 48), dialM, 0, 0.0096, 0, g);
+  disc.rotation.x = -Math.PI / 2;
+  interactive(disc, 'watch', 'Pocket watch: set the time, or speed it up');
+  const rs = (R * 0.86) / Math.sin(0.35); // a shallow domed glass over the dial
+  const crystal = mesh(new THREE.SphereGeometry(rs, 32, 6, 0, Math.PI * 2, 0, 0.35), glassM(0.18), 0, 0.0096 - rs * Math.cos(0.35), 0, g);
+  crystal.castShadow = false;
+  // crown and bow at twelve o'clock
+  cyl(0.0035, 0.0035, 0.006, gold, 0, 0.005, -R - 0.003, g, 16).rotation.x = Math.PI / 2;
+  const bow = mesh(new THREE.TorusGeometry(0.0075, 0.0013, 8, 24), gold, 0, 0.0016, -R - 0.012, g);
+  bow.rotation.x = Math.PI / 2;
+  // a few links of chain curling across the desk
+  const chain = new THREE.CatmullRomCurve3([[0, 0.0015, -R - 0.019], [0.02, 0.0012, -R - 0.05], [0.06, 0.0012, -R - 0.045], [0.07, 0.0012, -R - 0.01], [0.1, 0.0012, 0.01]].map((v) => new THREE.Vector3(...v)));
+  mesh(new THREE.TubeGeometry(chain, 60, 0.0012, 6), brass, 0, 0, 0, g);
+  const hand = (len, w, color, y) => {
+    const geo = new THREE.BoxGeometry(w, 0.0004, len);
+    geo.translate(0, 0, -len / 2 + len * 0.12);
+    const m = mesh(geo, new THREE.MeshStandardMaterial({ color, metalness: 0.6, roughness: 0.4 }), 0, y, 0, g);
+    m.castShadow = false;
+    return m;
+  };
+  watchHands = { h: hand(0.011, 0.0016, 0x1b1d22, 0.0099), m: hand(0.017, 0.0011, 0x1b1d22, 0.0101), s: hand(0.0045, 0.0005, 0x8a1a14, 0.0099) };
+  watchHands.s.position.z = 0.0105;  // the small seconds dial
+  mesh(new THREE.CylinderGeometry(0.0009, 0.0009, 0.0006, 12), gold, 0, 0.0103, 0, g);
+}
+
+function drawWatch() {
+  const d = new Date(now());
+  const s = d.getSeconds() + d.getMilliseconds() / 1000;
+  const m = d.getMinutes() + s / 60;
+  const h = (d.getHours() % 12) + m / 60;
+  watchHands.s.rotation.y = -(s / 60) * Math.PI * 2;
+  watchHands.m.rotation.y = -(m / 60) * Math.PI * 2;
+  watchHands.h.rotation.y = -(h / 12) * Math.PI * 2;
 }
 
 function buildPadAndPen(at) {
@@ -1031,7 +1162,7 @@ function applyScene(t, live) {
   // door and hall light
   const open = span(t, 0.1, 1.4) * (1 - span(t, 6, 7.5) * 0.85);
   door.rotation.y = 1.35 * open;
-  hallLight.intensity = 30 * open;
+  hallLight.intensity = 30 * open * (1 - 0.85 * dayK); // by day the hall light is off
 
   // walking
   const wk = (t - WALK[0]) / (WALK[1] - WALK[0]);
@@ -1124,8 +1255,7 @@ function drawDial() {
   const f = state.settings.tune;
   const on = !!app.radio?.on;
   const band = bandFor(f);
-  const live = onAir().flatMap((x) => (x.freqs?.length ? x.freqs : [x.freq])).filter((x) => x != null && x >= band.lo && x <= band.hi);
-  const key = `${f}|${on}|${band.id}|${live.join()}`;
+  const key = `${f}|${on}|${band.id}`;
   if (key === dial.key) return;
   dial.key = key;
   const { g, c } = dial;
@@ -1147,7 +1277,6 @@ function drawDial() {
   g.font = `26px ${TYPE}`;
   g.fillText(`${band.label} MHz`, W / 2, 330);
   g.fillStyle = on ? '#a3202b' : '#4a1a14';
-  for (const v of live) { g.beginPath(); g.moveTo(x(v) - 10, 112); g.lineTo(x(v) + 10, 112); g.lineTo(x(v), 140); g.fill(); }
   g.fillStyle = on ? '#c1271f' : '#5a1d17';
   g.fillRect(x(f) - 4, 18, 8, H - 36);
   g.font = `bold 34px ${TYPE}`;
@@ -1162,7 +1291,7 @@ let eyeLevel = -1;
 function drawEye() {
   const on = !!app.radio?.on;
   const s = tunedTx();
-  const level = !on ? 0 : app.live ? (app.live.dBm == null ? 0 : sUnits(app.live.dBm) / 9) : s ? s.strength * (0.55 + 0.45 * app.radio.fade) : 0;
+  const level = !on ? 0 : app.live ? (app.live.dBm == null ? 0 : sUnits(app.live.dBm) / 9) : s ? s.level * (0.55 + 0.45 * app.radio.fade) : 0;
   const lv = on ? Math.round(level * 40) / 40 : -2;
   if (lv === eyeLevel) return;
   eyeLevel = lv;
@@ -1277,7 +1406,7 @@ function freqFromDial(uvx) {
 }
 
 function doTune(f) {
-  tune(Math.round(f * 10) / 10);
+  tune(f);
 }
 
 function bindPointer(cv) {
@@ -1323,6 +1452,7 @@ function bindPointer(cv) {
     } else if (act === 'pad') location.hash = '#/listen';
     else if (act === 'log') location.hash = '#/log';
     else if (act === 'schedule') location.hash = '#/schedule';
+    else if (act === 'watch') app.hooks.openWatch?.();
   });
   cv.addEventListener('pointerup', () => { pointer.drag = null; });
   cv.addEventListener('wheel', (e) => {
@@ -1367,8 +1497,8 @@ function frame() {
   const f = state.settings.tune;
   if (lastTuneF !== null && f !== lastTuneF) { lastTune = secs(); knobTurn += (f - lastTuneF) * 0.15; }
   lastTuneF = f;
-  lampLight.intensity = 8 + Math.sin(secs() * 31) * 0.06;
-  drawDial(); drawEye(); drawPad(); drawBoard(); drawClock();
+  updateDaylight();
+  drawDial(); drawEye(); drawPad(); drawBoard(); drawClock(); drawWatch();
   radio.power.rotation.z = app.radio?.on ? -0.9 : 0;
   // "switch on" label next to the power knob
   const showHint = !introOn && !app.radio?.on && document.body.classList.contains('mode-3d');
@@ -1393,7 +1523,9 @@ function build() {
   camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.03, 30);
   // reflections for the varnish, brass and glass: a dark copy of this room
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(nightRoom(), 0.03).texture;
+  envNight = pmrem.fromScene(roomEnv(false), 0.03).texture;
+  envDay = pmrem.fromScene(roomEnv(true), 0.03).texture;
+  scene.environment = envNight;
   pmrem.dispose();
 
   buildRoom();

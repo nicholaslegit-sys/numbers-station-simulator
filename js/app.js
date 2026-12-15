@@ -2,12 +2,13 @@ import { state, subscribe, now, save } from './store.js';
 import { loadCatalog, prefs } from './catalog.js';
 import { app } from './context.js';
 import { Radio, Player } from './audio.js';
-import { initReceiver, update as updateReceiver, tune, tunedTx, setPower } from './receiver.js';
-import { startLive, stopLive, syncLive, kiwiMonitor, openWebSdr } from './live.js';
+import { initReceiver, update as updateReceiver, tune, tunedTx, setPower, setMode as setRxMode } from './receiver.js';
+import { startLive, stopLive, syncLive, kiwiMonitor, openWebSdr, toggleRecord } from './live.js';
 import {
   playerHooks, trackListening, monitorNetworks, checkReminders, pollRelays, autoLogWatched, checkClock,
 } from './services.js';
 import { $, $$, toast } from './ui.js';
+import { initWatch, render as renderWatch } from './watch.js';
 import { pad2 } from './core/util.js';
 import { LANGS } from './core/formats.js';
 
@@ -41,8 +42,10 @@ async function main() {
   };
   app.hooks.tune = tune;
   app.hooks.setPower = setPower;
+  app.hooks.setMode = setRxMode;
   app.hooks.stopLive = () => stopLive();
   app.hooks.syncLive = syncLive;
+  app.hooks.toggleRecord = toggleRecord;
   prefs.websdr = state.settings.websdrUrl || prefs.websdr;
   app.hooks.openLog = logbook.openLogForm;
   app.hooks.render = () => render();
@@ -64,12 +67,12 @@ async function main() {
   }
 
   initReceiver();
+  initWatch();
   window.addEventListener('hashchange', route);
   route();
   $('#view-toggle').addEventListener('click', () => { state.settings.view3d = !wants3d(); save('settings'); setMode(state.settings.view3d); });
   $('#skip-intro').addEventListener('click', () => scene3d?.finishIntro());
   $('#live-btn').addEventListener('click', () => (app.live ? stopLive() : startLive()));
-  $('#live-mode').addEventListener('change', (e) => { state.settings.liveMode = e.target.value; save('settings'); });
   $('#websdr-btn').addEventListener('click', openWebSdr);
   setMode(wants3d());
 
@@ -165,6 +168,7 @@ function clock() {
   const local = $('#clock-local');
   local.textContent = t.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
   $('#clock-local-wrap').hidden = !state.settings.showLocal;
+  renderWatch();
 }
 
 main();

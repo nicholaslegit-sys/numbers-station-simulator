@@ -28,7 +28,10 @@ export const DEFAULT_SETTINGS = {
   intro: true,
   kiwiUrl: '',              // a KiwiSDR, e.g. https://sdr.example.org/
   kiwiMonitor: false,       // record watched stations with it when they're due
-  liveMode: 'auto',
+  rxMode: 'AM',             // the receiver's demodulator: AM, USB, LSB or CW
+  tuneStep: 1,              // kHz per step of the tuning buttons, wheel and arrow keys
+  era: 'now',               // 'now', or '1980s' for the Cold War dial
+  location: null,           // { lat, lon } for propagation and daylight; null = guessed from the time zone
   websdrUrl: 'http://websdr.ewi.utwente.nl:8901/',
   operator: '',             // your name/handle for log exports
   receiverNote: '',         // e.g. "KiwiSDR Twente, 30 m wire"
@@ -81,7 +84,25 @@ window.addEventListener('storage', (e) => {
   emit('change', [name]);
 });
 
-export const now = () => Date.now() + (state.settings.timeOffsetMs || 0);
+/** Real time, corrected for a wrong computer clock. Networks, reminders and relays use this. */
+export const realNow = () => Date.now() + (state.settings.timeOffsetMs || 0);
+
+// The pocket watch: the simulator's own time, which you can set and speed up.
+// Kept in memory only, so a reload is always back to real time.
+export let watch = null; // { sim, real, rate }
+/** The simulator's time: what's on air, the schedule, the room's daylight. */
+export const now = () => (watch ? watch.sim + (realNow() - watch.real) * watch.rate : realNow());
+export function setWatch(sim, rate = 1) {
+  watch = sim == null ? null : { sim, real: realNow(), rate };
+  emit('change', ['watch']);
+}
+
+/** Where you listen from: your setting, or a guess from the time zone (15° of longitude an hour). */
+export function listener() {
+  const l = state.settings.location;
+  if (l && Number.isFinite(l.lat) && Number.isFinite(l.lon)) return { ...l, guessed: false };
+  return { lat: 45, lon: Math.max(-180, Math.min(180, -new Date().getTimezoneOffset() / 4)), guessed: true };
+}
 
 export function netEntry(id) {
   return state.networks.find((n) => n.config.id === id) || null;

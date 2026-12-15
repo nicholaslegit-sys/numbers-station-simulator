@@ -4,12 +4,12 @@
 // A WebSDR can't be streamed into another site, so it opens in its own window
 // and follows the dial.
 
-import { state, save, now } from './store.js';
-import { app, onAir, transmissions, titleOf } from './context.js';
+import { state, save, realNow as now, setWatch, watch } from './store.js';
+import { app, transmissions, titleOf } from './context.js';
 import { kiwiConnect, kiwiMode, kiwiPageUrl, parseReceiverUrl, sUnits, wavBlob } from './kiwi.js';
 import { upsertLog } from './services.js';
 import { toast, fmtKhz, fmtUTC } from './ui.js';
-import { hashHex, fmtDuration, MIN, DAY } from './core/util.js';
+import { hashHex, fmtDuration, DAY } from './core/util.js';
 
 export const DEFAULT_WEBSDR = 'http://websdr.ewi.utwente.nl:8901/';
 const REC_MAX_S = 180;   // seconds of audio kept per catch
@@ -34,17 +34,8 @@ function explain(k, v, host) {
   }[k] || `${host} closed the connection (${k}).`;
 }
 
-/** Best demodulator for frequency f: the mode of whatever is scheduled near it. */
-function autoMode(f) {
-  const t = now();
-  const near = [...onAir(t), ...transmissions(t, t + 15 * MIN)]
-    .map((x) => ({ x, d: Math.min(...(x.freqs?.length ? x.freqs : [x.freq]).filter((v) => v != null).map((v) => Math.abs(v - f))) }))
-    .filter((o) => o.d <= 3)
-    .sort((a, b) => a.d - b.d)[0];
-  return near ? (near.x.kind === 'broadcast' ? 'am' : kiwiMode(near.x.mode)) : 'am';
-}
-
-export const liveModeFor = (f) => (state.settings.liveMode && state.settings.liveMode !== 'auto' ? state.settings.liveMode : autoMode(f));
+/** The KiwiSDR uses the receiver's mode buttons, like the simulator. */
+export const liveModeFor = () => (state.settings.rxMode || 'AM').toLowerCase();
 
 // ---------- recordings (IndexedDB) ----------
 
@@ -90,7 +81,7 @@ function newCatch(tx, { host, freq, mode, trigger }) {
 
 async function logCatch(c) {
   const secs = (now() - c.began) / 1000;
-  if (secs < MIN_LISTEN_S || !c.n) return;
+  if (secs < (c.trigger === 'kiwi-record' ? 3 : MIN_LISTEN_S) || !c.n) return;
   const avg = c.sum / c.n;
   const s = sUnits(avg);
   let recordingId = null;
@@ -127,8 +118,6 @@ function setButtons() {
   document.body.classList.toggle('live', on);
   const b = document.getElementById('live-btn');
   if (b) b.setAttribute('aria-pressed', String(on));
-  const m = document.getElementById('live-mode');
-  if (m) { m.hidden = !on; m.value = state.settings.liveMode || 'auto'; }
 }
 
 export async function startLive() {
@@ -144,6 +133,12 @@ export async function startLive() {
     toast(`${cfg.host} only speaks plain http, which this https page isn't allowed to open, so it opened in its own tab.`, 'info', 9000);
     return;
   }
+  if (watch || state.settings.era === '1980s') {
+    setWatch(null);
+    state.settings.era = 'now';
+    save('settings');
+    toast('Back to the present and real time: a real receiver only hears what is on the air now.', 'info', 7000);
+  }
   if (!app.radio.on) await app.hooks.setPower(true);
   const live = { cfg, host: cfg.host, status: 'connecting', dBm: null, rate: 12000, sent: '', mode: liveModeFor(f), catch: null, error: null };
   live.client = kiwiConnect({
@@ -155,6 +150,7 @@ export async function startLive() {
       live.dBm = fr.dBm;
       app.radio.playLive(fr.pcm, rate);
       live.catch?.push(fr, rate);
+      live.rec?.push(fr, rate);
     },
     onMsg: (k, v) => { live.error = explain(k, v, cfg.host); },
     onClose: () => { if (app.live === live) stopLive(live.error || `${cfg.host} closed the connection.`); },
@@ -170,6 +166,7 @@ export function stopLive(reason) {
   if (!live) return;
   app.live = null;
   if (live.catch) logCatch(live.catch);
+  if (live.rec) logCatch(live.rec);
   live.client.close();
   app.radio.setLive(false);
   setButtons();
@@ -183,6 +180,7 @@ export function syncLive(tuned) {
   if (!live || live.status !== 'live') return;
   const f = state.settings.tune;
   const mode = liveModeFor(f);
+  if (live.rec && now() > live.rec.stopAt) toggleRecord();
   if (`${f}|${mode}` !== live.sent) {
     live.client.tune(f, mode);
     live.sent = `${f}|${mode}`;
@@ -191,6 +189,23 @@ export function syncLive(tuned) {
   const tx = tuned && (tuned.tx.kind === 'real' || tuned.tx.kind === 'broadcast') && Math.abs(tuned.detune) < 1.5 ? tuned.tx : null;
   if (live.catch && live.catch.key !== tx?.key) { logCatch(live.catch); live.catch = null; }
   if (tx && !live.catch) live.catch = newCatch(tx, { host: live.host, freq: f, mode, trigger: 'kiwisdr' });
+}
+
+/** The Record button: keep whatever is on the dial (up to 3 minutes), then log it with the audio. */
+export function toggleRecord() {
+  const live = app.live;
+  if (!live || live.status !== 'live') return;
+  if (live.rec) {
+    const c = live.rec;
+    live.rec = null;
+    logCatch(c);
+    return;
+  }
+  const f = state.settings.tune;
+  const t = now();
+  const tx = app.tuned?.tx && Math.abs(app.tuned.detune) < 1.5 ? app.tuned.tx : { kind: 'manual', key: `rec:${f}:${t}`, stationId: `Signal on ${f} kHz`, freq: f };
+  live.rec = newCatch(tx, { host: live.host, freq: f, mode: live.mode, trigger: 'kiwi-record' });
+  live.rec.stopAt = t + REC_MAX_S * 1000;
 }
 
 // ---------- the monitor: record watched stations when they're due ----------
@@ -203,7 +218,7 @@ export function kiwiMonitor() {
   const t = now();
   state.meta.kiwiMon ||= {};
   for (const [k, v] of Object.entries(state.meta.kiwiMon)) if (t - v > DAY) delete state.meta.kiwiMon[k];
-  const due = transmissions(t - 20_000, t + 60_000, { nets: false })
+  const due = transmissions(t - 20_000, t + 60_000, { nets: false, era: 'now' })
     .filter((x) => x.kind === 'real' && state.watch.includes(x.stationId) && x.start >= t - 20_000 && (x.freqs?.[0] ?? x.freq) != null);
   for (const tx of due) {
     if (pending.has(tx.key) || state.meta.kiwiMon[tx.key]) continue;

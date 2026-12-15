@@ -1,7 +1,7 @@
 // Background jobs: the copy sheet, automatic logging, network monitoring,
 // reminders, relay polling and the clock check.
 
-import { state, save, now, netEntry } from './store.js';
+import { state, save, now, realNow, netEntry } from './store.js';
 import { app, transmissions, contentOf, titleOf } from './context.js';
 import { catalog, stationLabel } from './catalog.js';
 import { decryptForNet, relayPoll, unpackSlip } from './core/network.js';
@@ -52,10 +52,11 @@ export const playerHooks = {
   onEvent(ev, { missed }) {
     const c = app.copy;
     if (!c || c.recording) return;
-    if (ev.section === 'callup' && ev.copy && !missed) c.callups.set(ev.copy, (c.callups.get(ev.copy) || 0) + 1);
+    if (ev.section === 'callup' && ev.copy && !missed && (app.clarity ?? 1) >= 0.5) c.callups.set(ev.copy, (c.callups.get(ev.copy) || 0) + 1);
     if ((ev.section === 'message' || ev.section === 'repeat') && ev.copy) {
       const i = c.msgIdx.get(ev);
-      if (i !== undefined && !missed && c.groups[i] == null) c.groups[i] = ev.copy;
+      // only what you could actually make out: the right mode, tuned, and a signal getting through
+      if (i !== undefined && !missed && (app.clarity ?? 1) >= 0.5 && c.groups[i] == null) c.groups[i] = ev.copy;
     }
     if (ev.kind === 'say' && !ev.copy && !missed) c.words.push(ev.text);
     emitCopy();
@@ -161,7 +162,7 @@ export function upsertLog(entry) {
 
 export async function monitorNetworks() {
   if (!state.settings.autoLogMonitor) return;
-  const t = now();
+  const t = realNow(); // real life, not the pocket watch
   state.meta.lastMonitor ||= {};
   let added = 0;
   for (const n of state.networks) {
@@ -197,9 +198,9 @@ export async function monitorNetworks() {
 
 export function autoLogWatched() {
   if (!state.settings.autoLogWatched || !state.watch.length || !catalog.loaded) return;
-  const t = now();
+  const t = realNow(); // real life, not the pocket watch
   const since = Math.max(state.meta.lastWatchLog || t - 6 * 60 * MIN, t - 2 * DAY);
-  const ended = transmissions(since - 3 * 60 * MIN, t, { nets: false }).filter((x) => state.watch.includes(x.stationId) && x.end > since && x.end <= t);
+  const ended = transmissions(since - 3 * 60 * MIN, t, { nets: false, era: 'now' }).filter((x) => state.watch.includes(x.stationId) && x.end > since && x.end <= t);
   let added = 0;
   for (const x of ended) {
     if (state.logs.some((l) => l.txKey === x.key)) continue;
@@ -220,10 +221,10 @@ export function autoLogWatched() {
 
 export function checkReminders() {
   if (!state.settings.notify || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-  const t = now();
+  const t = realNow(); // real life, not the pocket watch
   const lead = (state.settings.notifyLeadMin || 5) * MIN;
   state.meta.notified ||= {};
-  const upcoming = transmissions(t, t + lead).filter((x) => x.start > t && (
+  const upcoming = transmissions(t, t + lead, { era: 'now' }).filter((x) => x.start > t && (
     (x.kind === 'real' && state.watch.includes(x.stationId)) || (x.kind === 'net' && netEntry(x.netId)?.local.monitor)
   ));
   let changed = false;
@@ -235,7 +236,7 @@ export function checkReminders() {
       body: `${x.freq} kHz${x.mode ? ` ${x.mode}` : ''}, in ${Math.round((x.start - t) / MIN)} min.`,
       tag: x.key,
     });
-    n.onclick = () => { window.focus(); app.hooks.tune(x.freq); };
+    n.onclick = () => window.focus();
   }
   for (const k of Object.keys(state.meta.notified)) if (t - state.meta.notified[k] > DAY) { delete state.meta.notified[k]; changed = true; }
   if (changed) save('meta');

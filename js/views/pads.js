@@ -1,7 +1,7 @@
 // Pads and networks: create a station with a one-time pad, share it with
 // other browsers, encrypt traffic, import slips and decode by hand.
 
-import { state, save, now, netEntry } from '../store.js';
+import { state, save, realNow as now, netEntry } from '../store.js';
 import { tuneTo } from '../context.js';
 import {
   createNetwork, normalizeNetwork, packShare, unpackShare, extractToken, isSealed, nextFreePages,

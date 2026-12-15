@@ -79,7 +79,7 @@ export class Radio {
   }
 
   async powerOn() {
-    if (!this.ctx) this.build();
+    if (!this.ctx) { this.build(); await this.loadDemod(); }
     await this.ctx.resume();
     this.on = true;
     // iOS/Safari only allow speech that starts inside a tap; prime it now.
@@ -113,14 +113,16 @@ export class Radio {
     src.connect(nbp).connect(this.noiseGain).connect(this.master);
     src.start();
 
-    // signal bus (AM-ish bandwidth)
+    // signal bus -> demodulator -> receiver filter
     this.sigGain = ctx.createGain();
-    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 280;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
-    this.sigGain.connect(hp).connect(lp).connect(this.master);
     this.streamGain = ctx.createGain();
     this.streamGain.gain.value = 0;
-    this.streamGain.connect(hp);
+    this.bus = ctx.createGain();
+    this.sigGain.connect(this.bus);
+    this.streamGain.connect(this.bus);
+    this.hp = ctx.createBiquadFilter(); this.hp.type = 'highpass'; this.hp.frequency.value = 280;
+    this.lp = ctx.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 3200;
+    this.bus.connect(this.hp).connect(this.lp).connect(this.master);
 
     // a real receiver's audio (KiwiSDR), already full of real noise
     this.liveGain = ctx.createGain();
@@ -141,6 +143,25 @@ export class Radio {
 
     this.crackle = crackleBuffer(ctx);
     this.loop = setInterval(() => this.tick(), 200);
+  }
+
+  /** The sideband demodulator. Without AudioWorklet (old browsers) the bus stays a plain AM receiver. */
+  async loadDemod() {
+    try {
+      await this.ctx.audioWorklet.addModule(new URL('./demod.worklet.js', import.meta.url));
+      this.demod = new AudioWorkletNode(this.ctx, 'demod');
+      this.bus.disconnect();
+      this.bus.connect(this.demod).connect(this.hp);
+    } catch (err) {
+      console.warn('No sideband demodulator:', err);
+    }
+  }
+
+  /** d: what the demodulator does with the tuned station (core/demod.js); cw: the narrow CW filter. */
+  setDemod(d, cw) {
+    this.dm = d;
+    this.cw = cw;
+    if (this.on) this.applyLevels();
   }
 
   tick() {
@@ -166,17 +187,24 @@ export class Radio {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
     const live = !!this.live;
-    const sig = live ? 0 : this.strength * this.fade;
+    const dm = this.dm || { kind: 'pass', shift: 0, gain: 1, whistle: 0 };
+    const sig = live ? 0 : this.strength * this.fade * dm.gain;
     this.master.gain.setTargetAtTime(this.settings.volume, t, 0.05);
     // Weak signal = the receiver's AGC brings the noise up.
     this.noiseGain.gain.setTargetAtTime(live ? 0 : this.settings.noise * (1.15 - 0.6 * sig), t, 0.2);
     this.sigGain.gain.setTargetAtTime(0.5 * sig, t, 0.15);
     this.streamGain.gain.setTargetAtTime(this.streamUrl ? 0.95 * sig : 0, t, 0.15);
     this.liveGain.gain.setTargetAtTime(live ? 1 : 0, t, 0.05);
-    const off = Math.abs(this.detune);
-    const whistle = !live && this.strength > 0 && off > 0.15 ? Math.min(0.06, 0.08 * this.strength) : 0;
+    // a carrier inside the sideband filter beats against the receiver's oscillator
+    const whistle = !live && this.strength > 0 && dm.whistle ? Math.min(0.06, 0.08 * this.strength * this.fade) : 0;
     this.hetGain.gain.setTargetAtTime(whistle * this.settings.volume, t, 0.08);
-    this.het.frequency.setTargetAtTime(200 + off * 900, t, 0.05);
+    if (dm.whistle) this.het.frequency.setTargetAtTime(dm.whistle, t, 0.03);
+    if (this.demod) {
+      this.demod.parameters.get('mode').value = { pass: 0, shift: 1, invert: 2, envelope: 3 }[dm.kind] ?? 0;
+      this.demod.parameters.get('shift').value = dm.shift;
+    }
+    this.hp.frequency.setTargetAtTime(this.cw ? 450 : 280, t, 0.02);
+    this.lp.frequency.setTargetAtTime(this.cw ? 950 : 3200, t, 0.02);
   }
 
   setTuning(strength, detune) {
