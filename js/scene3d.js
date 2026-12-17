@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
 import { state, now, listener } from './store.js';
 import { sunElevation, daylight } from './core/propagation.js';
 import { app, transmissions, titleOf } from './context.js';
@@ -764,6 +765,164 @@ function drawWatch() {
   watchHands.h.rotation.y = -(h / 12) * Math.PI * 2;
 }
 
+// ---------- the cat, the steam and the dust ----------
+
+let cat, steam, motes;
+const CAT_AT = new THREE.Vector3(0.285, D, -0.665);
+
+/** A ginger tabby asleep in the lamp's warm spot, curled nose to tail. */
+function buildCat() {
+  const g = new THREE.Group();
+  g.position.copy(CAT_AT);
+  g.rotation.y = 2.2;
+  scene.add(g);
+  const fur = canvasTex(256, 128);
+  { const c = fur.g;
+    c.fillStyle = '#b06a30'; c.fillRect(0, 0, 256, 128);
+    const belly = c.createLinearGradient(0, 0, 0, 128);
+    belly.addColorStop(0.08, 'rgba(242,222,190,0)'); belly.addColorStop(0.25, 'rgba(242,222,190,.95)'); belly.addColorStop(0.42, 'rgba(242,222,190,0)');
+    c.fillStyle = belly; c.fillRect(0, 0, 256, 128);
+    c.strokeStyle = 'rgba(92,44,14,.8)';
+    for (let x = 6; x < 256; x += 15 + Math.random() * 6) {
+      c.lineWidth = 3 + Math.random() * 4;
+      c.beginPath();
+      for (let y = 50; y <= 132; y += 4) c.lineTo(x + Math.sin(y * 0.14 + x) * 3, y);
+      c.stroke();
+    }
+    for (let i = 0; i < 3000; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? '255,235,200' : '90,45,15'},.12)`; c.fillRect(Math.random() * 256, Math.random() * 128, 1, 2); }
+  }
+  const furM = phys(0xffffff, { map: fur.t, roughness: 0.9, sheen: 1, sheenRoughness: 0.55, sheenColor: 0xffd3a0 });
+  const plain = phys(0xb06a30, { roughness: 0.9, sheen: 1, sheenRoughness: 0.55, sheenColor: 0xffd3a0 });
+  const R = 0.05, arc = Math.PI * 1.55;
+  const cap = (x) => Math.sqrt(Math.sin(Math.min(1, x) * Math.PI / 2));
+  const rad = (u) => 0.062 * (1.08 - 0.4 * u) * cap(u / 0.08) * cap((1 - u) / 0.05);
+  const body = new ParametricGeometry((u, v, out) => {
+    const phi = u * arc, th = v * Math.PI * 2, r = rad(u);
+    const ring = R + r * Math.cos(th);
+    out.set(ring * Math.cos(phi), Math.max(0.002, r * 0.85 * (1 + Math.sin(th))), -ring * Math.sin(phi));
+  }, 72, 24);
+  const bodyM = mesh(body, furM, 0, 0, 0, g);
+  interactive(bodyM, 'cat', 'The cat');
+  // head at the end of the curl, nose tucked towards the tail
+  const pe = arc, tx = -Math.sin(pe), tz = -Math.cos(pe);
+  const head = new THREE.Group();
+  head.position.set(R * Math.cos(pe) * 1.1, 0.062, -R * Math.sin(pe) * 1.1);
+  head.rotation.y = Math.atan2(tx, tz);
+  g.add(head);
+  const skull = new THREE.SphereGeometry(0.043, 28, 20);
+  skull.scale(1.05, 0.86, 1);
+  interactive(mesh(skull, plain, 0, 0, 0, head), 'cat', 'The cat');
+  const cream = phys(0xf0dcc0, { roughness: 0.9, sheen: 1, sheenColor: 0xffffff });
+  for (const sx of [-1, 1]) mesh(new THREE.SphereGeometry(0.014, 14, 10), cream, sx * 0.01, -0.012, 0.034, head);
+  mesh(new THREE.SphereGeometry(0.006, 10, 8), mat(0xc86e6e, { roughness: 0.5 }), 0, -0.004, 0.043, head);
+  const ears = [-1, 1].map((sx) => {
+    const ear = new THREE.Group();
+    ear.position.set(sx * 0.022, 0.03, -0.004);
+    ear.rotation.set(-0.15, 0, -sx * 0.32);
+    head.add(ear);
+    mesh(new THREE.ConeGeometry(0.017, 0.032, 14), plain, 0, 0.012, 0, ear);
+    mesh(new THREE.ConeGeometry(0.011, 0.022, 10), mat(0xd99a8a, { roughness: 0.8 }), 0, 0.01, 0.006, ear).castShadow = false;
+    return ear;
+  });
+  const eyes = [-1, 1].map((sx) => {
+    const shut = mesh(new THREE.CapsuleGeometry(0.0018, 0.012, 4, 8), mat(0x2a1a10, { roughness: 0.6 }), sx * 0.018, 0.006, 0.037, head);
+    shut.rotation.z = Math.PI / 2 + sx * 0.25;
+    shut.castShadow = false;
+    const open = mesh(new THREE.SphereGeometry(0.0075, 14, 10), phys(0x9bb43a, { roughness: 0.1, clearcoat: 1 }), sx * 0.018, 0.007, 0.034, head);
+    open.scale.set(1.1, 0.75, 0.5);
+    open.visible = false;
+    return { shut, open };
+  });
+  // tail round the outside of the curl and under the chin
+  const pts = [0.04, -0.12, -0.3, -0.48, -0.62].map((a, i) => {
+    const phi = a * Math.PI, r = R + 0.07 - i * 0.004;
+    return new THREE.Vector3(r * Math.cos(phi), 0.017 + i * 0.002, -r * Math.sin(phi));
+  });
+  const tg = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.017, 12);
+  { const pa = tg.attributes.position, n = 13, c = new THREE.Vector3(), curve = new THREE.CatmullRomCurve3(pts);
+    for (let i = 0; i < pa.count; i++) {
+      const seg = Math.floor(i / n), k = seg / 40;
+      curve.getPointAt(k, c);
+      _v.fromBufferAttribute(pa, i).sub(c).multiplyScalar(1 - 0.45 * k).add(c);
+      pa.setXYZ(i, _v.x, _v.y, _v.z);
+    }
+    tg.computeVertexNormals(); }
+  const tail = mesh(tg, furM, 0, 0, 0, g);
+  cat = { g, body: bodyM, head, ears, eyes, tail, wake: -99, twitch: { ear: 0, at: 6 } };
+}
+
+/** Soft round dot for steam and dust. */
+function softDot() {
+  const t = canvasTex(64, 64);
+  const grd = t.g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(0.4, 'rgba(255,255,255,.45)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  t.g.fillStyle = grd; t.g.fillRect(0, 0, 64, 64);
+  return t.t;
+}
+
+function buildAmbience() {
+  const dot = softDot();
+  // steam off the coffee: a few soft puffs, recycled
+  steam = Array.from({ length: 14 }, (_, i) => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0xfff4e6, transparent: true, opacity: 0, depthWrite: false }));
+    sp.userData.age = i / 14;
+    scene.add(sp);
+    return sp;
+  });
+  // dust drifting through the light
+  const N = 180;
+  const pos = new Float32Array(N * 3);
+  const seed = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    pos.set([-0.25 + Math.random() * 0.95, D + 0.05 + Math.random() * 0.6, -0.8 + Math.random() * 0.7], i * 3);
+    seed[i] = Math.random() * 100;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  motes = new THREE.Points(geo, new THREE.PointsMaterial({ map: dot, color: 0xffe2b0, size: 0.0055, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+  motes.userData.seed = seed;
+  scene.add(motes);
+}
+
+let lastAmb = 0;
+function tickAmbience() {
+  const t = secs();
+  const dt = Math.min(0.1, t - lastAmb);
+  lastAmb = t;
+  // steam: rises, spreads and fades; thinner by day
+  for (const sp of steam) {
+    let a = sp.userData.age + dt / 3.2;
+    if (a >= 1) a -= 1;
+    sp.userData.age = a;
+    const sway = Math.sin(t * 1.3 + a * 9 + sp.id) * 0.012 * a;
+    sp.position.set(0.12 + sway, D + 0.1 + a * 0.2, -0.8 + Math.cos(t * 0.9 + sp.id) * 0.008 * a);
+    sp.scale.setScalar(0.02 + a * 0.07);
+    sp.material.opacity = Math.sin(a * Math.PI) * (0.16 - 0.08 * dayK);
+  }
+  // dust: slow Brownian drift, lit by the lamp at night and the window by day
+  const p = motes.geometry.attributes.position, sd = motes.userData.seed;
+  for (let i = 0; i < sd.length; i++) {
+    const k = sd[i];
+    let y = p.getY(i) + dt * (0.004 + 0.003 * Math.sin(t * 0.2 + k));
+    if (y > D + 0.65) y = D + 0.05;
+    p.setXYZ(i, p.getX(i) + Math.sin(t * 0.37 + k) * dt * 0.006, y, p.getZ(i) + Math.cos(t * 0.29 + k * 1.3) * dt * 0.006);
+  }
+  p.needsUpdate = true;
+  motes.material.opacity = 0.55 * lampK + 0.25 * dayK;
+  // the cat breathes slowly, flicks an ear now and then, and looks up when a station comes in
+  const c = cat;
+  const br = Math.sin(t * 2.3);
+  c.body.scale.set(1 + 0.012 * br, 1 + 0.035 * br, 1 + 0.012 * br);
+  c.tail.scale.y = 1 + 0.02 * br;
+  if (life.act === 'perk' && life.t0 > c.wake + 8) c.wake = life.t0;
+  const w = Math.max(0, Math.min(1, (t - c.wake) / 0.6)) * (1 - Math.max(0, Math.min(1, (t - c.wake - 4) / 1.2)));
+  c.head.rotation.x = -0.55 * ease(w);
+  c.head.position.y = 0.062 + 0.03 * ease(w) + 0.002 * br;
+  c.eyes.forEach((e) => { e.open.visible = w > 0.5; e.shut.visible = w <= 0.5; });
+  if (t > c.twitch.at) { c.twitch = { ear: Math.random() < 0.5 ? 0 : 1, at: t + 5 + Math.random() * 10, from: t }; }
+  c.ears.forEach((e, i) => { e.rotation.y = i === c.twitch.ear && t - (c.twitch.from || 0) < 0.35 ? Math.sin((t - c.twitch.from) * 40) * 0.5 : 0; });
+}
+
 function buildPadAndPen(at) {
   pad = new THREE.Group();
   pad.position.set(at.x, D, at.z);
@@ -1156,6 +1315,69 @@ function pathAt(dist) {
   return { p: PATH[1].clone().lerp(PATH[2], k), dir: PATH[2].clone().sub(PATH[1]) };
 }
 
+// ---------- his life at the desk ----------
+// Between transmissions he looks round the room, taps his pen, checks the watch and,
+// late at night, nods off. When a signal comes in clearly he sits up and leans towards it.
+
+const SPOTS = {
+  watch: new THREE.Vector3(0.63, D + 0.01, -0.19),
+  clock: new THREE.Vector3(-0.35, 1.78, -0.885),
+  window: new THREE.Vector3(-1.45, 1.45, -0.9),
+  mug: new THREE.Vector3(0.12, D + 0.07, -0.8),
+  cat: new THREE.Vector3(0.285, D + 0.06, -0.665),
+  radio: new THREE.Vector3(-0.3, D + 0.2, -0.52),
+  pad: new THREE.Vector3(0.1, D, -0.28),
+};
+const life = { act: 'rest', t0: 0, until: 0, heard: false, yaw: 0.2, pitch: 0.35, roll: 0, lean: 0 };
+const pickW = (opts) => { let r = Math.random() * opts.reduce((a, o) => a + o[1], 0); return opts.find((o) => (r -= o[1]) < 0) || opts[0]; };
+
+function chooseAct(t) {
+  const heard = !!app.radio?.on && (app.clarity || 0) >= 0.5;
+  const start = (act, a, b) => Object.assign(life, { act, t0: t, until: t + a + Math.random() * (b - a) });
+  if (heard && !life.heard) { life.heard = true; start('perk', 2.2, 2.8); return; }
+  if (!heard) life.heard = false;
+  if (t < life.until) return;
+  const hour = new Date(now()).getHours();
+  const late = hour >= 23 || hour < 5;
+  if (heard) {
+    const [act] = pickW([['listen', 8], ['watch', 1], ['pad', 2]]);
+    start(act, ...(act === 'listen' ? [6, 11] : [1.6, 3]));
+    return;
+  }
+  const [act] = pickW([['rest', 5], ['window', dayK > 0.3 ? 2.5 : 1.2], ['clock', 1], ['watch', 1.4], ['tap', 1.6], ['cat', 1.2], ['mug', 0.6], ['doze', late && app.radio?.on ? 1.6 : late ? 0.8 : 0]]);
+  const len = { rest: [4, 9], window: [2.5, 5], clock: [1.4, 2.2], watch: [1.5, 2.4], tap: [2, 3.5], cat: [2, 3.5], mug: [1.2, 2], doze: [7, 9] }[act];
+  start(act, ...len);
+}
+
+/** How he holds himself now: where he looks, how far he leans, a tilt of the head, a pen tap. */
+function lifePose(t, writing) {
+  chooseAct(t);
+  const a = life.act;
+  const k = (t - life.t0) / Math.max(0.1, life.until - life.t0);
+  const pose = { at: SPOTS.pad, lean: 0, roll: 0, droop: 0, tap: false, speed: 0.06 };
+  if (writing) return { ...pose, droop: 0.12, speed: 0.1 };
+  if (a === 'perk') return { ...pose, at: SPOTS.radio, lean: 0.09, speed: 0.14 };
+  if (a === 'listen') return { ...pose, at: SPOTS.radio, lean: 0.05, roll: -0.13 * Math.min(1, k * 4) };
+  if (a === 'tap') return { ...pose, tap: true };
+  if (a === 'doze') {
+    // head sinks for most of it, then he jerks awake
+    const sink = k < 0.82 ? ease(k / 0.82) : 0;
+    return { ...pose, droop: 0.55 * sink, lean: 0.07 * sink, speed: k < 0.82 ? 0.03 : 0.3 };
+  }
+  if (a === 'rest') return { ...pose, at: k < 0.5 ? SPOTS.pad : SPOTS.radio, lean: -0.03 };
+  return { ...pose, at: SPOTS[a] || SPOTS.pad, lean: a === 'window' ? -0.04 : 0 };
+}
+
+/** Head yaw and pitch (in the torso's frame) that turn him towards p; his eyes do the rest. */
+function lookAt(m, p) {
+  const d = m.torso.worldToLocal(_v.copy(p)).sub(m.head.position);
+  d.y -= 0.11;
+  return {
+    yaw: 0.85 * Math.max(-1.15, Math.min(1.15, Math.atan2(d.x, d.z))),
+    pitch: 0.6 * Math.max(-0.6, Math.min(0.8, Math.atan2(-d.y, Math.hypot(d.x, d.z)))),
+  };
+}
+
 /** Pose everything for intro time t (seconds); t >= INTRO_LEN is the resting desk scene. */
 function applyScene(t, live) {
   const m = man;
@@ -1188,12 +1410,16 @@ function applyScene(t, live) {
   const sw = walking ? Math.sin(phase) : 0;
   const cw = walking ? Math.cos(phase) : 0;
   const breathe = Math.sin(secs() * 1.7) * 0.012;
+  const writing = live && (secs() < writeUntil);
+  const lp = live ? lifePose(secs(), writing) : null;
+  if (lp) life.lean = lerp(life.lean, lp.lean, 0.04);
+  m.hips.rotation.z = live ? Math.sin(secs() * 0.31) * 0.012 : 0; // shifting his weight
   // the knob is past arm's length: he leans in and brings his left shoulder round to reach it
   const reachKnob = span(t, 7.0, 7.7) * (1 - span(t, 8.6, 9.4));
   tuneReach = lerp(tuneReach, live && secs() - lastTune < 1.3 ? 1 : 0, 0.12);
   const reach = ease(Math.max(reachKnob, tuneReach));
   m.hips.position.y = lerp(0.92 + (walking ? 0.02 * Math.abs(cw) : 0), 0.53, sit);
-  m.torso.rotation.x = lerp(0.04, 0.24, sit) + breathe + 0.3 * reach;
+  m.torso.rotation.x = lerp(0.04, 0.24, sit) + breathe + 0.3 * reach + (live ? life.lean : 0);
   m.torso.rotation.y = -0.22 * reach;
   m.legs[0].hip.rotation.x = lerp(0.42 * sw, -1.52, sit);
   m.legs[1].hip.rotation.x = lerp(-0.42 * sw, -1.52, sit);
@@ -1207,7 +1433,7 @@ function applyScene(t, live) {
   m.left.b = 0.31 - 0.04 * reach; // aim the wrist, not the palm, while he holds the knob
   _f.copy(pen.rest.pos).add(_v.set(0, 0.06, 0));
   _rh.copy(rightWrite).lerp(_f, span(t, 6.9, 7.7)).lerp(rightWrite, span(t, 8.0, 8.8));
-  const writing = live && (secs() < writeUntil);
+  if (lp?.tap) _rh.y += 0.014 * Math.max(0, Math.sin(secs() * 9)) ** 3; // drumming the pen on the pad
   if (writing) _rh.add(_v.set(0.012 * Math.sin(secs() * 13), 0.006 * Math.abs(Math.sin(secs() * 26)), 0.005 * Math.sin(secs() * 7)));
   poseArm(m.left, -0.35 * sw, _lh, armsW, POLE_L);
   poseArm(m.right, 0.35 * sw, _rh, armsW, POLE_R);
@@ -1229,10 +1455,20 @@ function applyScene(t, live) {
     pen.rotation.copy(pen.rest.rot);
   }
 
-  // head: follows the walk, then looks at the radio or the pad
-  const lookRadio = live ? (writing ? 0.05 : 0.38) : lerp(0, 0.38, span(t, 7.0, 7.4)) * (1 - span(t, 8.6, 9.2));
-  m.head.rotation.y = lerp(m.head.rotation.y, lookRadio, 0.08);
-  m.head.rotation.x = lerp(0, 0.35, sit) + (writing ? 0.12 : 0) - 0.25 * reach;
+  // head: follows the walk, then looks at the radio or the pad; at the desk, wherever his mind is
+  if (lp) {
+    const aim = lookAt(m, reach > 0.3 ? SPOTS.radio : lp.at);
+    life.yaw = lerp(life.yaw, aim.yaw, lp.speed);
+    life.pitch = lerp(life.pitch, aim.pitch + lp.droop, lp.speed);
+    life.roll = lerp(life.roll, lp.roll, 0.05);
+    m.head.rotation.set(life.pitch - 0.25 * reach, life.yaw, life.roll);
+  } else {
+    const lookRadio = lerp(0, 0.38, span(t, 7.0, 7.4)) * (1 - span(t, 8.6, 9.2));
+    m.head.rotation.y = lerp(m.head.rotation.y, lookRadio, 0.08);
+    m.head.rotation.x = lerp(0, 0.35, sit) - 0.25 * reach;
+    life.yaw = m.head.rotation.y;
+    life.pitch = m.head.rotation.x;
+  }
 
   // camera: wide shot following him in, then over to the desk
   const mv = span(t, 4.6, 10.2);
@@ -1283,8 +1519,14 @@ function drawDial() {
   g.fillStyle = ink;
   g.fillText(`${fmtKhz(f)} kHz`, W / 2, 70);
   dial.t.needsUpdate = true;
-  dial.mat.emissiveIntensity = on ? 0.85 : 0.04;
-  dialLight.intensity = on ? 0.35 : 0;
+}
+
+/** The dial lamp and the magic eye glow up as the valves warm. */
+function warmUp() {
+  const w = app.radio?.warmth?.() ?? 0;
+  dial.mat.emissiveIntensity = 0.04 + 0.81 * w;
+  dialLight.intensity = 0.35 * w;
+  eye.mat.color.setScalar(0.25 + 0.75 * w);
 }
 
 let eyeLevel = -1;
@@ -1453,6 +1695,7 @@ function bindPointer(cv) {
     else if (act === 'log') location.hash = '#/log';
     else if (act === 'schedule') location.hash = '#/schedule';
     else if (act === 'watch') app.hooks.openWatch?.();
+    else if (act === 'cat') cat.wake = secs();
   });
   cv.addEventListener('pointerup', () => { pointer.drag = null; });
   cv.addEventListener('wheel', (e) => {
@@ -1498,7 +1741,8 @@ function frame() {
   if (lastTuneF !== null && f !== lastTuneF) { lastTune = secs(); knobTurn += (f - lastTuneF) * 0.15; }
   lastTuneF = f;
   updateDaylight();
-  drawDial(); drawEye(); drawPad(); drawBoard(); drawClock(); drawWatch();
+  tickAmbience();
+  drawDial(); warmUp(); drawEye(); drawPad(); drawBoard(); drawClock(); drawWatch();
   radio.power.rotation.z = app.radio?.on ? -0.9 : 0;
   // "switch on" label next to the power knob
   const showHint = !introOn && !app.radio?.on && document.body.classList.contains('mode-3d');
@@ -1530,6 +1774,8 @@ function build() {
 
   buildRoom();
   buildDesk();
+  buildCat();
+  buildAmbience();
   buildRadio();
   man = buildMan();
   // Put the pad where his writing hand naturally lands.
