@@ -123,7 +123,8 @@ p { margin: 0 0 0.75em; }
   overflow: hidden;
   user-select: none;
 }
-body:not(.powered) .dial { filter: saturate(0.55) brightness(0.72); }
+.dial { transition: filter 3.2s cubic-bezier(0.6, 0, 0.8, 1); } /* the dial lamp warms up with the valves */
+body:not(.powered) .dial { filter: saturate(0.55) brightness(0.72); transition-duration: 0.4s; }
 .dial:focus-visible { outline-offset: 3px; }
 #dial-scale { position: absolute; inset: 0; width: 100%; height: 100%; }
 #dial-scale .tick, #dial-scale .tick-major { stroke: var(--dial-ink); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
@@ -219,6 +220,8 @@ button.danger { color: #7d140f; }
   text-shadow: 0 0 10px rgba(240, 185, 85, 0.5);
 }
 .freq-readout input:focus { outline: none; }
+body:not(.powered) .freq-readout input { color: #8a7040; text-shadow: none; transition: color 0.4s, text-shadow 0.4s; }
+body.powered .freq-readout input { transition: color 3.2s cubic-bezier(0.6, 0, 0.8, 1), text-shadow 3.2s cubic-bezier(0.6, 0, 0.8, 1); }
 .freq-readout:focus-within { outline: 2px solid var(--amber); outline-offset: 2px; }
 .freq-readout .unit { color: var(--engrave-dim); font-size: var(--s-sm); }
 
@@ -226,29 +229,53 @@ button.danger { color: #7d140f; }
 .knobs label { display: flex; align-items: center; gap: 8px; font-size: var(--s-sm); color: var(--engrave-dim); }
 input[type="range"] { accent-color: var(--amber); width: 110px; }
 
+/* The S-meter is a moving-coil meter behind glass: a cream face lit from behind once the
+   valves warm, and a needle with a little overshoot. Its pivot sits below the window. */
 .smeter {
-  position: relative;
-  width: 150px;
-  height: 30px;
-  margin-left: auto;
-  background: var(--scope);
-  border-radius: 6px;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
-  overflow: hidden;
   --level: 0;
+  position: relative;
+  width: 128px;
+  height: 60px;
+  margin-left: auto;
+  border-radius: 6px 6px 4px 4px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 120%, #fff4d2, #f1dca6 55%, #d9b56c);
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.55), 0 0 0 3px #22281f, 0 1px 0 3px rgba(255, 255, 255, 0.08);
+  filter: brightness(0.5) saturate(0.5);
+  transition: filter 0.4s;
 }
-.smeter-bar {
+body.powered .smeter { filter: none; transition: filter 3.2s cubic-bezier(0.6, 0, 0.8, 1); }
+.smeter::after { /* the glass */
+  content: "";
   position: absolute;
-  left: 6px;
-  top: 6px;
-  height: 8px;
-  width: calc((100% - 12px) * var(--level));
-  background: linear-gradient(90deg, #7fae4a, var(--amber) 70%, #ff6b3d);
-  border-radius: 2px;
-  transition: width 0.2s;
+  inset: 0;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.35), transparent 38%), linear-gradient(0deg, rgba(40, 25, 5, 0.28), transparent 30%);
+  pointer-events: none;
 }
-.smeter-scale { position: absolute; left: 6px; right: 6px; bottom: 2px; display: flex; justify-content: space-between; font-size: 10px; color: var(--engrave-dim); }
-.smeter-scale i { font-style: normal; }
+.smeter-face { position: absolute; inset: 0; width: 100%; height: 100%; }
+.smeter-face .arc { fill: none; stroke: var(--dial-ink); stroke-width: 1.2; }
+.smeter-face line { stroke: var(--dial-ink); stroke-width: 1; }
+.smeter-face line.major { stroke-width: 1.6; }
+.smeter-face .over { stroke: var(--needle); fill: var(--needle); }
+.smeter-face text { fill: var(--dial-ink); font: 700 8px var(--f-panel); text-anchor: middle; dominant-baseline: middle; }
+.smeter-face text.unit { font-size: 9px; font-style: italic; fill: rgba(58, 42, 16, 0.7); }
+.smeter-needle {
+  position: absolute;
+  left: calc(50% - 0.75px);
+  bottom: -18px;
+  width: 1.5px;
+  height: 64px;
+  background: linear-gradient(0deg, #1b1208 30%, var(--needle) 30%);
+  transform-origin: 50% 100%;
+  transform: rotate(calc(-54deg + min(var(--level), 1.4) * 72deg));
+  transition: transform 0.45s cubic-bezier(0.34, 1.45, 0.5, 1);
+  box-shadow: 1px 1px 1px rgba(40, 25, 5, 0.35);
+}
+/* with the set on, the needle never quite rests: it lifts off the peg and trembles on the static */
+body.powered .smeter-needle { animation: noise-floor 1.9s ease-in-out infinite; }
+@keyframes noise-floor {
+  0%, 100% { rotate: 7deg; } 20% { rotate: 9deg; } 35% { rotate: 6deg; } 55% { rotate: 10deg; } 70% { rotate: 7.5deg; } 85% { rotate: 8.5deg; }
+}
 
 .receiver-lower {
   display: grid;
@@ -532,6 +559,17 @@ dialog .note { color: var(--ink); }
 /* ---------- 3D room ---------- */
 #scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: none; z-index: 0; touch-action: pan-y; }
 body.mode-3d #scene { display: block; }
+/* a lens vignette and faint grain over the room */
+body.mode-3d::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 75% 70% at 40% 42%, transparent 55%, rgba(10, 6, 2, 0.5));
+}
 body.mode-3d { background: #0c0e12; }
 .nameplate, .receiver, .sheet { transition: opacity 0.9s ease; }
 body.mode-3d .nameplate, body.mode-3d .receiver, body.mode-3d .sheet { position: relative; z-index: 1; }
@@ -595,7 +633,8 @@ body .nameplate, body.mode-3d .nameplate { z-index: 3; } /* the watch panel open
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .needle, .smeter-bar, .toast { transition: none; }
+  .needle, .smeter-needle, .toast { transition: none; }
+  body.powered .smeter-needle { animation: none; rotate: 8deg; }
 }
 
 @media print {

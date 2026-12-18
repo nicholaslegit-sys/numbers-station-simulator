@@ -84,8 +84,8 @@
         <label>Static <input type="range" id="noise" min="0" max="1" step="0.01"></label>
       </div>
       <div class="smeter" id="smeter" role="meter" aria-label="Signal strength" aria-valuemin="0" aria-valuemax="9">
-        <span class="smeter-bar"></span>
-        <span class="smeter-scale" aria-hidden="true"><i>1</i><i>3</i><i>5</i><i>7</i><i>9</i></span>
+        <svg class="smeter-face" viewBox="0 0 128 60" aria-hidden="true"><path class="arc" d="M23.9 41.9 A54 54 0 0 1 80.7 26.6"/><path class="arc over" d="M80.7 26.6 A54 54 0 0 1 101.5 39.2"/><line x1="25.2" y1="40.5" x2="20.1" y2="35.6" class="major"/><text x="15.8" y="31.5">1</text><line x1="30.8" y1="35.4" x2="28.3" y2="32.3"/><line x1="37.0" y1="31.2" x2="33.5" y2="25.2" class="major"/><text x="30.5" y="20.0">3</text><line x1="43.8" y1="27.9" x2="42.3" y2="24.2"/><line x1="50.9" y1="25.6" x2="49.2" y2="18.8" class="major"/><text x="47.8" y="13.0">5</text><line x1="58.4" y1="24.3" x2="57.9" y2="20.3"/><line x1="65.9" y1="24.0" x2="66.1" y2="17.0" class="major"/><text x="66.3" y="11.0">7</text><line x1="73.4" y1="24.8" x2="74.1" y2="20.9"/><line x1="80.7" y1="26.6" x2="82.9" y2="20.0" class="major"/><text x="84.7" y="14.3">9</text><line class="major over" x1="91.8" y1="31.7" x2="95.4" y2="25.7"/><text class="over" x="98.0" y="21.4">+20</text><line class="major over" x1="101.5" y1="39.2" x2="106.4" y2="34.1"/><text class="over" x="109.8" y="30.5">+40</text><text class="unit" x="64" y="56">S</text></svg>
+        <span class="smeter-needle" aria-hidden="true"></span>
       </div>
     </div>
 

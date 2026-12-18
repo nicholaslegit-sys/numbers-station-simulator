@@ -6,6 +6,8 @@
 import { LANGS, morseElements, morseUnitMs, POLYTONE_HZ, T } from './core/formats.js';
 import { now } from './store.js';
 
+const WARM_MS = 3200; // how long the valves take to warm up
+
 const hasSpeech = typeof speechSynthesis !== 'undefined';
 
 function pinkNoise(ctx, seconds) {
@@ -82,6 +84,7 @@ export class Radio {
     if (!this.ctx) { this.build(); await this.loadDemod(); }
     await this.ctx.resume();
     this.on = true;
+    this.warmStart = performance.now();
     // iOS/Safari only allow speech that starts inside a tap; prime it now.
     if (hasSpeech) {
       const u = new SpeechSynthesisUtterance(' ');
@@ -158,6 +161,12 @@ export class Radio {
   }
 
   /** d: what the demodulator does with the tuned station (core/demod.js); cw: the narrow CW filter. */
+  /** Valves take a few seconds to warm up: 0 when switched off, 1 once the set is warm. */
+  warmth() {
+    if (!this.on) return 0;
+    return Math.min(1, (performance.now() - (this.warmStart || 0)) / WARM_MS) ** 1.6;
+  }
+
   setDemod(d, cw) {
     this.dm = d;
     this.cw = cw;
@@ -189,7 +198,14 @@ export class Radio {
     const live = !!this.live;
     const dm = this.dm || { kind: 'pass', shift: 0, gain: 1, whistle: 0 };
     const sig = live ? 0 : this.strength * this.fade * dm.gain;
-    this.master.gain.setTargetAtTime(this.settings.volume, t, 0.05);
+    const left = (WARM_MS - (performance.now() - (this.warmStart || 0))) / 1000;
+    if (left > 0.05) { // still warming: let the sound come up on the audio clock
+      this.master.gain.cancelScheduledValues(t);
+      this.master.gain.setValueAtTime(this.settings.volume * Math.max(0, 1 - left * 1000 / WARM_MS), t);
+      this.master.gain.linearRampToValueAtTime(this.settings.volume, t + left);
+    } else {
+      this.master.gain.setTargetAtTime(this.settings.volume, t, 0.05);
+    }
     // Weak signal = the receiver's AGC brings the noise up.
     this.noiseGain.gain.setTargetAtTime(live ? 0 : this.settings.noise * (1.15 - 0.6 * sig), t, 0.2);
     this.sigGain.gain.setTargetAtTime(0.5 * sig, t, 0.15);
