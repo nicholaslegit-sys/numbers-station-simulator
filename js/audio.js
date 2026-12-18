@@ -7,6 +7,7 @@ import { LANGS, morseElements, morseUnitMs, POLYTONE_HZ, T } from './core/format
 import { now } from './store.js';
 
 const WARM_MS = 3200; // how long the valves take to warm up
+const TONE_COLD = 350, TONE_WARM = 12000; // Hz: the valves' treble, cold and warm
 
 const hasSpeech = typeof speechSynthesis !== 'undefined';
 
@@ -96,15 +97,31 @@ export class Radio {
 
   powerOff() {
     this.on = false;
-    this.setStream(null);
-    this.silence();
-    if (this.ctx) this.ctx.suspend();
+    if (!this.ctx) return;
+    // the valves cool: the sound dulls and dies away over a second or so
+    const t = this.ctx.currentTime;
+    for (const [p, v, tc] of [[this.master.gain, 0, 0.32], [this.tone.frequency, 200, 0.25]]) {
+      p.cancelScheduledValues(t);
+      p.setValueAtTime(p.value, t);
+      p.setTargetAtTime(v, t, tc);
+    }
+    setTimeout(() => {
+      if (this.on) return;
+      this.setStream(null);
+      this.silence();
+      this.ctx.suspend();
+    }, 1500);
   }
 
   build() {
     const ctx = (this.ctx = new (window.AudioContext || window.webkitAudioContext)());
     this.master = ctx.createGain();
-    this.master.connect(ctx.destination);
+    // the valves: dull while they warm, open once warm, dull again as they cool
+    this.tone = ctx.createBiquadFilter();
+    this.tone.type = 'lowpass';
+    this.tone.Q.value = 0.5;
+    this.tone.frequency.value = TONE_COLD;
+    this.master.connect(this.tone).connect(ctx.destination);
 
     // band noise
     const src = ctx.createBufferSource();
@@ -199,12 +216,18 @@ export class Radio {
     const dm = this.dm || { kind: 'pass', shift: 0, gain: 1, whistle: 0 };
     const sig = live ? 0 : this.strength * this.fade * dm.gain;
     const left = (WARM_MS - (performance.now() - (this.warmStart || 0))) / 1000;
-    if (left > 0.05) { // still warming: let the sound come up on the audio clock
-      this.master.gain.cancelScheduledValues(t);
-      this.master.gain.setValueAtTime(this.settings.volume * Math.max(0, 1 - left * 1000 / WARM_MS), t);
+    if (!this.on) {
+      // switched off: powerOff is fading the sound out, leave it be
+    } else if (left > 0.05) { // still warming: sound and treble come up on the audio clock
+      const k = Math.max(0, 1 - left * 1000 / WARM_MS);
+      for (const p of [this.master.gain, this.tone.frequency]) { p.cancelScheduledValues(t); }
+      this.master.gain.setValueAtTime(this.settings.volume * k, t);
       this.master.gain.linearRampToValueAtTime(this.settings.volume, t + left);
+      this.tone.frequency.setValueAtTime(TONE_COLD * (TONE_WARM / TONE_COLD) ** k, t);
+      this.tone.frequency.exponentialRampToValueAtTime(TONE_WARM, t + left);
     } else {
       this.master.gain.setTargetAtTime(this.settings.volume, t, 0.05);
+      this.tone.frequency.setTargetAtTime(TONE_WARM, t, 0.1);
     }
     // Weak signal = the receiver's AGC brings the noise up.
     this.noiseGain.gain.setTargetAtTime(live ? 0 : this.settings.noise * (1.15 - 0.6 * sig), t, 0.2);

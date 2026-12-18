@@ -10,7 +10,8 @@ import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.j
 import { state, now, listener } from './store.js';
 import { sunElevation, daylight } from './core/propagation.js';
 import { app, transmissions, titleOf } from './context.js';
-import { tune, tunedTx, bandFor, BANDS, niceStep } from './receiver.js';
+import { tune, tunedTx, bandFor, BANDS, METER_BANDS } from './receiver.js';
+import { catalog, inEighties } from './catalog.js';
 import { onCopy } from './services.js';
 import { sUnits } from './kiwi.js';
 import { fmtKhz, fmtUTC } from './ui.js';
@@ -23,7 +24,8 @@ const TYPE = '"Courier Prime","Courier New",monospace';
 
 let renderer, scene, camera, built = false, running = false;
 let man, radio, pad, pen, chair, door, hallLight, lampLight, dialLight;
-let dial, eye, padTex, board, clockHands, watchHands;
+let dial, eye, padTex, board, clockHands, watchHands, dialPtr, valveGlow;
+let fly = 0, flyF = 0, flyLast = 0, lastFrame = 0; // the tuning flywheel
 // daylight: the room follows the sun where you listen, on the pocket watch's time
 let hemi, fill, skyLight, sky, skyline, bulbMat, shadeMat, envNight, envDay, dayK = 0, lampK = 1, skyKey = '';
 const pickables = [];
@@ -661,6 +663,11 @@ function buildRadio() {
   const dialPlane = mesh(new THREE.PlaneGeometry(0.24, 0.085), dial.mat, dx, dy, Z + 0.0045, radio);
   dialPlane.castShadow = false;
   interactive(dialPlane, 'dial', 'Dial: click or drag to tune');
+  // the pointer rides a string behind the glass
+  dialPtr = mesh(new THREE.BoxGeometry(0.0016, 0.074, 0.0008), mat(0xb8231a, { roughness: 0.45, emissive: 0x7a140c, emissiveIntensity: 0 }), dx, dy - 0.001, Z + 0.0062, radio);
+  dialPtr.castShadow = false;
+  dialPtr.userData.dx = dx;
+  mesh(new THREE.CylinderGeometry(0.0004, 0.0004, 0.236, 6), mat(0x2a2016, { roughness: 0.8 }), dx, dy - 0.03, Z + 0.0058, radio).rotation.z = Math.PI / 2;
   mesh(bezel(0.262, 0.1, 0.009, 0.012, 0.004), brass, dx, dy, Z + 0.003, radio);
   mesh(new THREE.PlaneGeometry(0.246, 0.09), glassM(0.18), dx, dy, Z + 0.0075, radio).castShadow = false;
   dialLight = new THREE.PointLight(0xffb84a, 0, 0.9);
@@ -693,14 +700,37 @@ function buildRadio() {
     radio.add(g);
     const k = mesh(knobGeo(r, 0.024), ivory, 0, 0, 0, g);
     k.rotation.x = Math.PI / 2;
-    mesh(new THREE.CircleGeometry(r * 0.42, 32), chrome, 0, 0, 0.0242, g);
+    box(0.0026, r * 0.6, 0.0008, mark, 0, r * 0.32, 0.0244, g);
     box(0.0022, r * 0.2, 0.0012, mark, 0, r * 1.13, 0.0068, g);
     interactive(k, act, tip);
     return g;
   };
   radio.power = knob(0.03, 0.021, 'power', 'Power: click to switch on or off');
   radio.band = knob(0.13, 0.021, 'band', 'Band: click for the next band');
-  radio.tune = knob(0.23, 0.027, 'tune', 'Tuning: drag or scroll');
+  radio.tune = knob(0.23, 0.027, 'tune', 'Tuning: drag or scroll; flick it to spin');
+
+  // the valves glow through slots in the top and light the wall behind
+  radio.vents = new THREE.MeshBasicMaterial({ color: 0x120a05 });
+  for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) {
+    const v = mesh(new THREE.PlaneGeometry(0.007, 0.075), radio.vents, sx * (0.12 + i * 0.022), B + H + 0.0004, -0.055, radio);
+    v.rotation.x = -Math.PI / 2;
+    v.castShadow = false;
+  }
+  valveGlow = new THREE.PointLight(0xff7b2e, 0, 0.75, 2);
+  valveGlow.position.set(0, 0.2, -0.24);
+  radio.add(valveGlow);
+
+  // maker's badge on the grille
+  const badge = canvasTex(256, 72);
+  { const b = badge.g;
+    const grd = b.createLinearGradient(0, 0, 0, 72);
+    grd.addColorStop(0, '#f3d58a'); grd.addColorStop(0.5, '#b8862f'); grd.addColorStop(1, '#e2bd68');
+    b.fillStyle = grd; b.beginPath(); b.roundRect(4, 4, 248, 64, 30); b.fill();
+    b.strokeStyle = '#6b4a14'; b.lineWidth = 3; b.beginPath(); b.roundRect(13, 13, 230, 46, 22); b.stroke();
+    b.fillStyle = '#3d2608'; b.textAlign = 'center'; b.textBaseline = 'middle';
+    b.font = 'italic 700 40px "Snell Roundhand","Apple Chancery","Brush Script MT",Georgia,serif';
+    b.fillText('Vespera', 128, 38); }
+  mesh(new THREE.PlaneGeometry(0.08, 0.0225), new THREE.MeshStandardMaterial({ map: badge.t, transparent: true, metalness: 0.6, roughness: 0.32 }), gx, FY - 0.072, Z + 0.0135, radio).castShadow = false;
 }
 
 /** A pocket watch lying face up, on local time: click it to set or speed up the time. */
@@ -1487,46 +1517,94 @@ function applyScene(t, live) {
 
 // ---------- live textures ----------
 
+// The dial is printed glass, lit from behind: wavebands in metres along the top, the MHz
+// scale, and the broadcasters at their frequencies, as the old sets printed their cities.
+// Numbers stations are never printed: those you find yourself.
+const DIAL_FONT = '"Futura","Century Gothic","Avenir Next","Trebuchet MS",sans-serif';
+const DIAL_M = 44; // px of the 1024 either side of the scale
+
+function dialNames(band) {
+  const era = state.settings.era || 'now';
+  const out = [];
+  for (const b of catalog.broadcasters) {
+    if (era === '1980s' ? !(b.closed && inEighties(b.yearsOnAir)) : b.closed) continue;
+    for (const f of b.freqsKhz || []) if (f >= band.lo && f <= band.hi) out.push({ f, name: b.short });
+  }
+  return out.sort((a, b) => a.f - b.f);
+}
+
 function drawDial() {
-  const f = state.settings.tune;
   const on = !!app.radio?.on;
-  const band = bandFor(f);
-  const key = `${f}|${on}|${band.id}`;
+  const band = bandFor(state.settings.tune);
+  const key = `${on}|${band.id}|${state.settings.era}`;
   if (key === dial.key) return;
   dial.key = key;
   const { g, c } = dial;
-  const W = c.width, H = c.height, M = 44;
+  const W = c.width, H = c.height, M = DIAL_M;
   const x = (v) => M + ((v - band.lo) / (band.hi - band.lo)) * (W - 2 * M);
-  const grd = g.createLinearGradient(0, 0, 0, H);
-  grd.addColorStop(0, on ? '#f6cd74' : '#5e4a2b'); grd.addColorStop(1, on ? '#dc9b38' : '#3f311c');
+  const grd = g.createRadialGradient(W / 2, H * 0.55, 40, W / 2, H * 0.55, W * 0.62);
+  grd.addColorStop(0, on ? '#fbe8bc' : '#5a4a30');
+  grd.addColorStop(1, on ? '#d39a4c' : '#2e2416');
   g.fillStyle = grd; g.fillRect(0, 0, W, H);
-  const ink = on ? '#3a2a10' : '#1f170b';
-  g.strokeStyle = g.fillStyle = ink;
+  const ink = on ? '#3a2a10' : '#17110a';
+  g.globalAlpha = 0.45; g.strokeStyle = ink; g.lineWidth = 2; g.strokeRect(14, 14, W - 28, H - 28); g.globalAlpha = 1;
   g.textAlign = 'center';
-  const step = niceStep(band.hi - band.lo);
-  for (let v = Math.ceil(band.lo / step) * step; v <= band.hi; v += step) {
-    const major = v % (step * 5) === 0;
-    g.lineWidth = major ? 4 : 2;
-    g.beginPath(); g.moveTo(x(v), major ? 150 : 175); g.lineTo(x(v), 205); g.stroke();
-    if (major) { g.font = `bold 46px ${TYPE}`; g.fillText(String(v / 1000), x(v), 262); }
+  // wavebands in metres
+  g.fillStyle = on ? '#9e2a1c' : '#3a140e';
+  g.font = `600 22px ${DIAL_FONT}`;
+  for (const [name, a, b] of METER_BANDS) {
+    if (b < band.lo || a > band.hi) continue;
+    const x1 = x(Math.max(a, band.lo)), x2 = x(Math.min(b, band.hi));
+    g.fillRect(x1, 64, Math.max(5, x2 - x1), 9);
+    g.fillText(name.replace('m', ' m'), (x1 + x2) / 2, 54);
   }
-  g.font = `26px ${TYPE}`;
-  g.fillText(`${band.label} MHz`, W / 2, 330);
-  g.fillStyle = on ? '#a3202b' : '#4a1a14';
-  g.fillStyle = on ? '#c1271f' : '#5a1d17';
-  g.fillRect(x(f) - 4, 18, 8, H - 36);
-  g.font = `bold 34px ${TYPE}`;
-  g.fillStyle = ink;
-  g.fillText(`${fmtKhz(f)} kHz`, W / 2, 70);
+  // the MHz scale: at most seven figures, tenths between them
+  const lab = [100, 200, 250, 500, 1000, 2000, 5000].find((st) => (band.hi - band.lo) / st <= 6.5) || 5000;
+  const minor = lab / 10;
+  g.strokeStyle = g.fillStyle = ink;
+  g.lineWidth = 2;
+  g.beginPath(); g.moveTo(M, 176); g.lineTo(W - M, 176); g.stroke();
+  g.font = `600 46px ${DIAL_FONT}`;
+  for (let i = Math.ceil(band.lo / minor); i * minor <= band.hi; i++) {
+    const v = i * minor, big = i % 10 === 0, mid = i % 5 === 0;
+    g.lineWidth = big ? 4 : 2;
+    g.beginPath(); g.moveTo(x(v), 176); g.lineTo(x(v), big ? 112 : mid ? 132 : 152); g.stroke();
+    if (big) g.fillText(String(+(v / 1000).toFixed(2)), x(v), 228);
+  }
+  // broadcasters, staggered in two rows so the names don't collide
+  g.font = `italic 25px ${DIAL_FONT}`;
+  const rowEnd = [-1e9, -1e9];
+  for (const { f, name } of dialNames(band)) {
+    const w = g.measureText(name).width, cx = x(f);
+    const row = rowEnd.findIndex((e) => cx - w / 2 > e + 12);
+    if (row < 0) continue;
+    rowEnd[row] = cx + w / 2;
+    g.beginPath(); g.arc(cx, 186, 3.5, 0, 7); g.fill();
+    g.fillText(name, cx, 272 + row * 32);
+  }
+  g.font = `600 20px ${DIAL_FONT}`;
+  g.globalAlpha = 0.7;
+  g.fillText(`${band.label} MHz`, W / 2, 340);
+  g.globalAlpha = 1;
   dial.t.needsUpdate = true;
 }
 
-/** The dial lamp and the magic eye glow up as the valves warm. */
+/** Where the pointer sits for frequency f, in the radio's frame. */
+function pointerX(f) {
+  const band = bandFor(f), M = DIAL_M / 1024;
+  return dialPtr.userData.dx + (M + ((f - band.lo) / (band.hi - band.lo)) * (1 - 2 * M) - 0.5) * 0.24;
+}
+
+/** The dial lamp, the valves and the magic eye glow up as the set warms. */
 function warmUp() {
   const w = app.radio?.warmth?.() ?? 0;
   dial.mat.emissiveIntensity = 0.04 + 0.81 * w;
   dialLight.intensity = 0.35 * w;
   eye.mat.color.setScalar(0.25 + 0.75 * w);
+  dialPtr.material.emissiveIntensity = w;
+  const glow = w * (1 - 0.6 * dayK);
+  radio.vents.color.setRGB(0.07 + 0.55 * glow, 0.04 + 0.22 * glow, 0.02 + 0.05 * glow);
+  valveGlow.intensity = 0.5 * glow * (1 + 0.04 * Math.sin(secs() * 11) * Math.sin(secs() * 2.3));
 }
 
 let eyeLevel = -1;
@@ -1659,8 +1737,11 @@ function bindPointer(cv) {
     if (pointer.drag) {
       const dr = pointer.drag;
       if (dr.act === 'tune') {
-        const dk = (e.clientX - dr.x - (e.clientY - dr.y)) * (e.shiftKey ? 0.02 : 0.25);
-        doTune(dr.f + dk);
+        const nf = dr.f + (e.clientX - dr.x - (e.clientY - dr.y)) * (e.shiftKey ? 0.02 : 0.25);
+        const ms = performance.now();
+        if (dr.lt) dr.v = 0.6 * (dr.v || 0) + 0.4 * ((nf - dr.lf) / Math.max(1, ms - dr.lt)) * 1000; // kHz/s
+        dr.lf = nf; dr.lt = ms;
+        doTune(nf);
       } else if (dr.act === 'dial') {
         const h = hit(e);
         if (h?.object.userData.act === 'dial' && h.uv) doTune(freqFromDial(h.uv.x));
@@ -1682,6 +1763,7 @@ function bindPointer(cv) {
     const h = hit(e);
     if (!h) return;
     const act = h.object.userData.act;
+    fly = 0;
     if (act === 'tune' || act === 'dial') {
       cv.setPointerCapture(e.pointerId);
       pointer.drag = { act, x: e.clientX, y: e.clientY, f: state.settings.tune };
@@ -1697,12 +1779,21 @@ function bindPointer(cv) {
     else if (act === 'watch') app.hooks.openWatch?.();
     else if (act === 'cat') cat.wake = secs();
   });
-  cv.addEventListener('pointerup', () => { pointer.drag = null; });
+  cv.addEventListener('pointerup', () => {
+    const dr = pointer.drag;
+    pointer.drag = null;
+    // let go while still turning: the flywheel carries on
+    if (dr?.act === 'tune' && performance.now() - (dr.lt || 0) < 80 && Math.abs(dr.v || 0) > 5) {
+      fly = Math.max(-400, Math.min(400, dr.v));
+      flyF = flyLast = state.settings.tune;
+    }
+  });
   cv.addEventListener('wheel', (e) => {
     if (introOn) return;
     const h = hit(e);
     if (!h || !['tune', 'dial', 'radio', 'band', 'power', 'eye'].includes(h.object.userData.act)) return;
     e.preventDefault();
+    fly = 0;
     const step = e.shiftKey ? 10 : e.altKey ? 0.1 : 1;
     doTune(state.settings.tune + (e.deltaY > 0 ? -step : step));
   }, { passive: false });
@@ -1737,7 +1828,20 @@ function frame() {
   const k = ease(viewBlend);
   camera.setViewOffset(innerWidth, innerHeight, offsets.x * k, offsets.y * k, innerWidth, innerHeight);
   // knob follows the frequency
+  const now_ = secs(), dt = Math.min(0.1, now_ - lastFrame);
+  lastFrame = now_;
+  if (fly) { // a flicked tuning knob runs on, slowing
+    if (Math.abs(state.settings.tune - flyLast) > 0.02) fly = 0; // tuned some other way
+    else {
+      flyF += fly * dt;
+      fly *= Math.exp(-2.2 * dt);
+      if (Math.abs(fly) < 2) fly = 0;
+      doTune(flyF);
+      flyLast = state.settings.tune;
+    }
+  }
   const f = state.settings.tune;
+  dialPtr.position.x += (pointerX(f) - dialPtr.position.x) * Math.min(1, dt * 9);
   if (lastTuneF !== null && f !== lastTuneF) { lastTune = secs(); knobTurn += (f - lastTuneF) * 0.15; }
   lastTuneF = f;
   updateDaylight();
