@@ -25,6 +25,8 @@ export const DEFAULT_SETTINGS = {
   timeOffsetMs: 0,          // correction from the clock check
   showLocal: true,
   view3d: true,
+  roomOnly: false,          // 3D: the papers slid aside
+  rxOpen: false,            // 3D: the receiver panel with all its controls
   intro: true,
   kiwiUrl: '',              // a KiwiSDR, e.g. https://sdr.example.org/
   kiwiMonitor: false,       // record watched stations with it when they're due

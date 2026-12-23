@@ -47,7 +47,7 @@ async function main() {
   app.hooks.syncLive = syncLive;
   app.hooks.toggleRecord = toggleRecord;
   prefs.websdr = state.settings.websdrUrl || prefs.websdr;
-  app.hooks.openLog = logbook.openLogForm;
+  app.hooks.openLog = (prefill) => { setRoomOnly(false); logbook.openLogForm(prefill); };
   app.hooks.render = () => render();
 
   subscribe((type, detail) => {
@@ -74,6 +74,12 @@ async function main() {
   $('#skip-intro').addEventListener('click', () => scene3d?.finishIntro());
   $('#live-btn').addEventListener('click', () => (app.live ? stopLive() : startLive()));
   $('#websdr-btn').addEventListener('click', openWebSdr);
+  $('#room-toggle').addEventListener('click', () => setRoomOnly(!state.settings.roomOnly));
+  $('#rx-more').addEventListener('click', () => { state.settings.rxOpen = !state.settings.rxOpen; save('settings'); drawPanels(); });
+  // anything that leads to the papers brings them back
+  document.addEventListener('click', (e) => { if (e.target.closest('a[href^="#/"]')) setRoomOnly(false); });
+  app.hooks.goto = (hash) => { location.hash = hash; setRoomOnly(false); };
+  drawPanels();
   setMode(wants3d());
 
   setInterval(() => {
@@ -138,6 +144,24 @@ function render(param) {
 
 const webgl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 const wants3d = () => state.settings.view3d !== false && webgl;
+
+function setRoomOnly(on) {
+  if (!!state.settings.roomOnly === on) return;
+  state.settings.roomOnly = on;
+  save('settings');
+  drawPanels();
+}
+
+/** What's out in the 3D room: the papers, and how much of the receiver panel. */
+function drawPanels() {
+  const { roomOnly, rxOpen } = state.settings;
+  document.body.classList.toggle('room-only', !!roomOnly);
+  $('#room-toggle').textContent = roomOnly ? 'Show papers' : 'Full room';
+  $('#room-toggle').setAttribute('aria-pressed', String(!!roomOnly));
+  $('.receiver').classList.toggle('open', !!rxOpen);
+  $('#rx-more').textContent = rxOpen ? 'Fewer controls' : 'More controls';
+  $('#rx-more').setAttribute('aria-expanded', String(!!rxOpen));
+}
 
 async function setMode(on) {
   const btn = $('#view-toggle');

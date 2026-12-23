@@ -51,6 +51,7 @@ const box = (w, h, d, m, x, y, z, parent) => mesh(new THREE.BoxGeometry(w, h, d)
 const rbox = (w, h, d, r, m, x, y, z, parent, seg = 3) => mesh(new RoundedBoxGeometry(w, h, d, seg, r), m, x, y, z, parent);
 const cyl = (r1, r2, h, m, x, y, z, parent, seg = 24) => mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m, x, y, z, parent);
 const v2 = (pts) => pts.map(([r, y]) => new THREE.Vector2(Math.max(1e-4, r), y));
+const v3 = (pts) => pts.map((p) => new THREE.Vector3(...p));
 const lathe = (pts, m, x, y, z, parent, seg = 48) => mesh(new THREE.LatheGeometry(v2(pts), seg), m, x, y, z, parent);
 
 /** Smooth normals across seams, for shapes bent after they're built. */
@@ -804,7 +805,7 @@ const CAT_AT = new THREE.Vector3(0.285, D, -0.665);
 function buildCat() {
   const g = new THREE.Group();
   g.position.copy(CAT_AT);
-  g.rotation.y = 2.2;
+  g.rotation.y = -0.87; // face to the room
   scene.add(g);
   const fur = canvasTex(256, 128);
   { const c = fur.g;
@@ -1117,6 +1118,85 @@ function buildShoe(knee, leather, soleM) {
   rbox(0.07, 0.022, 0.07, 0.006, soleM, 0, -0.464, -0.035, knee, 2);
 }
 
+/**
+ * His head: one dense sphere pushed into shape, so nose, lips and jaw are a single
+ * skin, coloured by vertex; and his hair, the same shell a few millimetres out,
+ * dipping under the skin where it is shaved to nothing.
+ */
+function sculptHead() {
+  const bump = (x, y, cx, cy, sx, sy) => Math.exp(-(((x - cx) / sx) ** 2) - ((y - cy) / sy) ** 2);
+  const base = (g, fn) => {
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      // crowd the vertices to the front, where the detail is
+      const r = Math.hypot(p.getX(i), p.getZ(i));
+      const a = Math.atan2(p.getX(i), p.getZ(i)) || 0;
+      const az = a - 0.6 * Math.sin(a);
+      let x = Math.sin(az) * r * 0.9, y = p.getY(i) * 1.06, z = Math.cos(az) * r;
+      if (y < 0) { // jaw and chin
+        const k = -y / 0.106;
+        x *= 1 - 0.22 * k ** 1.5;
+        z += 0.018 * k * Math.max(0, z / 0.1);
+        y *= 1 + 0.18 * k;
+      }
+      if (z > 0.06) z = 0.06 + (z - 0.06) * 0.8; // flatter face
+      fn(i, x, y, z, az);
+    }
+  };
+
+  const face = new THREE.SphereGeometry(0.1, 132, 150);
+  const col = new Float32Array(face.attributes.position.count * 3);
+  base(face, (i, x, y, z) => {
+    let lips = 0, stubble = 0, socket = 0, flush = 0;
+    if (z > 0.02) {
+      const f = Math.min(1, (z - 0.02) / 0.03), ax = Math.abs(x);
+      const ridge = ease((0.03 - y) / 0.042); // down the nose, 0 to 1
+      const nose = y > -0.0135 ? 1 : Math.exp(-(((y + 0.0135) / 0.0088) ** 2));
+      const top = y < 0.026 ? 1 : Math.exp(-(((y - 0.026) / 0.012) ** 2));
+      let d = nose * top * (0.004 + 0.017 * ridge) * Math.exp(-((x / (0.0068 + 0.0045 * ridge)) ** 2));
+      d += 0.0085 * bump(ax, y, 0.0115, -0.0195, 0.0055, 0.0065);              // nostrils
+      d -= 0.0025 * bump(ax, y, 0.0062, -0.0275, 0.0032, 0.0028);
+      d += 0.0062 * bump(ax, y, 0.031, 0.0265, 0.021, 0.0085);                 // brow
+      socket = bump(ax, y, 0.031, 0.0085, 0.0155, 0.0095);
+      d -= 0.0115 * socket;
+      flush = bump(ax, y, 0.046, -0.017, 0.018, 0.013);
+      d += 0.0048 * flush;                                                      // cheekbones
+      d -= 0.0035 * bump(ax, y, 0.043, -0.05, 0.014, 0.018);                   // and the hollow below
+      d -= 0.0022 * bump(ax - 0.55 * (-0.03 - y), y, 0.02, -0.04, 0.0035, 0.014); // crease from nose to mouth
+      d += 0.0028 * bump(x, y, 0, -0.055, 0.026, 0.018);
+      const curve = -0.0565 + 1.6 * ax * ax;                                    // the mouth, corners a touch up
+      const w = Math.exp(-((ax / 0.0175) ** 4));
+      d += w * (0.0032 * Math.exp(-(((y - curve - 0.0042) / 0.0032) ** 2)) + 0.0042 * Math.exp(-(((y - curve + 0.0052) / 0.0038) ** 2)) - 0.0034 * Math.exp(-(((y - curve) / 0.0014) ** 2)));
+      lips = w * Math.exp(-(((y - curve + 0.0005) / 0.0068) ** 4));
+      d -= 0.0032 * bump(x, y, 0, -0.0745, 0.016, 0.005);
+      d += 0.0085 * bump(x, y, 0, -0.096, 0.019, 0.014);                       // chin
+      d -= 0.0012 * bump(x, y, 0, -0.037, 0.0028, 0.007);                      // philtrum
+      z += d * f;
+      stubble = f * Math.min(1, Math.max(0, (-0.03 - y) / 0.03)) * (1 - lips);
+    }
+    face.attributes.position.setXYZ(i, x, y, z);
+    const shade = 1 - 0.2 * socket - 0.17 * stubble;
+    col[i * 3] = shade * (1 - 0.06 * lips - 0.05 * stubble);
+    col[i * 3 + 1] = shade * (1 - 0.32 * lips - 0.09 * flush);
+    col[i * 3 + 2] = shade * (1 - 0.28 * lips - 0.09 * flush + 0.05 * stubble);
+  });
+  face.setAttribute('color', new THREE.BufferAttribute(col, 3));
+
+  const hair = new THREE.SphereGeometry(0.1, 160, 90);
+  base(hair, (i, x, y, z, az) => {
+    const a = Math.abs(az);
+    const st = (v, lo, hi) => ease((v - lo) / (hi - lo));
+    // how low it grows: short sideburns, over the ear, then down to the nape
+    const low = -0.006 + 0.014 * st(a, 1.38, 1.52) - 0.02 * st(a, 1.72, 1.95) - 0.036 * st(a, 1.95, 2.7);
+    const edge = 1.16 + 0.12 * st(-y, -0.03, 0.01); // the sideburn narrows as it comes down
+    const h = st(y, low - 0.014, low + 0.014) * st(a, edge, edge + 0.1);
+    const strand = 0.006 * h * Math.sin(az * 95 + 3 * Math.sin(y * 160)) * Math.sin(az * 41);
+    const k = lerp(0.84, 0.975, st(a, 0.8, 1.1)) + 0.06 * h + strand; // well inside the skin at the front, clear of the eye sockets
+    hair.attributes.position.setXYZ(i, x * k, y * k, z * k);
+  });
+  return { face: smooth(face), hair: smooth(hair) };
+}
+
 function buildMan() {
   const tweed = weaveTex(256);
   tweed.repeat.set(10, 10);
@@ -1175,41 +1255,55 @@ function buildMan() {
   head.position.set(0, 0.68, 0);
   torso.add(head);
   mesh(taper(0.046, 0.047, 0.08, 32), skin, 0, 0.08, 0, head); // upper neck, turns with the head
-  // one sculpted head: the lower half narrows into a jaw and a forward chin
-  const skullG = new THREE.SphereGeometry(0.1, 48, 36);
-  { const p = skullG.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      let x = p.getX(i) * 0.9, y = p.getY(i) * 1.06, z = p.getZ(i);
-      if (y < 0) {
-        const k = -y / 0.106;
-        x *= 1 - 0.3 * k ** 1.5;
-        z += 0.018 * k * Math.max(0, z / 0.1);
-        y *= 1 + 0.18 * k;
-      }
-      if (z > 0.06) z = 0.06 + (z - 0.06) * 0.8; // flatter face
-      p.setXYZ(i, x, y, z);
-    } }
-  mesh(smooth(skullG), skin, 0, 0.11, 0.008, head);
-  const nose = mesh(new THREE.CapsuleGeometry(0.011, 0.03, 6, 12), skin, 0, 0.098, 0.102, head);
-  nose.rotation.x = -0.35;
-  nose.scale.set(1, 1, 1.15);
-  for (const s of [-1, 1]) {
-    mesh(new THREE.SphereGeometry(0.011, 16, 12), mat(0xe9e4da, { roughness: 0.3 }), s * 0.034, 0.118, 0.087, head);
-    mesh(new THREE.SphereGeometry(0.0062, 12, 10), mat(0x2a1c14, { roughness: 0.2 }), s * 0.034, 0.118, 0.097, head);
-    const brow = mesh(new THREE.CapsuleGeometry(0.0042, 0.028, 4, 8), hairM, s * 0.035, 0.137, 0.093, head);
-    brow.rotation.z = Math.PI / 2 + s * 0.12;
-    mesh(new THREE.SphereGeometry(0.022, 16, 12), skin, s * 0.091, 0.105, 0.0, head).scale.set(0.38, 1.3, 0.85);
-  }
-  const mouth = mesh(new THREE.CapsuleGeometry(0.0032, 0.028, 4, 8), mat(0x8a4f45, { roughness: 0.5 }), 0, 0.054, 0.097, head);
-  mouth.rotation.z = Math.PI / 2;
-  const hair = mesh(new THREE.SphereGeometry(0.103, 36, 18, Math.PI - 0.35, Math.PI + 0.7, 0.95, 1.05), hairM, 0, 0.11, 0.005, head);
-  hair.scale.set(0.9, 1.06, 1);
+  const { face, hair } = sculptHead();
+  const faceM = skin.clone();
+  faceM.vertexColors = true;
+  mesh(face, faceM, 0, 0.11, 0.008, head);
+  mesh(hair, hairM, 0, 0.11, 0.008, head);
+  // eyes set into the sockets, behind lids that blink
+  const eyeWhite = phys(0xd9d2c6, { roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 });
+  const iris = phys(0x4a3a26, { roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05 });
+  const cap = (r, a) => new THREE.SphereGeometry(r, 28, 12, 0, Math.PI * 2, 0, a).rotateX(Math.PI / 2); // a cap facing forward
+  const eyes = [-1, 1].map((s) => {
+    const e = new THREE.Group();
+    e.position.set(s * 0.0315, 0.119, 0.0775);
+    head.add(e);
+    const ball = new THREE.Group();
+    e.add(ball);
+    mesh(new THREE.SphereGeometry(0.0118, 28, 20), eyeWhite, 0, 0, 0, ball);
+    mesh(cap(0.0121, 0.45), iris, 0, 0, 0, ball);
+    mesh(cap(0.0123, 0.2), dark, 0, 0, 0, ball);
+    const lid = mesh(new THREE.SphereGeometry(0.0131, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), skin, 0, 0, 0, e);
+    const under = mesh(new THREE.SphereGeometry(0.0128, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), skin, 0, 0, 0, e);
+    under.rotation.x = 0.42;
+    lid.rotation.z = s * -0.1; // the outer corners droop: he's tired
+    // eyebrow: a tapering curve along the ridge
+    const brow = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v3([[s * 0.0125, 0.1365, 0.101], [s * 0.03, 0.1415, 0.0985], [s * 0.05, 0.1355, 0.0835]])), 20, 0.0034, 8);
+    { const q = brow.attributes.position, c = new THREE.Vector3();
+      for (let i = 0; i < q.count; i++) { // thinner towards the temple, flat against the skin
+        const k = Math.floor(i / 9) / 20;
+        c.fromBufferAttribute(q, i);
+        q.setY(i, lerp(0.1365 + 0.02 * k * (1 - k) - 0.001 * k, c.y, 1.15 - 0.75 * k));
+      } }
+    mesh(smooth(brow), hairM, 0, 0, 0, head);
+    // ear: a shell with a rolled rim
+    const ear = new THREE.Group();
+    ear.position.set(s * 0.089, 0.103, -0.002);
+    ear.rotation.set(-0.18, s * 0.35, s * -0.12);
+    head.add(ear);
+    mesh(new THREE.SphereGeometry(0.018, 20, 14), skin, 0, -0.001, 0, ear).scale.set(0.24, 1.28, 0.7);
+    const rim = mesh(new THREE.TorusGeometry(0.0145, 0.0034, 10, 28, Math.PI * 1.45), skin, s * 0.0025, 0.003, 0, ear);
+    rim.rotation.y = Math.PI / 2;
+    rim.scale.set(0.78, 1.28, 1);
+    rim.geometry.rotateZ(-1.75); // open towards the cheek
+    return { ball, lid };
+  });
 
   const hat = new THREE.Group();
   hat.position.set(0, 0.165, 0.005);
   hat.scale.set(0.96, 1, 1.06);
   head.add(hat);
-  const crown = new THREE.LatheGeometry(v2([[0.096, -0.005], [0.099, 0.03], [0.097, 0.065], [0.088, 0.095], [0.066, 0.113], [0.035, 0.108], [0, 0.1]]), 56, Math.PI);
+  const crown = new THREE.LatheGeometry(v2([[0.096, 0.003], [0.099, 0.03], [0.097, 0.065], [0.088, 0.095], [0.066, 0.113], [0.035, 0.108], [0, 0.1]]), 56, Math.PI);
   { const p = crown.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const y = p.getY(i), z = p.getZ(i);
@@ -1235,7 +1329,7 @@ function buildMan() {
     return { upper, lower, hand, a: 0.3, b: 0.31, side, qU: new THREE.Quaternion(), qL: new THREE.Quaternion() };
   });
   // arms[0] is his right (local -x), arms[1] his left
-  return { root, hips, torso, head, legs, right: arms[0], left: arms[1] };
+  return { root, hips, torso, head, legs, eyes, right: arms[0], left: arms[1] };
 }
 
 // two-bone IK for an arm, in the torso's frame
@@ -1492,6 +1586,10 @@ function applyScene(t, live) {
     life.pitch = lerp(life.pitch, aim.pitch + lp.droop, lp.speed);
     life.roll = lerp(life.roll, lp.roll, 0.05);
     m.head.rotation.set(life.pitch - 0.25 * reach, life.yaw, life.roll);
+    for (const e of m.eyes) { // the eyes get there first, and go the rest of the way
+      e.ball.rotation.y = lerp(e.ball.rotation.y, Math.max(-0.5, Math.min(0.5, aim.yaw / 0.85 - life.yaw)), 0.2);
+      e.ball.rotation.x = lerp(e.ball.rotation.x, Math.max(-0.3, Math.min(0.35, aim.pitch / 0.6 - life.pitch)), 0.2);
+    }
   } else {
     const lookRadio = lerp(0, 0.38, span(t, 7.0, 7.4)) * (1 - span(t, 8.6, 9.2));
     m.head.rotation.y = lerp(m.head.rotation.y, lookRadio, 0.08);
@@ -1499,6 +1597,11 @@ function applyScene(t, live) {
     life.yaw = m.head.rotation.y;
     life.pitch = m.head.rotation.x;
   }
+
+  // eyelids: a blink every few seconds, heavy when he nods off
+  const nap = lp?.droop > 0.2 ? Math.min(1, lp.droop / 0.4) : 0;
+  const bt = secs() % 4.3, blink = Math.max(0, 1 - Math.abs(bt - 0.09) / 0.09) + (secs() % 12.9 > 8.6 ? Math.max(0, 1 - Math.abs(bt - 0.42) / 0.09) : 0);
+  for (const e of m.eyes) e.lid.rotation.x = lerp(-0.2, 0.42, Math.max(nap, blink));
 
   // camera: wide shot following him in, then over to the desk
   const mv = span(t, 4.6, 10.2);
@@ -1543,14 +1646,14 @@ function drawDial() {
   const W = c.width, H = c.height, M = DIAL_M;
   const x = (v) => M + ((v - band.lo) / (band.hi - band.lo)) * (W - 2 * M);
   const grd = g.createRadialGradient(W / 2, H * 0.55, 40, W / 2, H * 0.55, W * 0.62);
-  grd.addColorStop(0, on ? '#fbe8bc' : '#5a4a30');
-  grd.addColorStop(1, on ? '#d39a4c' : '#2e2416');
+  grd.addColorStop(0, on ? '#f4d08a' : '#5a4a30');
+  grd.addColorStop(1, on ? '#bd7a30' : '#2e2416');
   g.fillStyle = grd; g.fillRect(0, 0, W, H);
-  const ink = on ? '#3a2a10' : '#17110a';
+  const ink = on ? '#1c1005' : '#17110a';
   g.globalAlpha = 0.45; g.strokeStyle = ink; g.lineWidth = 2; g.strokeRect(14, 14, W - 28, H - 28); g.globalAlpha = 1;
   g.textAlign = 'center';
   // wavebands in metres
-  g.fillStyle = on ? '#9e2a1c' : '#3a140e';
+  g.fillStyle = on ? '#7d1408' : '#3a140e';
   g.font = `600 22px ${DIAL_FONT}`;
   for (const [name, a, b] of METER_BANDS) {
     if (b < band.lo || a > band.hi) continue;
@@ -1572,7 +1675,7 @@ function drawDial() {
     if (big) g.fillText(String(+(v / 1000).toFixed(2)), x(v), 228);
   }
   // broadcasters, staggered in two rows so the names don't collide
-  g.font = `italic 25px ${DIAL_FONT}`;
+  g.font = `italic 600 28px ${DIAL_FONT}`;
   const rowEnd = [-1e9, -1e9];
   for (const { f, name } of dialNames(band)) {
     const w = g.measureText(name).width, cx = x(f);
@@ -1598,7 +1701,8 @@ function pointerX(f) {
 /** The dial lamp, the valves and the magic eye glow up as the set warms. */
 function warmUp() {
   const w = app.radio?.warmth?.() ?? 0;
-  dial.mat.emissiveIntensity = 0.04 + 0.81 * w;
+  dial.mat.emissiveIntensity = 0.04 + 0.5 * w; // more than this and the printing washes out
+  dial.mat.color.setScalar(1 - 0.6 * w);
   dialLight.intensity = 0.35 * w;
   eye.mat.color.setScalar(0.25 + 0.75 * w);
   dialPtr.material.emissiveIntensity = w;
@@ -1773,9 +1877,9 @@ function bindPointer(cv) {
       const i = BANDS.indexOf(bandFor(state.settings.tune));
       const nb = BANDS[(i + 1) % BANDS.length];
       doTune((nb.lo + nb.hi) / 2);
-    } else if (act === 'pad') location.hash = '#/listen';
-    else if (act === 'log') location.hash = '#/log';
-    else if (act === 'schedule') location.hash = '#/schedule';
+    } else if (act === 'pad') app.hooks.goto('#/listen');
+    else if (act === 'log') app.hooks.goto('#/log');
+    else if (act === 'schedule') app.hooks.goto('#/schedule');
     else if (act === 'watch') app.hooks.openWatch?.();
     else if (act === 'cat') cat.wake = secs();
   });
@@ -1806,12 +1910,14 @@ function layoutOffsets() {
   if (w >= 1000) {
     const sheet = document.querySelector('.sheet')?.getBoundingClientRect();
     const rec = document.querySelector('.receiver')?.getBoundingClientRect();
-    return { x: (sheet?.width || 0) / 2, y: Math.min(rec?.height || 0, h * 0.45) / 2 };
+    return { x: state.settings.roomOnly ? 0 : (sheet?.width || 0) / 2, y: Math.min(rec?.height || 0, h * 0.45) / 2 };
   }
   return { x: 0, y: h * 0.24 };
 }
 
 let offsets = { x: 0, y: 0 };
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const off = { x: null, y: 0 }; // where the picture is now, gliding to offsets as panels come and go
 function onResize() {
   if (!renderer) return;
   renderer.setSize(innerWidth, innerHeight);
@@ -1826,10 +1932,13 @@ function frame() {
   if (introOn && t >= INTRO_LEN) finishIntro();
   applyScene(Math.min(t, INTRO_LEN), !introOn);
   const k = ease(viewBlend);
-  camera.setViewOffset(innerWidth, innerHeight, offsets.x * k, offsets.y * k, innerWidth, innerHeight);
-  // knob follows the frequency
   const now_ = secs(), dt = Math.min(0.1, now_ - lastFrame);
   lastFrame = now_;
+  const g = off.x === null || still.matches ? 1 : 1 - Math.exp(-6 * dt);
+  off.x += (offsets.x - off.x) * g;
+  off.y += (offsets.y - off.y) * g;
+  camera.setViewOffset(innerWidth, innerHeight, off.x * k, off.y * k, innerWidth, innerHeight);
+  // knob follows the frequency
   if (fly) { // a flicked tuning knob runs on, slowing
     if (Math.abs(state.settings.tune - flyLast) > 0.02) fly = 0; // tuned some other way
     else {
@@ -1893,6 +2002,9 @@ function build() {
   document.body.append(tip, hint);
   bindPointer(cv);
   addEventListener('resize', onResize);
+  const panels = new ResizeObserver(() => { offsets = layoutOffsets(); });
+  panels.observe(document.querySelector('.receiver'));
+  panels.observe(document.querySelector('.nameplate')); // changes width when the papers slide away
   onCopy(() => drawPad());
   built = true;
 }

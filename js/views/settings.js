@@ -22,7 +22,7 @@ export function render(el) {
       <div>
         <section class="panel">
           <h3>Voices</h3>
-          <p class="small muted">Digits are spoken by your browser's built-in voices. Languages without a voice are read in English. Installing more voices in your operating system adds them here.</p>
+          <p class="small muted">English digits are cut from real recordings of E11 and E06. Other languages use your browser's built-in voices; ones it doesn't have are read in English. Installing more voices in your operating system adds them here.</p>
           <div class="stack" id="voices"></div>
           <label class="field" style="margin-top:12px"><span>Speaking rate</span><input type="range" min="0.6" max="1.3" step="0.05" data-num="speechRate" value="${s.speechRate}"></label>
         </section>
@@ -182,7 +182,7 @@ function drawNotify() {
 function drawVoices() {
   const box = root && $('#voices', root);
   if (!box) return;
-  box.innerHTML = Object.entries(LANGS).map(([code, L]) => {
+  box.innerHTML = Object.entries(LANGS).filter(([code]) => code !== 'en').map(([code, L]) => {
     const vs = voicesFor(code);
     const chosen = state.settings.voices[code] || '';
     const auto = pickVoice(code, 'female', {});
@@ -191,7 +191,7 @@ function drawVoices() {
         <select data-voice="${code}" ${vs.length ? '' : 'disabled'}>
           ${vs.length ? `<option value="">Automatic${auto ? ` (${esc(auto.name)})` : ''}</option>${vs.map((v) => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === chosen ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}` : '<option>No voice installed: read in English</option>'}
         </select></label>
-      <button type="button" class="quiet" data-test="${code}" style="align-self:flex-end">Test</button>
+      <button type="button" class="quiet" data-test="${code}" ${vs.length ? '' : 'disabled'} style="align-self:flex-end">Test</button>
     </div>`;
   }).join('');
   box.querySelectorAll('[data-voice]').forEach((sel) => sel.addEventListener('change', () => {
@@ -204,9 +204,10 @@ function testVoice(code) {
   if (typeof speechSynthesis === 'undefined') { toast('This browser has no speech synthesis.', 'error'); return; }
   const L = LANGS[code];
   const v = pickVoice(code, 'female', state.settings.voices);
-  const u = new SpeechSynthesisUtterance(v ? `${L.attention}. ${[3, 7, 5].map((d) => L.digits[d]).join(' ')}` : 'Attention. three seven five');
-  u.lang = v ? L.tts : 'en-GB';
-  if (v) u.voice = v;
+  if (!v) return;
+  const u = new SpeechSynthesisUtterance(`${L.attention}. ${[3, 7, 5].map((d) => L.digits[d]).join(' ')}`);
+  u.lang = L.tts;
+  u.voice = v;
   u.rate = state.settings.speechRate;
   u.volume = state.settings.volume;
   speechSynthesis.cancel();

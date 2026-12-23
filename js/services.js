@@ -14,6 +14,9 @@ const emitCopy = () => listeners.forEach((fn) => fn(app.copy));
 
 // ---------- copy sheet ----------
 
+/** Can you make out what's on the dial: the right mode, tuned, and a signal getting through? */
+const readable = () => (app.clarity ?? 1) >= 0.5;
+
 export const playerHooks = {
   onStart(cur) {
     const tx = cur.tx.meta;
@@ -51,14 +54,13 @@ export const playerHooks = {
   },
   onEvent(ev, { missed }) {
     const c = app.copy;
-    if (!c || c.recording) return;
-    if (ev.section === 'callup' && ev.copy && !missed && (app.clarity ?? 1) >= 0.5) c.callups.set(ev.copy, (c.callups.get(ev.copy) || 0) + 1);
+    if (!c || c.recording || missed || !readable()) return;
+    if (ev.section === 'callup' && ev.copy) c.callups.set(ev.copy, (c.callups.get(ev.copy) || 0) + 1);
     if ((ev.section === 'message' || ev.section === 'repeat') && ev.copy) {
       const i = c.msgIdx.get(ev);
-      // only what you could actually make out: the right mode, tuned, and a signal getting through
-      if (i !== undefined && !missed && (app.clarity ?? 1) >= 0.5 && c.groups[i] == null) c.groups[i] = ev.copy;
+      if (i !== undefined && c.groups[i] == null) c.groups[i] = ev.copy;
     }
-    if (ev.kind === 'say' && !ev.copy && !missed) c.words.push(ev.text);
+    if (ev.kind === 'say' && !ev.copy) c.words.push(ev.text);
     emitCopy();
   },
   onEnd(cur, completed) {
@@ -82,7 +84,7 @@ export function trackListening(strength) {
   const t = now();
   const dt = Math.min(2000, t - c.lastTick);
   c.lastTick = t;
-  if (app.radio.on && strength > 0) {
+  if (app.radio.on && strength > 0 && readable()) { // garble you couldn't identify doesn't count as heard
     c.poweredMs += dt;
     c.strengthSum += strength * (0.55 + 0.45 * app.radio.fade);
     c.strengthN++;
@@ -135,7 +137,7 @@ export function logFromCopy(c) {
     mode: tx.mode || '',
     sinpo: c.strengthN ? sinpoFrom(c.strengthSum / c.strengthN) : '',
     callup: topCallup(c),
-    callsign: content.callsign,
+    callsign: topCallup(c) ? content.callsign : '', // a recording's call isn't the script's
     groupCount: c.expected,
     groups: c.groups.map((g) => g ?? '?????'),
     decrypted: c.plaintext || '',

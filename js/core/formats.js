@@ -28,13 +28,13 @@ export function langOf(code) {
 // Formats you can give your own station. "like" names the real station whose
 // format inspired it; the simulation is an approximation, not a recording.
 export const PROFILES = {
-  'voice-en-f': { label: 'English Lady', like: 'E17z / E23 style', mode: 'voice', lang: 'en', voice: 'female', interval: 'chime', callupRepeats: 5, groupRepeat: false, messageRepeat: true },
-  'voice-en-m': { label: 'English Man', like: 'E06 / E07 style', mode: 'voice', lang: 'en', voice: 'male', interval: 'none', callupRepeats: 6, groupRepeat: false, messageRepeat: true },
-  'voice-ru-m': { label: 'Russian Man', like: 'S06 style', mode: 'voice', lang: 'ru', voice: 'male', interval: 'none', callupRepeats: 6, groupRepeat: false, messageRepeat: true },
-  'voice-de-m': { label: 'German Man', like: 'G06 style', mode: 'voice', lang: 'de', voice: 'male', interval: 'none', callupRepeats: 5, groupRepeat: false, messageRepeat: true },
-  'voice-es-f': { label: 'Cuban Lady', like: 'V02a "Atención" style', mode: 'voice', lang: 'es', voice: 'female', interval: 'none', callupRepeats: 4, groupRepeat: false, messageRepeat: false, preambleEachCallup: true },
-  'voice-cs-f': { label: 'Czech Lady', like: 'OLX-era style', mode: 'voice', lang: 'cs', voice: 'female', interval: 'musicbox', callupRepeats: 4, groupRepeat: true, messageRepeat: false },
-  'voice-zh-f': { label: 'Mandarin Lady', like: 'V13 style', mode: 'voice', lang: 'zh', voice: 'female', interval: 'musicbox', callupRepeats: 3, groupRepeat: false, messageRepeat: true },
+  'voice-en-f': { label: 'English Lady', like: 'in E11\'s recorded voice', mode: 'voice', lang: 'en', voice: 'female', interval: 'chime', callupRepeats: 5, groupRepeat: false, messageRepeat: true },
+  'voice-en-m': { label: 'English Man', like: 'in E06\'s recorded voice', mode: 'voice', lang: 'en', voice: 'male', interval: 'none', callupRepeats: 6, groupRepeat: false, messageRepeat: true },
+  'voice-ru-m': { label: 'Russian Man', like: 'S06 style, browser voice', mode: 'voice', lang: 'ru', voice: 'male', interval: 'none', callupRepeats: 6, groupRepeat: false, messageRepeat: true },
+  'voice-de-m': { label: 'German Man', like: 'G06 style, browser voice', mode: 'voice', lang: 'de', voice: 'male', interval: 'none', callupRepeats: 5, groupRepeat: false, messageRepeat: true },
+  'voice-es-f': { label: 'Cuban Lady', like: 'V02a "Atención" style, browser voice', mode: 'voice', lang: 'es', voice: 'female', interval: 'none', callupRepeats: 4, groupRepeat: false, messageRepeat: false, preambleEachCallup: true },
+  'voice-cs-f': { label: 'Czech Lady', like: 'OLX-era style, browser voice', mode: 'voice', lang: 'cs', voice: 'female', interval: 'musicbox', callupRepeats: 4, groupRepeat: true, messageRepeat: false },
+  'voice-zh-f': { label: 'Mandarin Lady', like: 'V13 style, browser voice', mode: 'voice', lang: 'zh', voice: 'female', interval: 'musicbox', callupRepeats: 3, groupRepeat: false, messageRepeat: true },
   'morse': { label: 'Morse (CW)', like: 'M12 style', mode: 'morse', lang: 'en', interval: 'none', callupRepeats: 4, wpm: 18 },
   'polytone': { label: 'Polytone', like: 'XPA style', mode: 'polytone', lang: 'en', interval: 'sweep', callupRepeats: 3 },
   'fsk': { label: 'Teleprinter (FSK)', like: 'F06 style', mode: 'fsk', lang: 'en', interval: 'none', callupRepeats: 6 },

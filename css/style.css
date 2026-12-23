@@ -575,7 +575,10 @@ body.mode-3d { background: #0c0e12; }
 body.mode-3d .nameplate, body.mode-3d .receiver, body.mode-3d .sheet { position: relative; z-index: 1; }
 body.intro .nameplate, body.intro .receiver, body.intro .sheet { opacity: 0; pointer-events: none; }
 body.mode-3d .dial-window { display: none; }
-.view-toggle { align-self: center; font-size: var(--s-xs); }
+body.mode-3d .plate h1 { font-size: var(--s-lg); } /* the room is the title */
+body.mode-3d .plate p { display: none; }
+.view-toggle { align-self: center; font-size: var(--s-xs); white-space: nowrap; }
+.clock span { white-space: nowrap; }
 .nameplate { position: relative; }
 .watch-state { align-self: center; font-size: var(--s-xs); color: var(--amber); border: 1px solid var(--amber); border-radius: 999px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
 .watch-moved .clock-utc span { color: #f6d58a; text-decoration: underline dotted; }
@@ -595,24 +598,42 @@ body .nameplate, body.mode-3d .nameplate { z-index: 3; } /* the watch panel open
 .scene-hint::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--bakelite); }
 @keyframes hint-pulse { 50% { box-shadow: 0 0 14px rgba(240, 185, 85, 0.8); } }
 @media (min-width: 1000px) {
-  :root { --panel-w: min(620px, 44vw); }
-  body.mode-3d .nameplate { position: fixed; top: 0; left: 0; right: var(--panel-w); max-width: none; padding: 14px 20px; }
-  body.mode-3d .sheet { position: fixed; top: 0; right: 0; bottom: 0; width: var(--panel-w); overflow-y: auto; background: rgba(51, 60, 53, 0.94); border-left: 1px solid var(--enamel-line); box-shadow: -12px 0 32px rgba(0, 0, 0, 0.45); }
+  :root { --sheet-w: min(560px, 42vw); --panel-w: var(--sheet-w); }
+  body.mode-3d .nameplate { position: fixed; top: 0; left: 0; right: var(--panel-w); max-width: none; padding: 14px 20px 30px; align-items: center; background: linear-gradient(rgba(10, 11, 14, 0.82), rgba(10, 11, 14, 0.5) 60%, transparent); pointer-events: none; }
+  body.mode-3d .nameplate :is(button, .watch-panel) { pointer-events: auto; }
+  body.mode-3d .sheet { position: fixed; top: 0; right: 0; bottom: 0; width: var(--sheet-w); overflow-y: auto; background: rgba(51, 60, 53, 0.94); border-left: 1px solid var(--enamel-line); box-shadow: -12px 0 32px rgba(0, 0, 0, 0.45); }
   body.mode-3d .functions { position: sticky; top: 0; z-index: 2; margin: 0; background: #333c35; flex-wrap: wrap; }
-  body.mode-3d .functions a { padding: 12px 10px 8px; }
+  body.mode-3d .functions { gap: 0; padding: 0 9px; }
+  body.mode-3d .functions a { padding: 12px 8px 8px; font-size: var(--s-sm); }
   body.mode-3d main { padding-inline: 16px; }
   body.mode-3d .cols { grid-template-columns: 1fr; }
   body.mode-3d .receiver { position: fixed; left: 16px; bottom: 16px; width: calc(100vw - var(--panel-w) - 32px); max-width: 860px; margin: 0; padding: 12px 14px; background: rgba(51, 60, 53, 0.9); }
   body.mode-3d .receiver-lower { margin-top: 10px; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
   body.mode-3d #waterfall { height: 92px; }
-  body.mode-3d .onair { min-height: 92px; }
+  body.mode-3d .onair { min-height: 0; }
+  /* the papers slide aside */
+  body.mode-3d .sheet { transition: opacity 0.9s ease, transform 0.45s cubic-bezier(0.3, 0, 0.2, 1), visibility 0s; }
+  body.mode-3d.room-only { --panel-w: 0px; }
+  body.mode-3d.room-only .sheet { transform: translateX(105%); visibility: hidden; transition-delay: 0s, 0s, 0.45s; }
+  /* the receiver as a slim bar: the radio on the desk has the rest */
+  body.mode-3d #rx-more, body.mode-3d #room-toggle { display: inline-flex; }
+  body.mode-3d #rx-more { position: absolute; right: 14px; bottom: 12px; font-size: var(--s-xs); }
+  body.mode-3d .controls { margin-top: 0; }
+  body.mode-3d .receiver:not(.open) :is(.sources, .bands, .knobs, #waterfall, .progress, .onair p.muted, .onair .hint) { display: none; }
+  body.mode-3d .receiver:not(.open) .receiver-lower { grid-template-columns: 1fr; padding-right: 130px; }
+  body.mode-3d .receiver:not(.open) .onair { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+  body.mode-3d .receiver:not(.open) .onair > * { margin: 0; max-width: none; }
+  body.mode-3d .receiver.open { padding-bottom: 44px; }
 }
+#rx-more, #room-toggle { display: none; }
+body.intro.mode-3d :is(.nameplate, .receiver, .sheet) { transition: none; } /* out of the way at once; they fade in after */
 @media (max-width: 999px) {
   body.mode-3d .receiver { margin-top: 46vh; }
   body.mode-3d .sheet { position: relative; z-index: 1; background: var(--enamel); padding-bottom: 1px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .scene-hint { animation: none; }
+  body.mode-3d .sheet { transition: none; }
 }
 
 /* ---------- small screens ---------- */
@@ -621,6 +642,7 @@ body .nameplate, body.mode-3d .nameplate { z-index: 3; } /* the watch panel open
   .smeter { margin-left: 0; }
   .dial { height: 120px; }
   .plate h1 { font-size: var(--s-xl); }
+  .clocks { gap: 12px; flex-wrap: wrap; }
 }
 @media (max-width: 560px) {
   .receiver { padding: 12px; border-radius: 12px; }

@@ -36,6 +36,7 @@
       <div class="clock clock-local" id="clock-local-wrap"><span id="clock-local">--:--</span><small>Local</small></div>
       <span id="watch-state" class="watch-state" hidden></span>
       <button type="button" id="watch-btn" class="quiet view-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="watch-panel" title="Set the time, speed it up, or turn the dial back to the 1980s">Pocket watch</button>
+      <button type="button" id="room-toggle" class="quiet view-toggle" aria-pressed="false" title="Slide the papers aside and look at the whole room">Full room</button>
       <button type="button" id="view-toggle" class="quiet view-toggle" aria-pressed="false" title="Switch between the 3D room and the flat 2D view">2D view</button>
     </div>
     <div id="watch-panel" class="watch-panel" role="dialog" aria-label="Pocket watch" hidden>
@@ -89,6 +90,7 @@
       </div>
     </div>
 
+    <button type="button" id="rx-more" class="quiet" aria-expanded="false">More controls</button>
     <div class="receiver-lower">
       <canvas id="waterfall" aria-label="Waterfall display, 15 kHz either side of the dial" role="img"></canvas>
       <div class="onair" id="onair" aria-live="polite"></div>
@@ -108,7 +110,7 @@
   <main id="view" tabindex="-1"></main>
 
   <footer class="colophon">
-    <p>Real-station facts and schedules are summarised from <a href="https://priyom.org" target="_blank" rel="noopener">Priyom.org</a> (CC BY-NC-SA 4.0) and <a href="https://en.wikipedia.org/wiki/Numbers_station" target="_blank" rel="noopener">Wikipedia</a>; broadcaster frequencies from <a href="http://www.eibispace.de/" target="_blank" rel="noopener">EiBi</a> and the broadcasters themselves. Numbers stations play real off-air recordings from <a href="https://priyom.org" target="_blank" rel="noopener">Priyom.org</a> (CC BY-NC-SA 4.0) and Wikimedia Commons during their scheduled slots, so their groups are from those recordings, not today's traffic; each is credited where it plays. The five with no free recording, and your own networks, use a synthesized voice. Broadcasters play their own official internet streams. Closed stations and some historical numbers stations play freely licensed archive recordings from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, credited where they play. For the real signals, connect a <a href="http://rx.kiwisdr.com/" target="_blank" rel="noopener">KiwiSDR</a> or open a WebSDR such as the <a href="http://websdr.ewi.utwente.nl:8901/" target="_blank" rel="noopener">University of Twente's</a>.</p>
+    <p>Real-station facts and schedules are summarised from <a href="https://priyom.org" target="_blank" rel="noopener">Priyom.org</a> (CC BY-NC-SA 4.0) and <a href="https://en.wikipedia.org/wiki/Numbers_station" target="_blank" rel="noopener">Wikipedia</a>; broadcaster frequencies from <a href="http://www.eibispace.de/" target="_blank" rel="noopener">EiBi</a> and the broadcasters themselves. Numbers stations play real off-air recordings from <a href="https://priyom.org" target="_blank" rel="noopener">Priyom.org</a> (CC BY-NC-SA 4.0) and Wikimedia Commons during their scheduled slots, so their groups are from those recordings, not today's traffic; each is credited where it plays. Five have no free recording. Those in English, and your own English networks, speak with digits cut from the E11 and E06 recordings, and networks open with the real gongs of G03 or music box of G02; other languages use your browser's voice. Broadcasters play their own official internet streams. Closed stations and some historical numbers stations play freely licensed archive recordings from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, credited where they play. For the real signals, connect a <a href="http://rx.kiwisdr.com/" target="_blank" rel="noopener">KiwiSDR</a> or open a WebSDR such as the <a href="http://websdr.ewi.utwente.nl:8901/" target="_blank" rel="noopener">University of Twente's</a>.</p>
     <p>Your logbook, recordings, pads and settings stay in this browser. Nothing is sent anywhere unless you turn on a network's relay. The 3D room loads three.js from jsDelivr, and archive recordings play from Wikimedia Commons.</p>
   </footer>
   </div>

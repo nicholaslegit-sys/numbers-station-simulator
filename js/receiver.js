@@ -172,7 +172,7 @@ function nearestOff(tx, f) {
 
 /** How well this transmitter reaches you on f right now (your own networks and samples always do). */
 function reach(tx, f, t) {
-  const where = tx.station?.country || tx.broadcaster?.country;
+  const where = tx.kind !== 'demo' && (tx.station?.country || tx.broadcaster?.country);
   const site = where && siteFor(where);
   return site ? propagation(f, site, listener(), t) : 1;
 }
@@ -195,6 +195,9 @@ export function update() {
   tuned = best;
   app.tuned = best;
   app.clarity = best ? best.dm.clarity * Math.min(1, best.strength / 0.25) : 0;
+  // the demodulator first: the player may sound its first event straight away
+  app.radio.setDemod(best?.dm || null, rx === 'CW');
+  app.radio.setTuning(best ? best.strength : 0, best ? best.detune : 0);
   const bc = best?.tx.kind === 'broadcast' ? best.tx.broadcaster : null;
   const rec = !bc && best?.tx.station?.recording;
   app.radio.setStream(bc || (rec ? { stream: rec.url, loop: true, start: best.tx.start } : null));
@@ -207,8 +210,6 @@ export function update() {
   } else if (app.player.current) {
     app.player.stop();
   }
-  app.radio.setDemod(best?.dm || null, rx === 'CW');
-  app.radio.setTuning(best ? best.strength : 0, best ? best.detune : 0);
   renderOnAir();
 }
 
@@ -255,7 +256,7 @@ function renderOnAir() {
       ? '<span class="badge badge-net">Your network</span>'
       : bc ? (bc.closed ? `<span class="badge badge-sim">Closed ${esc(String(bc.closed).match(/\d{4}/)?.[0] || bc.closed)}</span>` : `<span class="badge badge-live">${bc.stream ? 'Live stream' : 'Real station'}</span>`)
       : tx.kind === 'demo' ? '<span class="badge badge-sim">Sample</span>'
-      : station?.recording ? '<span class="badge badge-live">Real recording</span>' : '<span class="badge badge-sim">Simulated imitation</span>';
+      : station?.recording ? `<a class="badge badge-live" href="${esc(station.recording.page)}" target="_blank" rel="noopener" title="${esc(station.recording.license)}, ${esc(station.recording.author)}, from ${esc(station.recording.source)}">Real recording</a>` : '<span class="badge badge-sim">Simulated imitation</span>';
     const rec = tx.kind !== 'demo' && station?.recording;
     const links = bc?.closed
       ? `<a href="${esc(bc.recording.page)}" target="_blank" rel="noopener">The recording on Wikimedia Commons</a>`

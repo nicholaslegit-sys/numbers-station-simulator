@@ -110,7 +110,7 @@ function drawDetail(id) {
         ${fact('Interval signal', f.intervalSignal)}
         ${fact('Typical length', f.typicalDurationMin ? `${f.typicalDurationMin} min` : null)}
       </dl>
-      ${s.recording ? '' : '<p class="muted small">No freely licensed recording of this station turned up, so its sample follows this layout with random groups and synthetic speech: an approximation, not a recording.</p>'}
+      ${s.recording ? '' : `<p class="muted small">No freely licensed recording of this station turned up, so its sample is an approximation: this layout with random groups, ${s.mode !== 'voice' ? 'keyed by the simulator' : s.language?.startsWith('en') ? 'in the recorded voice of another station (E11 or E06)' : 'read by your browser\'s voice'}.</p>`}
     </div>
 
     <div class="panel">
