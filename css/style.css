@@ -367,6 +367,10 @@ main {
 input[type="checkbox"], input[type="radio"] { accent-color: var(--amber); width: 16px; height: 16px; }
 
 .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+/* list beside details; where they don't both fit, the details go above the list */
+.station-cols { display: flex; flex-wrap: wrap-reverse; }
+.station-cols > nav { flex: 1 1 220px; min-width: 0; }
+.station-cols > article { flex: 6 1 240px; min-width: 0; scroll-margin-top: 60px; }
 .panel {
   background: rgba(30, 36, 32, 0.38);
   border: 1px solid rgba(0, 0, 0, 0.25);
@@ -594,7 +598,7 @@ body .nameplate, body.mode-3d .nameplate { z-index: 3; } /* the watch panel open
 #intro-ui { position: fixed; left: 0; right: 0; bottom: 28px; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 #intro-caption { margin: 0; font-family: var(--f-type); color: var(--engrave); text-shadow: 0 1px 6px #000; font-size: var(--s-lg); }
 .scene-tip { position: fixed; z-index: 7; pointer-events: none; background: rgba(20, 22, 18, 0.9); color: var(--engrave); font-size: var(--s-xs); padding: 4px 8px; border-radius: 4px; border: 1px solid var(--enamel-line); }
-.scene-hint, .scene-hint:active { position: fixed; z-index: 2; transform: translate(-50%, -150%); font-size: var(--s-xs); padding: 4px 10px; animation: hint-pulse 1.6s ease-in-out infinite; }
+.scene-hint, .scene-hint:active { position: fixed; z-index: 0; transform: translate(-50%, -150%); font-size: var(--s-xs); padding: 4px 10px; animation: hint-pulse 1.6s ease-in-out infinite; }
 .scene-hint::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--bakelite); }
 @keyframes hint-pulse { 50% { box-shadow: 0 0 14px rgba(240, 185, 85, 0.8); } }
 @media (min-width: 1000px) {

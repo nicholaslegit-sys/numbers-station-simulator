@@ -127,10 +127,11 @@ function topCallup(c) {
 export function logFromCopy(c) {
   const tx = c.tx;
   const content = contentOf(tx);
+  const imitation = tx.kind === 'real' || tx.kind === 'demo';
   const entry = {
     id: `log-${hashHex(`${tx.key}|listen`, 10)}`,
     ts: tx.start,
-    stationId: tx.kind === 'real' ? tx.stationId : null,
+    stationId: imitation ? tx.stationId : null,
     netId: tx.kind === 'net' ? tx.netId : null,
     station: titleOf(tx),
     freq: c.freq,
@@ -145,7 +146,7 @@ export function logFromCopy(c) {
     source: 'auto',
     trigger: 'listened',
     status: 'heard',
-    simulated: tx.kind === 'real',
+    simulated: imitation,
     txKey: tx.key,
     created: new Date().toISOString(),
   };

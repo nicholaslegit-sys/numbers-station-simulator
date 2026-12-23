@@ -11,13 +11,14 @@ import { DAY, rngFor, randInt } from '../core/util.js';
 let root = null;
 let q = '';
 let showInactive = true;
+let shown = location.hash.split('/')[2]; // a page opened on a station stays at the top
 
 export function render(el, param) {
   root = el;
   const id = param && catalog.byId.has(param) ? param : null;
   el.innerHTML = `
     <div class="view-head"><div><h2>Stations</h2><p>${catalog.stations.length} stations, using the ENIGMA 2000 / Priyom designations: E English, G German, S Slavic, V other languages, M Morse, F, P and X digital modes.</p></div></div>
-    <div class="cols" style="grid-template-columns:minmax(220px,0.55fr) minmax(0,1.6fr)">
+    <div class="cols station-cols">
       <nav class="panel" aria-label="Station list">
         <div class="toolbar" style="margin-bottom:6px">
           <input type="search" id="sq" placeholder="Search stations" aria-label="Search stations" value="${esc(q)}" style="width:100%">
@@ -32,6 +33,12 @@ export function render(el, param) {
   drawIndex(id);
   drawDetail(id);
   el.addEventListener('click', onClick);
+  // picked from far down the list, or stacked on a phone: bring the details into view
+  if (id && id !== shown) {
+    const top = $('#sdetail', el).getBoundingClientRect().top;
+    if (top < 0 || top > innerHeight / 2) $('#sdetail', el).scrollIntoView();
+  }
+  shown = id;
 }
 
 export function unmount() { root?.removeEventListener('click', onClick); root = null; }

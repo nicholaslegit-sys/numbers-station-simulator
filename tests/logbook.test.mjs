@@ -41,4 +41,5 @@ test('a real recording is never logged with the simulator\'s made-up callsign', 
   playerHooks.onEvent(call, { missed: false });
   logFromCopy(app.copy);
   assert.equal(state.logs[0].callsign, '759');
+  assert.deepEqual([state.logs[0].simulated, state.logs[0].stationId], [true, 'E11']); // a sample is an imitation, and says so
 });
