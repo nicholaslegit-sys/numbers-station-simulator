@@ -1,17 +1,13 @@
 // Receiver audio: band noise, fading, crackle, heterodyne whistle, and the
-// signal: recordings, streams, tones and Morse, and voices cut from real
-// stations (core/voices.js). Languages without a real voice fall back to the
-// browser's speech, which can't be routed through Web Audio, so there only its
-// volume follows the receiver.
+// signal, which is always a real recording: a station's own, a broadcaster's
+// stream, or voices, Morse and data tones cut from them (core/voices.js).
 
-import { LANGS, morseElements, morseUnitMs, POLYTONE_HZ, T } from './core/formats.js';
-import { VOICES, TUNES, spoken } from './core/voices.js';
+import { LANGS, morseChars } from './core/formats.js';
+import { VOICES, TUNES, KEYS, spoken, toned, printed } from './core/voices.js';
 import { now } from './store.js';
 
 const WARM_MS = 3200; // how long the valves take to warm up
 const TONE_COLD = 350, TONE_WARM = 12000; // Hz: the valves' treble, cold and warm
-
-const hasSpeech = typeof speechSynthesis !== 'undefined';
 
 function pinkNoise(ctx, seconds) {
   const len = Math.floor(ctx.sampleRate * seconds);
@@ -36,38 +32,6 @@ function crackleBuffer(ctx) {
   return buf;
 }
 
-const FEMALE = /female|samantha|victoria|karen|moira|tessa|fiona|serena|kate|susan|zira|hazel|milena|katya|irina|anna|helena|monica|paulina|marisol|zuzana|zosia|ting-?ting|mei-?jia|sin-?ji|yuna|amelie|sara|alice|ellen|ioana|lekha|veena|kyoko|joana|luciana|catherine|nora|martha/i;
-const MALE = /\bmale|daniel|alex\b|fred|oliver|arthur|yuri|pavel|maxim|markus|jorge|diego|juan|carlos|david|george|james|rishi|thomas|aaron|reed|eddy|rocko|ralph|lee|tom\b|xander|jacques|eddie|grandpa/i;
-
-export function voicesFor(lang) {
-  if (!hasSpeech) return [];
-  return speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(lang));
-}
-
-export function pickVoice(lang, gender, overrides = {}) {
-  if (!hasSpeech) return null;
-  const all = speechSynthesis.getVoices();
-  if (overrides[lang]) {
-    const v = all.find((x) => x.voiceURI === overrides[lang]);
-    if (v) return v;
-  }
-  const cands = voicesFor(lang);
-  if (!cands.length) return null;
-  const region = (LANGS[lang]?.tts || '').toLowerCase();
-  const score = (v) => {
-    let s = 0;
-    const female = FEMALE.test(v.name);
-    const male = !female && MALE.test(v.name);
-    if (gender === 'female' && female) s += 4;
-    if (gender === 'male' && male) s += 4;
-    if (v.lang.toLowerCase().replace('_', '-') === region) s += 2;
-    if (v.localService) s += 1;
-    if (/novelty|bells|bubbles|whisper|zarvox|trinoids|cellos|organ|bad news|good news|jester|superstar|boing|wobble/i.test(v.name)) s -= 10;
-    return s;
-  };
-  return cands.slice().sort((a, b) => score(b) - score(a))[0];
-}
-
 export class Radio {
   constructor(settings) {
     this.settings = settings;
@@ -77,13 +41,11 @@ export class Radio {
     this.detune = 0;       // kHz off the station
     this.fade = 1;         // slow fading (QSB)
     this.activeNodes = new Set();
-    this.speechLang = null;
-    this.onVoiceFallback = null;
     this.onStreamError = null;
     this.streamUrl = null;    // a broadcaster's internet stream, mixed into the static
     this.cooling = 0;         // the timer of a switch-off that is still fading out
     this.epoch = 0;           // goes up when the sound is cut, so late loads stay silent
-    this.clips = new Map();   // recording url -> promise of its cuts
+    this.clips = new Map();   // bank of cuts -> promise of their sound
   }
 
   async powerOn() {
@@ -93,12 +55,6 @@ export class Radio {
     await this.ctx.resume();
     this.on = true;
     this.warmStart = performance.now();
-    // iOS/Safari only allow speech that starts inside a tap; prime it now.
-    if (hasSpeech) {
-      const u = new SpeechSynthesisUtterance(' ');
-      u.volume = 0;
-      speechSynthesis.speak(u);
-    }
     this.applyLevels();
   }
 
@@ -107,7 +63,7 @@ export class Radio {
     if (!this.ctx) return;
     // the valves cool: the sound dulls and dies away over a second or so
     const t = this.ctx.currentTime;
-    for (const [p, v, tc] of [[this.master.gain, 0, 0.32], [this.tone.frequency, 200, 0.25]]) {
+    for (const [p, v, tc] of [[this.master.gain, 0, 0.32], [this.valves.frequency, 200, 0.25]]) {
       p.cancelScheduledValues(t);
       p.setValueAtTime(p.value, t);
       p.setTargetAtTime(v, t, tc);
@@ -125,11 +81,11 @@ export class Radio {
     const ctx = (this.ctx = new (window.AudioContext || window.webkitAudioContext)());
     this.master = ctx.createGain();
     // the valves: dull while they warm, open once warm, dull again as they cool
-    this.tone = ctx.createBiquadFilter();
-    this.tone.type = 'lowpass';
-    this.tone.Q.value = 0.5;
-    this.tone.frequency.value = TONE_COLD;
-    this.master.connect(this.tone).connect(ctx.destination);
+    this.valves = ctx.createBiquadFilter();
+    this.valves.type = 'lowpass';
+    this.valves.Q.value = 0.5;
+    this.valves.frequency.value = TONE_COLD;
+    this.master.connect(this.valves).connect(ctx.destination);
 
     // band noise
     const src = ctx.createBufferSource();
@@ -228,14 +184,14 @@ export class Radio {
       // switched off: powerOff is fading the sound out, leave it be
     } else if (left > 0.05) { // still warming: sound and treble come up on the audio clock
       const k = Math.max(0, 1 - left * 1000 / WARM_MS);
-      for (const p of [this.master.gain, this.tone.frequency]) { p.cancelScheduledValues(t); }
+      for (const p of [this.master.gain, this.valves.frequency]) { p.cancelScheduledValues(t); }
       this.master.gain.setValueAtTime(this.settings.volume * k, t);
       this.master.gain.linearRampToValueAtTime(this.settings.volume, t + left);
-      this.tone.frequency.setValueAtTime(TONE_COLD * (TONE_WARM / TONE_COLD) ** k, t);
-      this.tone.frequency.exponentialRampToValueAtTime(TONE_WARM, t + left);
+      this.valves.frequency.setValueAtTime(TONE_COLD * (TONE_WARM / TONE_COLD) ** k, t);
+      this.valves.frequency.exponentialRampToValueAtTime(TONE_WARM, t + left);
     } else {
       this.master.gain.setTargetAtTime(this.settings.volume, t, 0.05);
-      this.tone.frequency.setTargetAtTime(TONE_WARM, t, 0.1);
+      this.valves.frequency.setTargetAtTime(TONE_WARM, t, 0.1);
     }
     // Weak signal = the receiver's AGC brings the noise up.
     this.noiseGain.gain.setTargetAtTime(live ? 0 : this.settings.noise * (1.15 - 0.6 * sig), t, 0.2);
@@ -327,15 +283,9 @@ export class Radio {
     this.liveT += b.duration;
   }
 
-  /** The browser's own voice can't be filtered or garbled, so it is only as loud as it is clear. */
-  speechVolume() {
-    const clarity = this.dm ? this.dm.clarity ?? 1 : 1;
-    return Math.max(0, Math.min(1, this.settings.volume * this.strength * (0.55 + 0.45 * this.fade) * clarity * this.warmth()));
-  }
-
   /** Decode a recording once and keep only the cuts we use of it. */
   loadCuts(bank) {
-    if (!this.clips.has(bank.url)) {
+    if (!this.clips.has(bank)) {
       const p = fetch(bank.url).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); })
         .then((a) => this.ctx.decodeAudioData(a))
         .then((buf) => Object.fromEntries(Object.entries(bank.cuts).map(([key, [start, len]]) => {
@@ -344,13 +294,13 @@ export class Radio {
           cut.copyToChannel(buf.getChannelData(0).subarray(from, from + cut.length), 0);
           return [key, cut];
         })));
-      p.catch(() => this.clips.delete(bank.url)); // offline: try again next time
-      this.clips.set(bank.url, p);
+      p.catch(() => this.clips.delete(bank)); // offline: try again next time
+      this.clips.set(bank, p);
     }
-    return this.clips.get(bank.url);
+    return this.clips.get(bank);
   }
 
-  /** Play cuts [[key, seconds], ...] of a recording as a signal; what is already past is skipped. */
+  /** Play cuts [[key, seconds, from, length], ...] of a recording as a signal; what is already past is skipped. */
   async playCuts(bank, list, lateMs = 0) {
     const epoch = this.epoch;
     const began = performance.now() - lateMs;
@@ -358,21 +308,23 @@ export class Radio {
     try { cuts = await this.loadCuts(bank); } catch (err) { console.warn('Voice not loaded:', err); return; }
     if (!this.on || epoch !== this.epoch) return;
     const t0 = this.ctx.currentTime + 0.03 - (performance.now() - began) / 1000;
-    for (const [key, at] of list) {
+    for (const [key, at, from = 0, len] of list) {
       const buf = cuts[key];
+      const dur = len ?? buf.duration;
       const skip = Math.max(0, this.ctx.currentTime - (t0 + at));
-      if (skip > buf.duration - 0.05) continue;
+      if (skip > dur - 0.05) continue;
       const src = this.ctx.createBufferSource();
       const g = this.ctx.createGain();
       const start = t0 + at + skip;
-      const end = t0 + at + buf.duration;
+      const end = t0 + at + dur;
+      const fade = Math.min(0.03, dur / 8);
       src.buffer = buf;
       g.gain.setValueAtTime(0, start);
       g.gain.linearRampToValueAtTime(1.9, start + 0.01); // as loud as a recording through streamGain
-      g.gain.setValueAtTime(1.9, Math.max(start + 0.01, end - 0.03));
+      g.gain.setValueAtTime(1.9, Math.max(start + 0.01, end - fade));
       g.gain.linearRampToValueAtTime(0, end);
       src.connect(g).connect(this.sigGain);
-      src.start(start, skip);
+      src.start(start, from + skip, dur - skip);
       this.activeNodes.add(src);
       src.onended = () => this.activeNodes.delete(src);
     }
@@ -380,7 +332,6 @@ export class Radio {
 
   silence() {
     this.epoch++;
-    if (hasSpeech) speechSynthesis.cancel();
     for (const n of this.activeNodes) { try { n.stop(); } catch { /* already stopped */ } }
     this.activeNodes.clear();
   }
@@ -389,127 +340,23 @@ export class Radio {
   /** Sound one event of a script. Returns false for a word this voice never says. */
   fire(ev, lateMs = 0) {
     if (!this.on || !this.ctx) return;
-    const t0 = this.ctx.currentTime + 0.03;
     switch (ev.kind) {
       case 'say': return this.say(ev, lateMs);
-      case 'morse': return this.morse(ev.text, ev.wpm, t0);
-      case 'tones': return this.tones(ev.digits, t0);
-      case 'fsk': return this.fsk(ev.digits, t0);
-      case 'interval': return this.interval(ev.style, (ev.d - lateMs) / 1000, t0);
-      case 'marker': return this.marker(ev.style, t0);
-      default:
+      case 'morse': return this.playCuts(KEYS.morse, morseChars(ev.text, ev.wpm), lateMs);
+      case 'tones': return this.playCuts(KEYS.tones, toned(ev.digits), lateMs);
+      case 'fsk': return this.playCuts(KEYS.fsk, printed(ev.t, ev.d), lateMs);
+      case 'interval': { const tune = TUNES[ev.style] || TUNES.musicbox; return this.playCuts(tune, (tune.plays || [0]).map((at) => ['tune', at]), lateMs); }
+      default: // a channel marker: those stations always play their own recording
     }
   }
 
+  /** A real station's voice. Words other languages use have a stand-in where the voice says one. */
   say(ev, lateMs) {
-    const lang = ev.lang || 'en';
-    const L = LANGS[lang] || LANGS.en;
-    // Garbled, nobody can tell the language: a real voice through the wrong sideband does for all of them.
-    const garbled = (this.dm?.clarity ?? 1) < 0.5;
-    const v = lang === 'en' || garbled ? null : pickVoice(lang, this.voiceGender, this.settings.voices);
-    if (!v) {
-      // English is a real station's voice, and stands in for languages this browser can't speak.
-      if (lang !== 'en' && !garbled) this.onVoiceFallback?.(lang);
-      const own = VOICES[this.voiceGender === 'male' ? 'male' : 'female'];
-      const word = ['attention', 'message', 'repeat', 'end', 'nothing'].find((k) => L[k] === ev.text);
-      const list = spoken(word || ev.text, own);
-      if (!list.length) return false;
-      this.playCuts(own, list, lateMs);
-      return;
-    }
-    if (speechSynthesis.speaking) speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(ev.say || ev.text);
-    u.lang = L.tts;
-    u.voice = v;
-    u.rate = this.settings.speechRate;
-    u.pitch = this.voiceGender === 'male' && FEMALE.test(v.name) ? 0.7 : 1;
-    u.volume = this.speechVolume();
-    speechSynthesis.speak(u);
-  }
-
-  tone(freq, start, dur, type = 'sine', level = 0.5, attack = 0.005) {
-    const o = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    o.type = type;
-    o.frequency.value = freq;
-    g.gain.setValueAtTime(0, start);
-    g.gain.linearRampToValueAtTime(level, start + attack);
-    g.gain.setValueAtTime(level, Math.max(start + attack, start + dur - 0.01));
-    g.gain.linearRampToValueAtTime(0, start + dur);
-    o.connect(g).connect(this.sigGain);
-    o.start(start);
-    o.stop(start + dur + 0.02);
-    this.activeNodes.add(o);
-    o.onended = () => this.activeNodes.delete(o);
-    return o;
-  }
-
-  morse(text, wpm, t0) {
-    const unit = morseUnitMs(wpm) / 1000;
-    let t = t0;
-    for (const [on, units] of morseElements(text)) {
-      if (on) this.tone(760, t, units * unit, 'sine', 0.55);
-      t += units * unit;
-    }
-  }
-
-  tones(digits, t0) {
-    let t = t0;
-    for (const d of digits) {
-      this.tone(POLYTONE_HZ[Number(d)] || 800, t, T.toneMs / 1000, 'sine', 0.45, 0.01);
-      t += (T.toneMs + T.toneGap) / 1000;
-    }
-  }
-
-  /** RTTY-style two-tone keying: start bit, 5 data bits, 1.5 stop bits per character. */
-  fsk(digits, t0) {
-    const bit = 0.022;
-    const o = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    o.type = 'sine';
-    let t = t0;
-    for (const ch of digits) {
-      const code = (Number(ch) * 7 + 11) & 31;
-      const bits = [0, ...[0, 1, 2, 3, 4].map((i) => (code >> i) & 1), 1, 1];
-      for (const b of bits) { o.frequency.setValueAtTime(b ? 2125 : 2295, t); t += bit; }
-    }
-    g.gain.setValueAtTime(0, t0);
-    g.gain.linearRampToValueAtTime(0.35, t0 + 0.005);
-    g.gain.setValueAtTime(0.35, t - 0.005);
-    g.gain.linearRampToValueAtTime(0, t);
-    o.connect(g).connect(this.sigGain);
-    o.start(t0);
-    o.stop(t + 0.02);
-    this.activeNodes.add(o);
-    o.onended = () => this.activeNodes.delete(o);
-  }
-
-  interval(style, seconds, t0) {
-    if (style !== 'sweep') {
-      this.playCuts(TUNES[style] || TUNES.musicbox, [['tune', 0]], T.interval - seconds * 1000);
-      return;
-    }
-    const end = t0 + Math.max(0, seconds);
-    for (let t = t0; t < end - 1; t += 2) {
-      const o = this.tone(500, t, 1.6, 'sine', 0.35, 0.05);
-      o.frequency.setValueAtTime(500, t);
-      o.frequency.linearRampToValueAtTime(1500, t + 1.6);
-    }
-  }
-
-  marker(style, t0) {
-    if (style === 'buzzer') {
-      const o = this.tone(118, t0, 1.1, 'sawtooth', 0.42, 0.02);
-      o.frequency.setValueAtTime(118, t0);
-    } else if (style === 'pip') {
-      this.tone(1000, t0, 0.12, 'sine', 0.5);
-      this.tone(1000, t0 + 0.25, 0.12, 'sine', 0.5);
-    } else {
-      const o = this.tone(820, t0, 0.5, 'square', 0.18, 0.02);
-      o.frequency.setValueAtTime(760, t0);
-      o.frequency.linearRampToValueAtTime(980, t0 + 0.25);
-      o.frequency.linearRampToValueAtTime(760, t0 + 0.5);
-    }
+    const voice = VOICES[this.voice] || VOICES.female;
+    const L = LANGS[ev.lang] || LANGS.en;
+    const word = ['attention', 'message', 'repeat', 'end', 'nothing'].find((k) => L[k] === ev.text);
+    const list = spoken(word || ev.text, voice);
+    return list.length > 0 && this.playCuts(voice, list, lateMs);
   }
 }
 
@@ -535,7 +382,7 @@ export class Player {
     let i = 0;
     while (i < evs.length && evs[i].t + evs[i].d <= offset) i++;
     this.cur = { tx, next: i, joinedAt: offset, heardFrom: offset, firstIndex: i };
-    this.radio.voiceGender = tx.voice || 'female';
+    this.radio.voice = tx.voice || 'female';
     this.hooks.onStart?.(this.cur);
     this.timer = setInterval(() => this.tick(), 80);
     this.tick();

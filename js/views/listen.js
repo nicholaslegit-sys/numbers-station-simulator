@@ -79,7 +79,7 @@ export function tick() {
 function row(x, live) {
   const freqs = (x.freqs?.length ? x.freqs : [x.freq]).filter((f) => f != null);
   const end = live && x.kind !== 'net' ? x.start + contentOf(x).script.duration : x.end;
-  const kind = x.kind === 'net' ? '<span class="badge badge-net">Your network</span>' : x.kind === 'demo' ? '<span class="badge badge-sim">Sample</span>' : x.kind === 'broadcast' ? (x.broadcaster.closed ? '<span class="badge badge-sim">Closed station</span>' : '<span class="badge badge-live">Broadcaster</span>') : '';
+  const kind = x.kind === 'net' ? '<span class="badge badge-net">Your network</span>' : x.kind === 'demo' ? `<span class="badge badge-sim">${x.net ? 'Preview' : 'Sample'}</span>` : x.kind === 'broadcast' ? (x.broadcaster.closed ? '<span class="badge badge-sim">Closed station</span>' : '<span class="badge badge-live">Broadcaster</span>') : '';
   const allDay = x.continuous && x.kind !== 'broadcast';
   const closed = x.broadcaster?.closed;
   const when = closed ? `Archive<small>${esc(x.broadcaster.yearsOnAir || '')}</small>` : `${allDay ? '24/7' : fmtUTC(x.start)}<small>${allDay ? 'marker' : state.settings.showLocal ? esc(fmtLocal(x.start)) : 'UTC'}</small>`;
@@ -97,8 +97,8 @@ function drawCopy() {
   const c = app.copy || app.lastCopy;
   if (!c) {
     box.innerHTML = `<div class="paper"><p class="muted">Nothing copied yet.</p>
-      <p>Press <b>Power</b>, pick a station from the list below and tune to one of its frequencies, in its mode: most voice stations are <b>USB</b>, Morse is <b>CW</b>, broadcasters are <b>AM</b>. Single sideband only sounds right within a few tens of hertz, so finish with the 10 Hz step. Transmissions keep to their schedule, so if you tune in late you join part-way through, and a band that's closed at this hour gives you nothing but static. The pocket watch moves time on.</p>
-      <p>Your own stations live on the <a href="#/pads">Pads and networks</a> page. Anyone you share a network with hears the same broadcast at the same moment.</p></div>`;
+      <p><b>Switch on</b>, pick a station from the list below and tune to one of its frequencies, in its mode: most voice stations are <b>USB</b>, Morse is <b>CW</b>, broadcasters are <b>AM</b>. Single sideband only sounds right within a few tens of hertz, so finish with the 10 Hz step. Transmissions keep to their schedule, so if you tune in late you join part-way through, and a band that's closed at this hour gives you nothing but static. The pocket watch moves time on.</p>
+      <p>Your own stations live on the <a href="#/pads">Your networks</a> page. Anyone you share a network with hears the same broadcast at the same moment.</p></div>`;
     return;
   }
   const callups = [...c.callups.entries()].sort((a, b) => b[1] - a[1]);
@@ -114,7 +114,7 @@ function drawCopy() {
     ${c.words.length ? `<div class="muted small">${esc([...new Set(c.words)].join(' / '))}</div>` : ''}
     ${c.expected ? `<div class="copy-groups" aria-label="Message groups">${c.groups.map((g) => (g ? `<span>${esc(g)}</span>` : '<span class="missing">·····</span>')).join('')}</div>` : ''}
     ${c.plaintext ? `<div class="plaintext">${esc(c.plaintext)}</div>` : ''}
-    ${c.tx.kind !== 'net' && !c.recording ? '<p class="muted small">Simulated imitation: the call-up and groups are random, not real traffic.</p>' : ''}
+    ${c.tx.kind !== 'net' && !c.recording ? `<p class="muted small">${c.tx.net ? 'A preview of your own station, with made-up groups.' : 'Simulated imitation: the call-up and groups are random, not real traffic.'}</p>` : ''}
     ${isNet && !content.traffic && content.groups.length ? `<p class="muted small">Traffic for ${esc(content.callsign)}. Your callsign is ${esc(c.tx.net.callsign)}, so this one is not for you.</p>` : ''}
     <div class="row no-print">
       <button type="button" data-act="log-copy">Log this copy</button>

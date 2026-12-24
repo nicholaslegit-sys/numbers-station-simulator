@@ -76,7 +76,7 @@ function draw() {
   $('#lstats', root).textContent = `${state.logs.length} entries, ${stations.size} stations`;
   const box = $('#logtable', root);
   if (!rows.length) {
-    box.innerHTML = `<div class="paper"><p>${state.logs.length ? 'No entries match these filters.' : 'The logbook is empty. Listen to something with Power on and it is logged automatically, or press New entry to log a real catch.'}</p></div>`;
+    box.innerHTML = `<div class="paper"><p>${state.logs.length ? 'No entries match these filters.' : 'The logbook is empty. Listen to something with the set switched on and it is logged automatically, or press New entry to log a real catch.'}</p></div>`;
     return;
   }
   box.innerHTML = `<div class="paper logsheet"><table>

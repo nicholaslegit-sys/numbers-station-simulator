@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Numbers Station Simulator</title>
   <meta name="description" content="A shortwave numbers-station simulator: listen to simulated transmissions, see upcoming real broadcasts from the priyom.org schedule, keep a logbook, and run your own station with one-time pads shared between browsers.">
-  <meta name="theme-color" content="#3e4a40">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%233e4a40'/%3E%3Crect x='8' y='20' width='48' height='18' rx='3' fill='%23f0b955'/%3E%3Cpath d='M30 16v26' stroke='%23c1271f' stroke-width='3'/%3E%3Ccircle cx='20' cy='50' r='5' fill='%23e6e2d3'/%3E%3Ccircle cx='44' cy='50' r='5' fill='%23e6e2d3'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#191410">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='10' width='60' height='44' rx='9' fill='%23652f17'/%3E%3Crect x='7' y='15' width='50' height='34' rx='3' fill='%23262e2b'/%3E%3Crect x='11' y='19' width='42' height='13' rx='1.500' fill='%23f0dca6'/%3E%3Cpath d='M35 19v13' stroke='%23c0281a' stroke-width='2.500'/%3E%3Ccircle cx='18' cy='41' r='5.500' fill='%23d9d3c4'/%3E%3Ccircle cx='46' cy='41' r='3.500' fill='%23d9d3c4'/%3E%3C/svg%3E">
+  <link rel="preload" href="css/lauscher.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <script type="importmap">
   { "imports": {
@@ -20,100 +21,97 @@
 <body>
   <div id="load-error" class="load-error" role="alert" hidden>Part of the site didn't download, probably a brief network or GitHub hiccup. <button type="button" onclick="location.reload()">Reload</button></div>
   <a class="skip" href="#view">Skip to content</a>
-  <canvas id="scene" aria-hidden="true"></canvas>
-  <div id="intro-ui" hidden>
-    <p id="intro-caption" aria-live="polite">Loading the radio room…</p>
-    <button type="button" id="skip-intro">Skip intro</button>
-  </div>
 
-  <header class="nameplate">
-    <div class="plate">
-      <h1>Numbers Station Simulator</h1>
-      <p>Shortwave receiver, schedule and logbook</p>
-    </div>
-    <div class="clocks" aria-label="Clocks">
-      <div class="clock clock-utc"><span id="clock-utc">--:--:--</span><small>UTC</small></div>
-      <div class="clock clock-local" id="clock-local-wrap"><span id="clock-local">--:--</span><small>Local</small></div>
-      <span id="watch-state" class="watch-state" hidden></span>
-      <button type="button" id="watch-btn" class="quiet view-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="watch-panel" title="Set the time, speed it up, or turn the dial back to the 1980s">Pocket watch</button>
-      <button type="button" id="room-toggle" class="quiet view-toggle" aria-pressed="false" title="Slide the papers aside and look at the whole room">Full room</button>
-      <button type="button" id="view-toggle" class="quiet view-toggle" aria-pressed="false" title="Switch between the 3D room and the flat 2D view">2D view</button>
-    </div>
-    <div id="watch-panel" class="watch-panel" role="dialog" aria-label="Pocket watch" hidden>
-      <div class="watch-face"><span id="watch-time">--:--:--</span><small id="watch-date"></small></div>
-      <p class="small" id="watch-note"></p>
-      <div class="watch-row" role="group" aria-label="Speed">
-        <button type="button" data-rate="1">1×</button><button type="button" data-rate="10">10×</button><button type="button" data-rate="60">60×</button><button type="button" data-rate="600">600×</button>
-      </div>
-      <div class="watch-row" role="group" aria-label="Move the hands">
-        <button type="button" data-jump="-60">−1 h</button><button type="button" data-jump="10">+10 min</button><button type="button" data-jump="60">+1 h</button><button type="button" data-jump="360">+6 h</button>
-      </div>
-      <label class="small">Set the hands (your local time) <input type="datetime-local" id="watch-set"></label>
-      <label class="small">Dial <select id="era"><option value="now">Today</option><option value="1980s">The 1980s (Cold War)</option></select></label>
-      <button type="button" id="watch-real" class="quiet">Back to real time</button>
+  <header class="hud">
+    <h1><a href="#/">Numbers Station Simulator</a></h1>
+    <button type="button" id="watch-btn" class="clock" aria-haspopup="dialog" aria-expanded="false" aria-controls="watch-panel" title="The pocket watch: set the time, speed it up, or turn the dial back to the 1980s">
+      <span id="clock-utc">--:--:--</span> <small>UTC</small><span id="clock-local-wrap"><span id="clock-local">--:--</span> <small>local</small></span><span id="watch-state" class="watch-state" hidden></span>
+    </button>
+    <div class="views">
+      <button type="button" id="room-toggle" aria-pressed="false" title="Lean back and see the whole room">Sit back</button>
+      <button type="button" id="view-toggle" aria-pressed="false" title="Switch between the 3D room and the flat radio">Flat view</button>
     </div>
   </header>
 
-  <section class="receiver" aria-label="Receiver">
-    <div class="dial-window">
-      <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Tuning dial. Arrow keys tune 1 kHz, Shift+arrow 0.1 kHz, Page Up and Down 10 kHz.">
-        <svg id="dial-scale" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <div class="needle" id="needle" aria-hidden="true"></div>
-      </div>
-    </div>
-
-    <div class="controls">
-      <button type="button" id="power" class="power" aria-pressed="false"><span class="lamp" aria-hidden="true"></span>Power</button>
-      <div class="sources" role="group" aria-label="Real receivers">
-        <button type="button" id="live-btn" aria-pressed="false" title="Listen to a real KiwiSDR receiver instead of the simulator">KiwiSDR</button>
-        <button type="button" id="websdr-btn" class="quiet" title="Open a WebSDR in its own window; it follows this dial">WebSDR ↗</button>
-      </div>
-      <div class="bands" id="bands" role="group" aria-label="Band"></div>
-      <div class="tuning">
-        <button type="button" id="step-down" class="seek" aria-label="Tune down one step">◀</button>
-        <label class="freq-readout">
-          <span class="visually-hidden">Frequency in kHz</span>
-          <input id="freq-input" inputmode="decimal" autocomplete="off" spellcheck="false">
-          <span class="unit">kHz</span>
-        </label>
-        <button type="button" id="step-up" class="seek" aria-label="Tune up one step">▶</button>
-        <label class="seek">Step <select id="tune-step"></select></label>
-      </div>
-      <div class="rx-mode" id="rx-mode" role="group" aria-label="Mode" title="The demodulator. Voice numbers stations are mostly USB, Morse is CW, broadcasters are AM."></div>
-      <div class="knobs">
-        <label>Volume <input type="range" id="vol" min="0" max="1" step="0.01"></label>
-        <label>Static <input type="range" id="noise" min="0" max="1" step="0.01"></label>
-      </div>
-      <div class="smeter" id="smeter" role="meter" aria-label="Signal strength" aria-valuemin="0" aria-valuemax="9">
-        <svg class="smeter-face" viewBox="0 0 128 60" aria-hidden="true"><path class="arc" d="M23.9 41.9 A54 54 0 0 1 80.7 26.6"/><path class="arc over" d="M80.7 26.6 A54 54 0 0 1 101.5 39.2"/><line x1="25.2" y1="40.5" x2="20.1" y2="35.6" class="major"/><text x="15.8" y="31.5">1</text><line x1="30.8" y1="35.4" x2="28.3" y2="32.3"/><line x1="37.0" y1="31.2" x2="33.5" y2="25.2" class="major"/><text x="30.5" y="20.0">3</text><line x1="43.8" y1="27.9" x2="42.3" y2="24.2"/><line x1="50.9" y1="25.6" x2="49.2" y2="18.8" class="major"/><text x="47.8" y="13.0">5</text><line x1="58.4" y1="24.3" x2="57.9" y2="20.3"/><line x1="65.9" y1="24.0" x2="66.1" y2="17.0" class="major"/><text x="66.3" y="11.0">7</text><line x1="73.4" y1="24.8" x2="74.1" y2="20.9"/><line x1="80.7" y1="26.6" x2="82.9" y2="20.0" class="major"/><text x="84.7" y="14.3">9</text><line class="major over" x1="91.8" y1="31.7" x2="95.4" y2="25.7"/><text class="over" x="98.0" y="21.4">+20</text><line class="major over" x1="101.5" y1="39.2" x2="106.4" y2="34.1"/><text class="over" x="109.8" y="30.5">+40</text><text class="unit" x="64" y="56">S</text></svg>
-        <span class="smeter-needle" aria-hidden="true"></span>
-      </div>
-    </div>
-
-    <button type="button" id="rx-more" class="quiet" aria-expanded="false">More controls</button>
-    <div class="receiver-lower">
-      <canvas id="waterfall" aria-label="Waterfall display, 15 kHz either side of the dial" role="img"></canvas>
-      <div class="onair" id="onair" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <div class="sheet">
-  <nav class="functions" aria-label="Sections">
-    <a href="#/listen" data-view="listen">Listen</a>
+  <nav class="tapes" aria-label="Sections">
+    <a href="#/listen" data-view="listen">Copy pad</a>
     <a href="#/schedule" data-view="schedule">Schedule</a>
     <a href="#/log" data-view="log">Logbook</a>
     <a href="#/stations" data-view="stations">Stations</a>
-    <a href="#/pads" data-view="pads">Pads and networks</a>
-    <a href="#/settings" data-view="settings">Settings</a>
+    <a href="#/pads" data-view="pads">Your networks</a>
+    <button type="button" id="aerial-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="aerial-panel">Real receivers</button>
+    <a href="#/settings" data-view="settings">Manual</a>
   </nav>
 
-  <main id="view" tabindex="-1"></main>
+  <div id="watch-panel" class="card-panel watch-panel" role="dialog" aria-label="Pocket watch" hidden>
+    <div class="watch-face"><span id="watch-time">--:--:--</span><small id="watch-date"></small></div>
+    <p class="small" id="watch-note"></p>
+    <div class="row" role="group" aria-label="Speed">
+      <button type="button" data-rate="1">1×</button><button type="button" data-rate="10">10×</button><button type="button" data-rate="60">60×</button><button type="button" data-rate="600">600×</button>
+    </div>
+    <div class="row" role="group" aria-label="Move the hands">
+      <button type="button" data-jump="-60">−1 h</button><button type="button" data-jump="10">+10 min</button><button type="button" data-jump="60">+1 h</button><button type="button" data-jump="360">+6 h</button>
+    </div>
+    <label class="field"><span>Set the hands (your local time)</span><input type="datetime-local" id="watch-set"></label>
+    <label class="field"><span>Dial</span><select id="era"><option value="now">Today</option><option value="1980s">The 1980s (Cold War)</option></select></label>
+    <button type="button" id="watch-real" class="quiet">Back to real time</button>
+  </div>
+  <div id="aerial-panel" class="card-panel" role="dialog" aria-label="Real receivers" hidden>
+    <h2>Real receivers</h2>
+    <p class="small">The aerial switch puts a real shortwave receiver somewhere in the world on this dial, in place of the simulator.</p>
+    <div class="stack">
+      <button type="button" id="live-btn" aria-pressed="false">Connect a KiwiSDR</button>
+      <p class="small muted">Its sound plays here, and what you hear is logged and can be recorded. Set its address in the <a href="#/settings">manual</a>.</p>
+      <button type="button" id="websdr-btn">Open a WebSDR in its own window</button>
+      <p class="small muted">It follows this dial if it can. Log what you hear there by hand.</p>
+    </div>
+  </div>
+
+  <div id="stage">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div id="flat" aria-hidden="true"></div>
+    <section class="receiver" id="receiver" aria-label="Receiver">
+      <div class="knob" id="k-tune" role="slider" tabindex="0" aria-label="Tuning" aria-valuemin="100" aria-valuemax="30000" title="Tuning: turn it round and round, the faster the further"></div>
+      <div class="knob" id="k-fine" role="slider" tabindex="0" aria-label="Fine tuning, 10 hertz a step" aria-valuemin="100" aria-valuemax="30000" title="Fine tuning, 10 Hz a step"></div>
+      <div class="window" id="k-drum" role="slider" tabindex="0" aria-label="Dial" aria-valuemin="100" aria-valuemax="30000" title="The dial: click where you want the pointer"></div>
+      <label class="counter-field" title="Type a frequency"><span class="visually-hidden">Frequency in kHz</span><input id="freq-input" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+      <div class="knob" id="k-volume" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" title="Volume"></div>
+      <div class="knob" id="k-static" role="slider" tabindex="0" aria-label="Static" aria-valuemin="0" aria-valuemax="100" title="Static: how loud the noise is"></div>
+      <div class="knob" id="k-band" role="slider" tabindex="0" aria-label="Band" aria-valuemin="0" aria-valuemax="6" title="Band: click for the next one"></div>
+      <div class="knob" id="k-mode" role="slider" tabindex="0" aria-label="Mode" aria-valuemin="0" aria-valuemax="3" title="Mode: voice stations are mostly USB, Morse is CW, broadcasters are AM"></div>
+      <button type="button" class="knob" id="power" aria-label="Power" aria-pressed="false" title="Power"></button>
+      <div id="smeter" role="meter" aria-label="Signal strength" aria-valuemin="0" aria-valuemax="13" aria-valuenow="0"></div>
+      <div id="k-scope" role="img" aria-label="Scope: signals within 15 kHz of the dial"></div>
+      <button type="button" id="switch-on" class="tag-label">Switch on</button>
+    </section>
+    <div id="intro-ui" hidden>
+      <p id="intro-caption" aria-live="polite">Loading the radio room…</p>
+      <button type="button" id="skip-intro">Skip</button>
+    </div>
+  </div>
+
+  <div class="keys" role="group" aria-label="Receiver keys">
+    <button type="button" id="key-power" aria-pressed="false">Switch on</button>
+    <button type="button" id="key-down" aria-label="Tune down one step">◀</button>
+    <button type="button" id="key-up" aria-label="Tune up one step">▶</button>
+    <label>Step <select id="key-step"></select></label>
+    <label>Band <select id="key-band"></select></label>
+    <label>Mode <select id="key-mode"></select></label>
+    <label>Volume <input type="range" id="key-volume" min="0" max="1" step="0.01"></label>
+    <label>Static <input type="range" id="key-static" min="0" max="1" step="0.01"></label>
+  </div>
+
+  <div class="onair" id="onair" aria-live="polite"></div>
+
+  <div id="doc" class="doc">
+    <button type="button" id="doc-close" class="icon-btn" aria-label="Put it down" title="Put it down (Esc)">×</button>
+    <main id="view" tabindex="-1"></main>
+  </div>
 
   <footer class="colophon">
-    <p>Real-station facts and schedules are summarised from <a href="https://priyom.org" target="_blank" rel="noopener">Priyom.org</a> (CC BY-NC-SA 4.0) and <a href="https://en.wikipedia.org/wiki/Numbers_station" target="_blank" rel="noopener">Wikipedia</a>; broadcaster frequencies from <a href="http://www.eibispace.de/" target="_blank" rel="noopener">EiBi</a> and the broadcasters themselves. Numbers stations play real off-air recordings from <a href="https://priyom.org" target="_blank" rel="noopener">Priyom.org</a> (CC BY-NC-SA 4.0) and Wikimedia Commons during their scheduled slots, so their groups are from those recordings, not today's traffic; each is credited where it plays. Five have no free recording. Those in English, and your own English networks, speak with digits cut from the E11 and E06 recordings, and networks open with the real gongs of G03 or music box of G02; other languages use your browser's voice. Broadcasters play their own official internet streams. Closed stations and some historical numbers stations play freely licensed archive recordings from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, credited where they play. For the real signals, connect a <a href="http://rx.kiwisdr.com/" target="_blank" rel="noopener">KiwiSDR</a> or open a WebSDR such as the <a href="http://websdr.ewi.utwente.nl:8901/" target="_blank" rel="noopener">University of Twente's</a>.</p>
-    <p>Your logbook, recordings, pads and settings stay in this browser. Nothing is sent anywhere unless you turn on a network's relay. The 3D room loads three.js from jsDelivr, and archive recordings play from Wikimedia Commons.</p>
+    <p>Real-station facts and schedules are summarised from <a href="https://priyom.org" target="_blank" rel="noopener">Priyom.org</a> (CC BY-NC-SA 4.0) and <a href="https://en.wikipedia.org/wiki/Numbers_station" target="_blank" rel="noopener">Wikipedia</a>; broadcaster frequencies from <a href="http://www.eibispace.de/" target="_blank" rel="noopener">EiBi</a> and the broadcasters themselves. Numbers stations play real off-air recordings from <a href="https://priyom.org" target="_blank" rel="noopener">Priyom.org</a> (CC BY-NC-SA 4.0) and Wikimedia Commons during their scheduled slots, so their groups are from those recordings, not today's traffic; each is credited where it plays. Five have no free recording and are imitated. Those, and your own networks, are put together from real recordings too: digits from E11 and E06, Morse from M01, tones from XPA, teleprinter from F06, and opening tunes from E03, G02 and G03. Broadcasters play their own official internet streams. Closed stations and some historical numbers stations play freely licensed archive recordings from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, credited where they play. For the real signals, connect a <a href="http://rx.kiwisdr.com/" target="_blank" rel="noopener">KiwiSDR</a> or open a WebSDR such as the <a href="http://websdr.ewi.utwente.nl:8901/" target="_blank" rel="noopener">University of Twente's</a>.</p>
+    <p>Your logbook, recordings, pads and settings stay in this browser. Nothing is sent anywhere unless you turn on a network's relay. The 3D room loads three.js from jsDelivr, and archive recordings play from Wikimedia Commons. The room, the radio, the man, the cat and the lettering were made for this site.</p>
   </footer>
-  </div>
 
   <div id="toasts" class="toasts" aria-live="polite"></div>
   <dialog id="modal"></dialog>

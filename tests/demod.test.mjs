@@ -27,6 +27,7 @@ test('an AM station: fine on AM, fine on either sideband at zero beat, whistles 
 test('Morse: a tone whose pitch follows the dial, near silence on AM', () => {
   assert.equal(demod('CW', 'CW', 0).shift, 700 - CW_TONE);
   assert.equal(demod('CW', 'CW', 100).shift, 600 - CW_TONE);
+  assert.equal(demod('CW', 'CW', 0, 748).shift, -48);      // M23's recording has its own pitch
   assert.equal(demod('CW', 'CW', 600).gain, 0);           // outside the narrow filter
   assert.equal(demod('CW', 'USB', -800).shift, 800 - CW_TONE);
   assert.equal(demod('CW', 'USB', 0).gain, 0);            // zero beat: no audible tone

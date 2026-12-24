@@ -65,7 +65,7 @@ export function profileForStation(st) {
   const f = st.format || {};
   const groupSize = Number(f.groupSize) || 5;
   const mode = st.mode;
-  if (mode === 'morse') return { mode: 'morse', lang: 'en', wpm: 18, callupRepeats: 4, groupSize, messageRepeat: !!f.messageRepeated };
+  if (mode === 'morse') return { mode: 'morse', lang: 'en', wpm: 17, callupRepeats: 4, groupSize, messageRepeat: !!f.messageRepeated };
   if (mode === 'noise') return { mode: 'pip', lang: 'en' };
   if (mode === 'polytone' || /^(XP|P0)/.test(st.id)) return { mode: 'polytone', lang: 'en', interval: 'sweep', callupRepeats: 3, groupSize };
   if (mode === 'digital') return { mode: 'fsk', lang: 'en', interval: 'none', callupRepeats: 8, groupSize };
@@ -125,11 +125,6 @@ export function realUpcoming(from, to) {
   out.push(...concreteTransmissions(up.events, lookup, Math.max(from, up.from - 6 * 3600000), Math.min(to, up.to)).filter((x) => x.end > from));
   if (to > up.to) out.push(...realTransmissions(catalog.entries, lookup, up.to, to).filter((x) => x.start >= up.to));
   return out.sort((a, b) => a.start - b.start);
-}
-
-export function scheduleSource() {
-  const up = catalog.upcoming;
-  return { feedFrom: up?.from, feedTo: up?.to, rulesRetrieved: catalog.scheduleMeta?.retrieved };
 }
 
 /** Round-the-clock stations (e.g. the Buzzer), as 10-minute windows for the receiver. */

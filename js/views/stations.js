@@ -1,7 +1,8 @@
 // Stations: reference pages for real numbers stations, with a playable sample.
 
 import { state, save, now } from '../store.js';
-import { app, tuneTo } from '../context.js';
+import { app } from '../context.js';
+import { playOnAir } from '../audition.js';
 import { catalog, CATEGORY_LABELS, profileForStation, websdrUrl } from '../catalog.js';
 import { describeRule, ruleOccurrences } from '../core/schedule.js';
 import { buildScript, dummyGroups } from '../core/formats.js';
@@ -64,7 +65,7 @@ function drawDetail(id) {
     box.innerHTML = `<div class="panel prose">
       <h3>What numbers stations are</h3>
       <p>Numbers stations are shortwave broadcasts that read out groups of digits, letters or tones, usually attributed to intelligence services sending one-way messages to officers in the field. A recipient with the matching one-time pad can read the message; to everyone else the groups are indistinguishable from random noise, which is why the method has survived since the Cold War.</p>
-      <p>Pick a station to see its format, frequencies, schedule and history, and to hear a real recording of it (a simulated sample for the few with no free recording).</p>
+      <p>Pick a station to see its format, frequencies, schedule and history, and to hear a real recording of it (the few with no free recording borrow another station's).</p>
       ${watched.length ? `<h3>Watching</h3><p>${watched.map((s) => `<a href="#/stations/${esc(s.id)}">${esc(s.id)} ${esc(s.nickname || '')}</a>`).join(', ')}</p>` : ''}
     </div>`;
     return;
@@ -82,7 +83,7 @@ function drawDetail(id) {
       <div class="view-head" style="margin-top:0">
         <div><h3 style="margin:0;font-size:var(--s-xl)">${esc(s.id)} ${esc(s.nickname || '')}</h3>${s.aliases?.length ? `<p class="muted">Also known as ${esc(s.aliases.join(', '))}</p>` : ''}</div>
         <div class="toolbar">
-          ${s.recording ? '' : '<button type="button" data-act="sample">Play a simulated sample</button>'}
+          ${s.recording ? '' : '<button type="button" data-act="sample">Play an imitation</button>'}
           <button type="button" data-act="watch" aria-pressed="${watching}">${watching ? 'Watching' : 'Watch'}</button>
           <button type="button" class="quiet" data-act="log">Log a catch</button>
         </div>
@@ -117,7 +118,7 @@ function drawDetail(id) {
         ${fact('Interval signal', f.intervalSignal)}
         ${fact('Typical length', f.typicalDurationMin ? `${f.typicalDurationMin} min` : null)}
       </dl>
-      ${s.recording ? '' : `<p class="muted small">No freely licensed recording of this station turned up, so its sample is an approximation: this layout with random groups, ${s.mode !== 'voice' ? 'keyed by the simulator' : s.language?.startsWith('en') ? 'in the recorded voice of another station (E11 or E06)' : 'read by your browser\'s voice'}.</p>`}
+      ${s.recording ? '' : `<p class="muted small">No freely licensed recording of this station turned up, so its sample is an approximation: this layout with random groups, in ${s.mode === 'voice' ? 'the recorded voice of another station (E11 or E06)' : 'another station\'s recorded signal'}.</p>`}
     </div>
 
     <div class="panel">
@@ -171,14 +172,9 @@ async function playSample(s) {
   const script = buildScript({ profile: { ...profile, callupRepeats: 2, interval: profile.interval === 'none' ? 'none' : profile.interval }, callsign, groups, seed });
   if (marker) script.duration = Math.min(script.duration, 60_000);
   const freq = s.frequenciesKhz?.[0] || state.settings.tune;
-  app.demo = {
-    kind: 'demo', key: `demo:${s.id}:${Date.now()}`, stationId: s.id, station: s, start: now() + 300, end: now() + script.duration,
-    freq, freqs: [freq], mode: s.mode === 'morse' ? 'CW' : 'AM', profile,
+  await playOnAir({
+    kind: 'demo', stationId: s.id, station: s, freq, freqs: [freq], mode: s.mode === 'morse' ? 'CW' : 'AM', profile,
     content: { script, callsign, groups: groups || [], voice: profile.voice, traffic: false },
-  };
-  if (!app.radio.on) document.getElementById('power').click();
-  app.hooks.setMode(app.demo.mode);
-  tuneTo(freq);
-  window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
   toast(`Playing a simulated ${s.id} sample on ${fmtKhz(freq)} kHz.`);
 }

@@ -2,7 +2,9 @@ import { state, subscribe, now, save } from './store.js';
 import { loadCatalog, prefs } from './catalog.js';
 import { app } from './context.js';
 import { Radio, Player } from './audio.js';
-import { initReceiver, update as updateReceiver, tune, tunedTx, setPower, setMode as setRxMode } from './receiver.js';
+import { update as updateReceiver, tune, tunedTx, setPower, setMode as setRxMode } from './receiver.js';
+import { initControls, readMeter } from './controls.js';
+import * as flat from './flat.js';
 import { startLive, stopLive, syncLive, kiwiMonitor, openWebSdr, toggleRecord } from './live.js';
 import {
   playerHooks, trackListening, monitorNetworks, checkReminders, pollRelays, autoLogWatched, checkClock,
@@ -10,7 +12,6 @@ import {
 import { $, $$, toast } from './ui.js';
 import { initWatch, render as renderWatch } from './watch.js';
 import { pad2 } from './core/util.js';
-import { LANGS } from './core/formats.js';
 
 import * as listen from './views/listen.js';
 import * as schedule from './views/schedule.js';
@@ -29,11 +30,6 @@ let introPlayed = false;
 async function main() {
   app.radio = new Radio(state.settings);
   app.player = new Player(app.radio, playerHooks);
-  app.radio.onVoiceFallback = (lang) => {
-    if (app.warnedLang === lang) return;
-    app.warnedLang = lang;
-    toast(`No ${LANGS[lang]?.name || lang} voice is installed in this browser, so digits are read in English. Settings lists the voices you have.`, 'info', 7000);
-  };
   const streamFails = new Set();
   app.radio.onStreamError = (b) => {
     if (streamFails.has(b.id)) return;
@@ -47,7 +43,7 @@ async function main() {
   app.hooks.syncLive = syncLive;
   app.hooks.toggleRecord = toggleRecord;
   prefs.websdr = state.settings.websdrUrl || prefs.websdr;
-  app.hooks.openLog = (prefill) => { setRoomOnly(false); logbook.openLogForm(prefill); };
+  app.hooks.openLog = (prefill) => logbook.openLogForm(prefill);
   app.hooks.render = () => render();
 
   subscribe((type, detail) => {
@@ -55,7 +51,7 @@ async function main() {
     if (detail?.includes('settings')) {
       app.radio.settings = state.settings;
       prefs.websdr = state.settings.websdrUrl || prefs.websdr;
-      if (wants3d() !== document.body.classList.contains('mode-3d')) setMode(wants3d());
+      if (wants3d() !== document.body.classList.contains('mode-3d')) setView(wants3d());
     }
     current?.onChange?.(detail);
   });
@@ -66,24 +62,30 @@ async function main() {
     toast('Could not load the station database. Check your connection and reload.', 'error', 10000);
   }
 
-  initReceiver();
+  initControls();
   initWatch();
   window.addEventListener('hashchange', route);
   route();
-  $('#view-toggle').addEventListener('click', () => { state.settings.view3d = !wants3d(); save('settings'); setMode(state.settings.view3d); });
+  $('#view-toggle').addEventListener('click', () => { state.settings.view3d = !wants3d(); save('settings'); setView(state.settings.view3d); });
+  $('#room-toggle').addEventListener('click', () => sitBack(!document.body.classList.contains('sit-back')));
   $('#skip-intro').addEventListener('click', () => scene3d?.finishIntro());
   $('#live-btn').addEventListener('click', () => (app.live ? stopLive() : startLive()));
   $('#websdr-btn').addEventListener('click', openWebSdr);
-  $('#room-toggle').addEventListener('click', () => setRoomOnly(!state.settings.roomOnly));
-  $('#rx-more').addEventListener('click', () => { state.settings.rxOpen = !state.settings.rxOpen; save('settings'); drawPanels(); });
-  // anything that leads to the papers brings them back
-  document.addEventListener('click', (e) => { if (e.target.closest('a[href^="#/"]')) setRoomOnly(false); });
-  app.hooks.goto = (hash) => { location.hash = hash; setRoomOnly(false); };
-  drawPanels();
-  setMode(wants3d());
+  $('#doc-close').addEventListener('click', putDown);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented || $('#modal').open || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (document.body.classList.contains('intro')) scene3d?.finishIntro();
+    else if (document.body.classList.contains('doc-open') && wide.matches) putDown();
+  });
+  popover($('#aerial-btn'), $('#aerial-panel'));
+  app.hooks.openAerial = () => $('#aerial-btn').click();
+  app.hooks.goto = (hash) => { location.hash = hash; };
+  wide.addEventListener('change', () => route());
+  setView(wants3d());
 
   setInterval(() => {
     updateReceiver();
+    readMeter();
     trackListening(tunedTx()?.strength || 0);
   }, 250);
   setInterval(() => { clock(); current?.tick?.(); }, 1000);
@@ -113,7 +115,7 @@ async function main() {
 }
 
 function route() {
-  const h = location.hash || '#/listen';
+  const h = location.hash || '#/';
   if (h.startsWith('#join=') || h.startsWith('#slip=')) {
     const kind = h.startsWith('#join=') ? 'join' : 'slip';
     const token = decodeURIComponent(h.slice(6));
@@ -123,21 +125,36 @@ function route() {
     else pads.openSlipImport(token);
     return;
   }
-  const [, name = 'listen', param = ''] = /^#\/([a-z]+)\/?(.*)$/.exec(h) || [];
-  const view = routes[name] || listen;
-  const viewName = routes[name] ? name : 'listen';
+  const [, name = '', param = ''] = /^#\/([a-z]*)\/?(.*)$/.exec(h) || [];
+  // with room to spare the desk can be clear; on a small screen or the flat view the pad is always out
+  const viewName = routes[name] ? name : desk() ? '' : 'listen';
   current?.unmount?.();
-  current = view;
+  current = routes[viewName] || null;
   currentName = viewName;
-  $$('nav.functions a').forEach((a) => a.setAttribute('aria-current', a.dataset.view === viewName ? 'page' : 'false'));
-  render(decodeURIComponent(param));
+  document.body.classList.toggle('doc-open', !!current);
+  document.body.dataset.doc = viewName;
+  $$('nav.tapes a').forEach((a) => a.setAttribute('aria-current', a.dataset.view === viewName ? 'page' : 'false'));
+  if (current) { sitBack(false); render(decodeURIComponent(param)); $('#doc').scrollTop = 0; } else { $('#view').dataset.view = ''; $('#view').innerHTML = ''; }
+  scene3d?.opened(viewName);
+}
+
+const wide = matchMedia('(min-width: 900px) and (min-height: 480px)');
+const desk = () => wide.matches && document.body.classList.contains('mode-3d');
+function putDown() { location.hash = '#/'; }
+
+/** A button that opens a small card beside it. */
+function popover(btn, panel) {
+  const open = (on) => { panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (on) panel.querySelector('button')?.focus(); };
+  btn.addEventListener('click', () => open(panel.hidden));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { e.preventDefault(); open(false); btn.focus(); } }, true);
+  document.addEventListener('pointerdown', (e) => { if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) open(false); });
 }
 
 function render(param) {
   const root = $('#view');
   root.dataset.view = currentName;
   if (param !== undefined) currentParam = param;
-  current.render(root, currentParam);
+  current?.render(root, currentParam);
 }
 
 // ---------- 3D room / 2D view ----------
@@ -145,45 +162,44 @@ function render(param) {
 const webgl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 const wants3d = () => state.settings.view3d !== false && webgl;
 
-function setRoomOnly(on) {
-  if (!!state.settings.roomOnly === on) return;
-  state.settings.roomOnly = on;
-  save('settings');
-  drawPanels();
+/** Lean back from the desk and see the room, or come back to the radio. */
+function sitBack(on) {
+  if (on && document.body.classList.contains('doc-open') && desk()) putDown();
+  document.body.classList.toggle('sit-back', on);
+  $('#room-toggle').textContent = on ? 'Back to the radio' : 'Sit back';
+  $('#room-toggle').setAttribute('aria-pressed', String(on));
+  scene3d?.sitBack(on);
 }
 
-/** What's out in the 3D room: the papers, and how much of the receiver panel. */
-function drawPanels() {
-  const { roomOnly, rxOpen } = state.settings;
-  document.body.classList.toggle('room-only', !!roomOnly);
-  $('#room-toggle').textContent = roomOnly ? 'Show papers' : 'Full room';
-  $('#room-toggle').setAttribute('aria-pressed', String(!!roomOnly));
-  $('.receiver').classList.toggle('open', !!rxOpen);
-  $('#rx-more').textContent = rxOpen ? 'Fewer controls' : 'More controls';
-  $('#rx-more').setAttribute('aria-expanded', String(!!rxOpen));
-}
-
-async function setMode(on) {
+async function setView(on) {
   const btn = $('#view-toggle');
   btn.hidden = !webgl;
-  btn.textContent = on ? '2D view' : '3D view';
+  btn.textContent = on ? 'Flat view' : '3D room';
   btn.setAttribute('aria-pressed', String(!on));
   document.body.classList.toggle('mode-3d', on);
-  if (!on) { scene3d?.hide(); return; }
+  document.body.classList.toggle('mode-flat', !on);
+  $('#room-toggle').hidden = !on;
+  route();
+  if (!on) { scene3d?.hide(); flat.show(); return; }
+  flat.hide();
   const intro = !introPlayed && state.settings.intro !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   introPlayed = true;
+  document.body.classList.add('loading-room');
   if (intro) { document.body.classList.add('intro'); $('#intro-ui').hidden = false; }
   try {
     scene3d ??= await import('./scene3d.js');
-    if (document.body.classList.contains('mode-3d')) scene3d.show({ intro });
+    await scene3d.load();
+    if (document.body.classList.contains('mode-3d')) scene3d.show({ intro, doc: currentName });
   } catch (err) {
     console.error(err);
     document.body.classList.remove('intro');
     $('#intro-ui').hidden = true;
-    document.body.classList.remove('mode-3d');
-    btn.textContent = '3D view';
-    toast('The 3D room could not load (it needs WebGL and a connection to cdn.jsdelivr.net). Showing the 2D view.', 'error', 8000);
+    state.settings.view3d = false; // for this visit only: it isn't saved
+    setView(false);
+    btn.hidden = false;
+    toast('The 3D room could not load (it needs WebGL and a connection to cdn.jsdelivr.net). Showing the flat radio.', 'error', 8000);
   }
+  document.body.classList.remove('loading-room');
 }
 
 function clock() {

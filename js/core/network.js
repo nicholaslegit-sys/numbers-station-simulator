@@ -183,6 +183,13 @@ export function transmissionFor(net, start, messages = []) {
   return { traffic: false, callsign, groups, script: buildScript({ profile, callsign, groups, seed }) };
 }
 
+/** What a slot of a network with these settings sounds like, on made-up groups: nothing from a real pad. */
+export function rehearsal(draft, withMessage, start = Date.now()) {
+  const net = { filler: 'dummy', ...draft, id: 'rehearsal', secret: 'rehearsal' };
+  const groups = dummyGroups(`rehearsal|${start}`, 8, 12);
+  return transmissionFor(net, start, withMessage ? [{ netId: net.id, slot: start, callsign: net.callsign, groups }] : []);
+}
+
 export function nextFreeSlot(net, now, messages = [], minLeadMs = 2 * MIN) {
   const taken = new Set(messages.filter((m) => m.netId === net.id).map((m) => m.slot));
   const starts = ruleOccurrences(net.schedule, now + minLeadMs, now + 14 * DAY);

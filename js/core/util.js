@@ -130,11 +130,6 @@ export async function hmacSha256(secretBytes, message) {
   return new Uint8Array(await subtle.sign('HMAC', key, data));
 }
 
-export async function sha256(data) {
-  const bytes = typeof data === 'string' ? utf8(data) : data;
-  return new Uint8Array(await subtle.digest('SHA-256', bytes));
-}
-
 const PBKDF2_ITERATIONS = 310000;
 
 async function passphraseKey(passphrase, salt) {
@@ -175,11 +170,6 @@ export const MIN = 60_000;
 export const HOUR = 3_600_000;
 export const DAY = 86_400_000;
 export const pad2 = (n) => String(n).padStart(2, '0');
-
-export function utcHHMM(ms) {
-  const d = new Date(ms);
-  return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
-}
 
 export function utcDate(ms) {
   const d = new Date(ms);

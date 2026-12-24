@@ -1,8 +1,8 @@
 // Shared app context: transmissions, tuning and the copy sheet. Views import
 // this instead of app.js to avoid circular imports.
 
-import { state, now, save } from './store.js';
-import { catalog, realUpcoming, eightiesTransmissions, realScript, continuousOnAir, profileForStation, broadcastersOnAir } from './catalog.js';
+import { state, now } from './store.js';
+import { catalog, realUpcoming, eightiesTransmissions, realScript, continuousOnAir, broadcastersOnAir } from './catalog.js';
 import { slots } from './core/network.js';
 import { PROFILES } from './core/formats.js';
 import { HOUR } from './core/util.js';
@@ -47,7 +47,7 @@ export function contentOf(tx) {
 export function onAir(t = now()) {
   const cands = transmissions(t - 3 * HOUR, t + 1).filter((x) => x.start <= t && x.end > t);
   cands.push(...continuousOnAir(t, state.settings.era), ...broadcastersOnAir(t, !!app.live, state.settings.era));
-  if (app.demo && app.demo.start <= t && app.demo.start + app.demo.content.script.duration > t) cands.push(app.demo);
+  if (app.demo && app.demo.start <= t && app.demo.start + app.demo.content.script.duration > t) cands.unshift(app.demo); // first, so it wins over anything else on its frequency
   return cands.filter((x) => {
     if (x.kind === 'net' || x.kind === 'broadcast') return true;
     return x.start + contentOf(x).script.duration > t;
@@ -58,22 +58,13 @@ export function tuneTo(freq) {
   app.hooks.tune(freq);
 }
 
-export function profileFor(tx) {
-  if (tx.kind === 'demo') return tx.profile;
-  return tx.kind === 'net' ? PROFILES[tx.net.profile] : profileForStation(tx.station);
-}
-
 export function titleOf(tx) {
   if (tx.kind === 'broadcast') return tx.broadcaster.name;
   if (tx.kind === 'net') return `${tx.net.name}`;
+  if (tx.kind === 'demo' && tx.net) return tx.net.name;
   if (tx.kind === 'demo') return `Sample of ${tx.stationId}${tx.station?.nickname ? ` ${tx.station.nickname}` : ''}`;
   const st = tx.station;
   if (!st) return tx.stationId;
   const variant = st.id !== tx.stationId ? `${tx.stationId} (${st.id} family)` : st.id;
   return `${variant}${st.nickname ? ` ${st.nickname}` : ''}`;
-}
-
-export function setSetting(key, value) {
-  state.settings[key] = value;
-  save('settings');
 }

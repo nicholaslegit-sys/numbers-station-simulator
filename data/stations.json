@@ -1607,7 +1607,8 @@
     "license": "CC BY-NC-SA 4.0",
     "author": "Priyom.org",
     "source": "Priyom.org",
-    "durationSec": 26.7
+    "durationSec": 26.7,
+    "toneHz": 748
    }
   },
   {

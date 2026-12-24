@@ -4,9 +4,9 @@
 //
 // D is the tuning error in Hz (dial minus station; positive = tuned above).
 // The station's audio is the clean baseband of its mode: speech or tones for
-// USB/AM/LSB, and a 760 Hz tone for CW (the synthesized Morse pitch).
+// USB/AM/LSB, and a tone for CW, at the pitch it was recorded at.
 
-export const CW_TONE = 760;      // pitch the Morse synthesis plays
+export const CW_TONE = 1005;     // the recorded Morse: M01 (1010 Hz), M12 (997) and M14 (1003)
 const CW_PITCH = 700;            // where a CW receiver puts a zero-beat carrier
 
 /** The parts a mode puts on the air. */
@@ -28,7 +28,7 @@ const clamp01 = (x) => Math.max(0, Math.min(1, x));
  *  shift: Hz to move the audio by (invert: f becomes shift - f); whistle: carrier beat in Hz, 0 for none;
  *  clarity: 0..1, whether a listener could copy what's said.
  */
-export function demod(stationMode, rxMode, D) {
+export function demod(stationMode, rxMode, D, tone = CW_TONE) {
   const e = emission(stationMode);
   const rx = String(rxMode || 'AM').toUpperCase();
   const r = (kind, shift, gain, whistle = 0, clarity) => ({ kind, shift, gain: clamp01(gain), whistle, clarity: clamp01(clarity ?? gain) });
@@ -52,7 +52,7 @@ export function demod(stationMode, rxMode, D) {
 
   if (e.cw) {
     const pitch = base;
-    return r('shift', pitch - CW_TONE, inBand(pitch) ? 1 : 0, 0, inBand(pitch) ? 1 : 0);
+    return r('shift', pitch - tone, inBand(pitch) ? 1 : 0, 0, inBand(pitch) ? 1 : 0);
   }
   const whistle = e.carrier && base > 40 && inBand(base) ? base : 0; // a carrier below the dial is outside a USB filter
   // the sideband that comes out the right way up

@@ -234,3 +234,19 @@ test('KiwiSDR: SND frames, receiver addresses, modes, WAV', async () => {
   assert.equal(dv.getInt16(46, true), 16384);
   assert.equal(dv.getInt16(48, true), -32767);
 });
+
+test('a preview is built like a real slot, on made-up groups', async () => {
+  const { rehearsal, transmissionFor } = await import('../js/core/network.js');
+  const draft = { callsign: '417', filler: 'null' };
+  for (const profile of Object.keys(PROFILES)) {
+    const msg = rehearsal({ ...draft, profile }, true, 1e12), quiet = rehearsal({ ...draft, profile }, false, 1e12);
+    assert.equal(msg.callsign, '417');
+    assert.ok(msg.groups.length >= 8 && msg.groups.every((g) => /^\d{5}$/.test(g)), profile);
+    assert.equal(quiet.groups.length, 0);
+    assert.ok(msg.script.duration > quiet.script.duration, profile);
+    // the same code airs the real thing
+    const real = transmissionFor({ ...draft, profile, id: 'x', secret: 's' }, 1e12, [{ netId: 'x', slot: 1e12, callsign: '417', groups: msg.groups }]);
+    assert.deepEqual(real.script.events.map((e) => [e.kind, e.t, e.text]), msg.script.events.map((e) => [e.kind, e.t, e.text]), profile);
+  }
+  assert.ok(rehearsal({ ...draft, profile: 'morse', filler: 'dummy' }, false, 1e12).groups.length >= 12); // filler sounds like traffic
+});

@@ -1,9 +1,7 @@
-// Settings: voices, sound, reminders, clock, data.
+// The operating manual: how to work the set, sound, reminders, clock, data.
 
 import { state, save, now, listener, exportAll, importAll, storageUsage, resetAll } from '../store.js';
 import { app } from '../context.js';
-import { LANGS } from '../core/formats.js';
-import { voicesFor, pickVoice } from '../audio.js';
 import { checkClock } from '../services.js';
 import { testReceiver, DEFAULT_WEBSDR } from '../live.js';
 import { parseReceiverUrl } from '../kiwi.js';
@@ -17,15 +15,20 @@ export function render(el) {
   const s = state.settings;
   const clock = state.meta.clock;
   el.innerHTML = `
-    <div class="view-head"><div><h2>Settings</h2><p>Stored in this browser only.</p></div></div>
+    <div class="view-head"><div><h2>Operating manual</h2><p>How to work the set, and its adjustments. Adjustments are kept in this browser only.</p></div></div>
+    <section class="panel prose" style="margin-bottom:18px">
+      <h3>Working the set</h3>
+      <ol class="small">
+        <li><b>Switch on</b> and give the valves a few seconds to warm.</li>
+        <li><b>Find a station.</b> The <a href="#/listen">copy pad</a> lists what is on air now and where. Turn the big knob round and round; click the dial to jump, or type into the counter.</li>
+        <li><b>Set the mode.</b> Most voice stations are USB, Morse is CW, broadcasters are AM.</li>
+        <li><b>Tune it in</b> with the fine knob. Single sideband only sounds natural within a few tens of hertz. The scope shows signals 15 kHz either side.</li>
+        <li><b>Copy.</b> The groups go on the pad as they are read, and what you listen to goes in the <a href="#/log">logbook</a>.</li>
+      </ol>
+      <p class="small muted">Knobs turn by dragging, by scroll wheel, or with the arrow keys once selected (hold Shift for bigger steps). Low bands open at night and high bands by day. The clock at the top opens the pocket watch, which can move time on.</p>
+    </section>
     <div class="cols">
       <div>
-        <section class="panel">
-          <h3>Voices</h3>
-          <p class="small muted">English digits are cut from real recordings of E11 and E06. Other languages use your browser's built-in voices; ones it doesn't have are read in English. Installing more voices in your operating system adds them here.</p>
-          <div class="stack" id="voices"></div>
-          <label class="field" style="margin-top:12px"><span>Speaking rate</span><input type="range" min="0.6" max="1.3" step="0.05" data-num="speechRate" value="${s.speechRate}"></label>
-        </section>
         <section class="panel">
           <h3>Sound</h3>
           <div class="stack small">
@@ -33,6 +36,7 @@ export function render(el) {
             <label class="field"><span>Volume</span><input type="range" min="0" max="1" step="0.01" data-num="volume" value="${s.volume}"></label>
             <label class="field"><span>Static</span><input type="range" min="0" max="1" step="0.01" data-num="noise" value="${s.noise}"></label>
           </div>
+          <p class="small muted">Every station sound is a real off-air recording. Stations with no recording of their own, and your networks, use words, Morse and tones cut from E11, E06, M01, XPA and F06, so they sound the same on every computer.</p>
         </section>
         <section class="panel">
           <h3>Reminders</h3>
@@ -93,8 +97,6 @@ export function render(el) {
         </section>
       </div>
     </div>`;
-  drawVoices();
-  if (typeof speechSynthesis !== 'undefined') speechSynthesis.onvoiceschanged = () => root && drawVoices();
   drawNotify();
 
   el.querySelectorAll('[data-num]').forEach((i) => i.addEventListener('change', () => { s[i.dataset.num] = Number(i.value); save('settings'); app.radio.applyLevels(); }));
@@ -157,8 +159,6 @@ export function render(el) {
       } catch (err) { toast(err.message || 'That file could not be read.', 'error'); }
     }
     if (act === 'reset' && confirm('Erase the logbook, networks, pads and settings from this browser? This cannot be undone. Download a backup first if you might need them.')) resetAll();
-    const test = e.target.closest('[data-test]');
-    if (test) testVoice(test.dataset.test);
   };
 }
 
@@ -176,40 +176,5 @@ function drawNotify() {
   if (!el) return;
   if (typeof Notification === 'undefined') el.textContent = 'This browser does not support notifications.';
   else if (Notification.permission === 'denied') el.textContent = 'Notifications are blocked for this site in your browser settings.';
-  else el.textContent = state.watch.length ? `Watching ${state.watch.length} station${state.watch.length > 1 ? 's' : ''}.` : 'Watch stations from the Schedule or Stations pages to be reminded.';
-}
-
-function drawVoices() {
-  const box = root && $('#voices', root);
-  if (!box) return;
-  box.innerHTML = Object.entries(LANGS).filter(([code]) => code !== 'en').map(([code, L]) => {
-    const vs = voicesFor(code);
-    const chosen = state.settings.voices[code] || '';
-    const auto = pickVoice(code, 'female', {});
-    return `<div class="row small">
-      <label class="field" style="flex:1"><span>${esc(L.name)}</span>
-        <select data-voice="${code}" ${vs.length ? '' : 'disabled'}>
-          ${vs.length ? `<option value="">Automatic${auto ? ` (${esc(auto.name)})` : ''}</option>${vs.map((v) => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === chosen ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}` : '<option>No voice installed: read in English</option>'}
-        </select></label>
-      <button type="button" class="quiet" data-test="${code}" ${vs.length ? '' : 'disabled'} style="align-self:flex-end">Test</button>
-    </div>`;
-  }).join('');
-  box.querySelectorAll('[data-voice]').forEach((sel) => sel.addEventListener('change', () => {
-    state.settings.voices[sel.dataset.voice] = sel.value;
-    save('settings');
-  }));
-}
-
-function testVoice(code) {
-  if (typeof speechSynthesis === 'undefined') { toast('This browser has no speech synthesis.', 'error'); return; }
-  const L = LANGS[code];
-  const v = pickVoice(code, 'female', state.settings.voices);
-  if (!v) return;
-  const u = new SpeechSynthesisUtterance(`${L.attention}. ${[3, 7, 5].map((d) => L.digits[d]).join(' ')}`);
-  u.lang = L.tts;
-  u.voice = v;
-  u.rate = state.settings.speechRate;
-  u.volume = state.settings.volume;
-  speechSynthesis.cancel();
-  speechSynthesis.speak(u);
+  else el.textContent = state.watch.length ? `Watching ${state.watch.length} station${state.watch.length > 1 ? 's' : ''}.` : 'Watch stations from the schedule or the station cards to be reminded.';
 }

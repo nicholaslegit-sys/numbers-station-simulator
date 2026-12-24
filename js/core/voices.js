@@ -1,8 +1,11 @@
-// Real voices for stations that have no recording of their own, and for your
-// networks: words cut out of the recordings the site already plays, so they go
-// through the receiver like any other signal. Each cut is [start, length] in s.
-// ponytail: English only; the other recordings couldn't be labelled digit by
-// digit with certainty, and one wrong digit would spoil a message.
+// Every sound a station makes is cut from a real off-air recording: the voices,
+// the opening tunes, the Morse characters, the polytone digits and the
+// teleprinter signal. They serve stations that have no recording of their own,
+// and your networks. Each cut is [start, length] in seconds.
+// ponytail: English voices only; the other languages couldn't be labelled digit
+// by digit with certainty, and one wrong digit would spoil a message.
+
+import { T } from './formats.js';
 
 export const VOICES = {
   male: {
@@ -29,7 +32,45 @@ export const TUNES = {
   chime: { station: 'G03', url: 'audio/stations/g03.mp3', cuts: { tune: [0.7, 13.9] } },     // the East German gongs
   musicbox: { station: 'G02', url: 'audio/stations/g02.mp3', cuts: { tune: [19, 11.5] } },   // "Swedish Rhapsody"
   tones: { station: 'E03', url: 'audio/stations/e03.mp3', cuts: { tune: [0, 11.5] } },       // "The Lincolnshire Poacher"
+  sweep: { station: 'XPA', url: 'audio/stations/xpa.mp3', cuts: { tune: [0, 5.9] }, plays: [0, 5.9] }, // XPA's two alternating tones
 };
+
+/** One operator's Morse, one transmitter's tones, one teleprinter's signal. */
+export const KEYS = {
+  morse: {
+    station: 'M01', url: 'audio/stations/m01.mp3',
+    cuts: {
+      0: [76.744, 0.226], 1: [36.622, 1.144], 2: [9.502, 1.014], 3: [33.33, 0.88], 4: [45.046, 0.752], 5: [6.606, 0.62],
+      6: [35.7, 0.752], 7: [14.636, 0.886], 8: [61.338, 1.016], 9: [43.73, 1.146], '=': [26.88, 0.882],
+    },
+  },
+  tones: {
+    station: 'XPA', url: 'audio/stations/xpa.mp3',
+    cuts: {
+      0: [73.175, 0.1], 1: [108.175, 0.095], 2: [105.975, 0.095], 3: [103.375, 0.095], 4: [88.275, 0.1], 5: [104.375, 0.095],
+      6: [106.575, 0.095], 7: [125.57, 0.1], 8: [97.175, 0.1], 9: [154.97, 0.1], ' ': [110.275, 0.095], again: [106.375, 0.095],
+    },
+  },
+  fsk: { station: 'F06', url: 'audio/stations/f06.mp3', cuts: { data: [0.1, 8.4] } }, // can't be read by ear, so any stretch will do
+};
+
+/** Polytone digits, with XPA's own "same again" tone for doubles and its separator at the end. */
+export function toned(digits) {
+  let last = '';
+  const out = [...digits].map((d, i) => { const key = d === last ? 'again' : d; last = key === 'again' ? '' : d; return [key, (i * T.toneMs) / 1000]; });
+  return [...out, [' ', (digits.length * T.toneMs) / 1000]];
+}
+
+/** A stretch of the teleprinter recording that carries on where the last event left off: [[key, at, from, length], ...]. */
+export function printed(startMs, ms) {
+  const loop = KEYS.fsk.cuts.data[1] - 0.05, out = [];
+  for (let at = 0, from = (startMs / 1000) % loop; at < ms / 1000; from = 0) {
+    const len = Math.min(loop - from, ms / 1000 - at);
+    out.push(['data', at, from, len + 0.03]); // the overlap hides the join
+    at += len;
+  }
+  return out;
+}
 
 /** The cuts that say digits ("375 02") or a keyword ("attention"): [[key, seconds from the start], ...]. Spacing as in formats.js. */
 export function spoken(text, voice) {

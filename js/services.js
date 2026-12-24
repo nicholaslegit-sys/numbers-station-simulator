@@ -72,7 +72,8 @@ export const playerHooks = {
     tryDecrypt(c).finally(() => {
       emitCopy();
       const markerOnly = c.tx.continuous && !c.groups.some(Boolean);
-      if (state.settings.autoLogListened && c.poweredMs >= 20000 && !markerOnly) logFromCopy(c);
+      const preview = c.tx.kind === 'demo' && c.tx.net; // your own station, not on the air
+      if (state.settings.autoLogListened && c.poweredMs >= 20000 && !markerOnly && !preview) logFromCopy(c);
     });
   },
 };

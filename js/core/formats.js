@@ -1,23 +1,23 @@
 // Transmission formats: turn "callsign + groups" into a timed script of events.
-// Every duration here is fixed arithmetic (no dependence on the speech engine),
+// Every duration here is fixed arithmetic (whatever the recordings sound like),
 // so two browsers with the same inputs agree on what is on air at any instant.
 
 import { rngFor, randDigits, randInt, pick } from './util.js';
 
 export const LANGS = {
-  en: { name: 'English', tts: 'en-GB', digits: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], attention: 'Attention', message: 'Message', repeat: 'Repeat', end: 'End', nothing: 'No message' },
-  de: { name: 'German', tts: 'de-DE', digits: ['null', 'eins', 'zwo', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'], attention: 'Achtung', message: 'Nachricht', repeat: 'Wiederholung', end: 'Ende', nothing: 'Keine Nachricht' },
-  ru: { name: 'Russian', tts: 'ru-RU', digits: ['ноль', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять'], attention: 'Внимание', message: 'Сообщение', repeat: 'Повторяю', end: 'Конец', nothing: 'Сообщений нет' },
-  es: { name: 'Spanish', tts: 'es-ES', digits: ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'], attention: '¡Atención!', message: 'Mensaje', repeat: 'Repito', end: 'Final', nothing: 'Sin mensaje' },
-  cs: { name: 'Czech', tts: 'cs-CZ', digits: ['nula', 'jedna', 'dva', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět'], attention: 'Pozor', message: 'Zpráva', repeat: 'Opakuji', end: 'Konec', nothing: 'Bez zprávy' },
-  pl: { name: 'Polish', tts: 'pl-PL', digits: ['zero', 'jeden', 'dwa', 'trzy', 'cztery', 'pięć', 'sześć', 'siedem', 'osiem', 'dziewięć'], attention: 'Uwaga', message: 'Wiadomość', repeat: 'Powtarzam', end: 'Koniec', nothing: 'Brak wiadomości' },
-  zh: { name: 'Mandarin', tts: 'zh-CN', digits: ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'], attention: '注意', message: '电文', repeat: '重复', end: '完毕', nothing: '无电文' },
-  ko: { name: 'Korean', tts: 'ko-KR', digits: ['영', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], attention: '주의', message: '통보', repeat: '반복', end: '끝', nothing: '통보 없음' },
-  bg: { name: 'Bulgarian', tts: 'bg-BG', digits: ['нула', 'едно', 'две', 'три', 'четири', 'пет', 'шест', 'седем', 'осем', 'девет'], attention: 'Внимание', message: 'Съобщение', repeat: 'Повтарям', end: 'Край', nothing: 'Няма съобщение' },
-  ro: { name: 'Romanian', tts: 'ro-RO', digits: ['zero', 'unu', 'doi', 'trei', 'patru', 'cinci', 'șase', 'șapte', 'opt', 'nouă'], attention: 'Atenție', message: 'Mesaj', repeat: 'Repet', end: 'Sfârșit', nothing: 'Niciun mesaj' },
-  vi: { name: 'Vietnamese', tts: 'vi-VN', digits: ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'], attention: 'Chú ý', message: 'Tin nhắn', repeat: 'Nhắc lại', end: 'Hết', nothing: 'Không có tin' },
-  fa: { name: 'Persian', tts: 'fa-IR', digits: ['صفر', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'], attention: 'توجه', message: 'پیام', repeat: 'تکرار', end: 'پایان', nothing: 'پیامی نیست' },
-  fr: { name: 'French', tts: 'fr-FR', digits: ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf'], attention: 'Attention', message: 'Message', repeat: 'Je répète', end: 'Fin', nothing: 'Pas de message' },
+  en: { name: 'English', attention: 'Attention', message: 'Message', repeat: 'Repeat', end: 'End', nothing: 'No message' },
+  de: { name: 'German', attention: 'Achtung', message: 'Nachricht', repeat: 'Wiederholung', end: 'Ende', nothing: 'Keine Nachricht' },
+  ru: { name: 'Russian', attention: 'Внимание', message: 'Сообщение', repeat: 'Повторяю', end: 'Конец', nothing: 'Сообщений нет' },
+  es: { name: 'Spanish', attention: '¡Atención!', message: 'Mensaje', repeat: 'Repito', end: 'Final', nothing: 'Sin mensaje' },
+  cs: { name: 'Czech', attention: 'Pozor', message: 'Zpráva', repeat: 'Opakuji', end: 'Konec', nothing: 'Bez zprávy' },
+  pl: { name: 'Polish', attention: 'Uwaga', message: 'Wiadomość', repeat: 'Powtarzam', end: 'Koniec', nothing: 'Brak wiadomości' },
+  zh: { name: 'Mandarin', attention: '注意', message: '电文', repeat: '重复', end: '完毕', nothing: '无电文' },
+  ko: { name: 'Korean', attention: '주의', message: '통보', repeat: '반복', end: '끝', nothing: '통보 없음' },
+  bg: { name: 'Bulgarian', attention: 'Внимание', message: 'Съобщение', repeat: 'Повтарям', end: 'Край', nothing: 'Няма съобщение' },
+  ro: { name: 'Romanian', attention: 'Atenție', message: 'Mesaj', repeat: 'Repet', end: 'Sfârșit', nothing: 'Niciun mesaj' },
+  vi: { name: 'Vietnamese', attention: 'Chú ý', message: 'Tin nhắn', repeat: 'Nhắc lại', end: 'Hết', nothing: 'Không có tin' },
+  fa: { name: 'Persian', attention: 'توجه', message: 'پیام', repeat: 'تکرار', end: 'پایان', nothing: 'پیامی نیست' },
+  fr: { name: 'French', attention: 'Attention', message: 'Message', repeat: 'Je répète', end: 'Fin', nothing: 'Pas de message' },
 };
 
 export function langOf(code) {
@@ -30,15 +30,17 @@ export function langOf(code) {
 export const PROFILES = {
   'voice-en-f': { label: 'English Lady', like: 'in E11\'s recorded voice', mode: 'voice', lang: 'en', voice: 'female', interval: 'chime', callupRepeats: 5, groupRepeat: false, messageRepeat: true },
   'voice-en-m': { label: 'English Man', like: 'in E06\'s recorded voice', mode: 'voice', lang: 'en', voice: 'male', interval: 'none', callupRepeats: 6, groupRepeat: false, messageRepeat: true },
-  'voice-ru-m': { label: 'Russian Man', like: 'S06 style, browser voice', mode: 'voice', lang: 'ru', voice: 'male', interval: 'none', callupRepeats: 6, groupRepeat: false, messageRepeat: true },
-  'voice-de-m': { label: 'German Man', like: 'G06 style, browser voice', mode: 'voice', lang: 'de', voice: 'male', interval: 'none', callupRepeats: 5, groupRepeat: false, messageRepeat: true },
-  'voice-es-f': { label: 'Cuban Lady', like: 'V02a "Atención" style, browser voice', mode: 'voice', lang: 'es', voice: 'female', interval: 'none', callupRepeats: 4, groupRepeat: false, messageRepeat: false, preambleEachCallup: true },
-  'voice-cs-f': { label: 'Czech Lady', like: 'OLX-era style, browser voice', mode: 'voice', lang: 'cs', voice: 'female', interval: 'musicbox', callupRepeats: 4, groupRepeat: true, messageRepeat: false },
-  'voice-zh-f': { label: 'Mandarin Lady', like: 'V13 style, browser voice', mode: 'voice', lang: 'zh', voice: 'female', interval: 'musicbox', callupRepeats: 3, groupRepeat: false, messageRepeat: true },
-  'morse': { label: 'Morse (CW)', like: 'M12 style', mode: 'morse', lang: 'en', interval: 'none', callupRepeats: 4, wpm: 18 },
-  'polytone': { label: 'Polytone', like: 'XPA style', mode: 'polytone', lang: 'en', interval: 'sweep', callupRepeats: 3 },
-  'fsk': { label: 'Teleprinter (FSK)', like: 'F06 style', mode: 'fsk', lang: 'en', interval: 'none', callupRepeats: 6 },
+  'voice-en-poacher': { label: 'Poacher Lady', like: 'E11\'s voice after "The Lincolnshire Poacher"', mode: 'voice', lang: 'en', voice: 'female', interval: 'tones', callupRepeats: 5, groupRepeat: true, messageRepeat: false },
+  'voice-en-musicbox': { label: 'Music Box Lady', like: 'E11\'s voice after "Swedish Rhapsody"', mode: 'voice', lang: 'en', voice: 'female', interval: 'musicbox', callupRepeats: 4, groupRepeat: true, messageRepeat: false },
+  'morse': { label: 'Morse (CW)', like: 'in M01\'s own keying', mode: 'morse', lang: 'en', interval: 'none', callupRepeats: 4, wpm: 17 },
+  'polytone': { label: 'Polytone', like: 'in XPA\'s own tones', mode: 'polytone', lang: 'en', interval: 'sweep', callupRepeats: 3 },
+  'fsk': { label: 'Teleprinter (FSK)', like: 'in F06\'s own signal', mode: 'fsk', lang: 'en', interval: 'none', callupRepeats: 6 },
 };
+
+// Formats that once used synthetic voices: networks made with them carry on in a real one.
+for (const [old, to] of Object.entries({ 'voice-ru-m': 'voice-en-m', 'voice-de-m': 'voice-en-m', 'voice-es-f': 'voice-en-f', 'voice-cs-f': 'voice-en-musicbox', 'voice-zh-f': 'voice-en-musicbox' })) {
+  Object.defineProperty(PROFILES, old, { value: PROFILES[to], enumerable: false }); // works everywhere, but isn't on offer
+}
 
 // ---- timing (milliseconds) ----
 export const T = {
@@ -47,15 +49,15 @@ export const T = {
   wordGap: 900,     // after a stand-alone word ("Attention")
   lineGap: 1400,    // after each callup line
   interval: 14000,  // interval signal length
-  toneMs: 180,      // polytone symbol
-  toneGap: 40,
+  toneMs: 100,      // polytone symbol, as on XPA
   fskChar: 165,     // one RTTY character: 7.5 bits at 45.45 baud
 };
 
+// Zero goes out as one dash, the way operators cut it short (M01 does).
 const MORSE = {
   A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--',
   N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..',
-  0: '-----', 1: '.----', 2: '..---', 3: '...--', 4: '....-', 5: '.....', 6: '-....', 7: '--...', 8: '---..', 9: '----.',
+  0: '-', 1: '.----', 2: '..---', 3: '...--', 4: '....-', 5: '.....', 6: '-....', 7: '--...', 8: '---..', 9: '----.',
   '=': '-...-', '/': '-..-.', '?': '..--..', '+': '.-.-.',
 };
 
@@ -84,11 +86,15 @@ export function morseDurationMs(text, wpm) {
   return morseElements(text).reduce((s, [, u]) => s + u, 0) * morseUnitMs(wpm);
 }
 
-export const POLYTONE_HZ = [600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500];
-
-function sayDigits(lang, digits) {
-  const L = LANGS[lang];
-  return [...digits].map((d) => L.digits[Number(d)]).join(' ');
+/** When each character of a Morse text starts: [[character, seconds], ...]. */
+export function morseChars(text, wpm) {
+  const out = [];
+  let t = 0;
+  for (const word of String(text).trim().split(/\s+/)) {
+    for (const ch of word) { out.push([ch, t / 1000]); t += morseDurationMs(ch, wpm) - 4 * morseUnitMs(wpm); } // 3 units between characters
+    t += 4 * morseUnitMs(wpm); // 7 between words
+  }
+  return out;
 }
 
 /**
@@ -105,7 +111,7 @@ export function buildScript({ profile, callsign, groups, seed = '' }) {
   const lang = langOf(profile.lang);
   const L = LANGS[lang];
   const push = (ev) => { events.push({ t, ...ev }); t += ev.d; };
-  const word = (w, section) => push({ kind: 'say', text: w, say: w, lang, d: T.digit * 2 + T.wordGap, section });
+  const word = (w, section) => push({ kind: 'say', text: w, lang, d: T.digit * 2 + T.wordGap, section });
 
   if (profile.mode === 'buzzer' || profile.mode === 'pip' || profile.mode === 'wheel') {
     return buildMarker({ profile, seed });
@@ -123,10 +129,10 @@ export function buildScript({ profile, callsign, groups, seed = '' }) {
   for (let i = 0; i < (profile.callupRepeats ?? 5); i++) {
     if (profile.mode === 'morse') {
       const txt = `${callsign} ${callsign} ${callsign} ${gc} =`;
-      push({ kind: 'morse', text: txt, wpm: profile.wpm ?? 18, d: morseDurationMs(txt, profile.wpm ?? 18), copy: callLine, section: 'callup' });
+      push({ kind: 'morse', text: txt, wpm: profile.wpm ?? 17, d: morseDurationMs(txt, profile.wpm ?? 17), copy: callLine, section: 'callup' });
     } else if (profile.mode === 'polytone') {
       const digits = callLine.replace(/\D/g, '');
-      push({ kind: 'tones', digits, d: digits.length * (T.toneMs + T.toneGap) + T.lineGap, copy: callLine, text: callLine, section: 'callup' });
+      push({ kind: 'tones', digits, d: (digits.length + 1) * T.toneMs + T.lineGap, copy: callLine, text: callLine, section: 'callup' });
     } else if (profile.mode === 'fsk') {
       const digits = callLine.replace(/\D/g, '');
       push({ kind: 'fsk', digits, d: digits.length * T.fskChar + T.lineGap, copy: callLine, text: callLine, section: 'callup' });
@@ -135,7 +141,6 @@ export function buildScript({ profile, callsign, groups, seed = '' }) {
       const n = callLine.replace(/\D/g, '').length;
       push({
         kind: 'say', text: callLine, lang, section: 'callup', copy: callLine,
-        say: [callsign, callsign, callsign, gc].map((x) => sayDigits(lang, x)).join(', '),
         d: n * T.digit + 3 * 400 + T.lineGap,
       });
     }
@@ -145,7 +150,7 @@ export function buildScript({ profile, callsign, groups, seed = '' }) {
     if (profile.mode === 'voice') word(L.end, 'end');
     else if (profile.mode === 'morse') {
       const txt = '000 000';
-      push({ kind: 'morse', text: txt, wpm: profile.wpm ?? 18, d: morseDurationMs(txt, profile.wpm ?? 18), copy: '000', section: 'end' });
+      push({ kind: 'morse', text: txt, wpm: profile.wpm ?? 17, d: morseDurationMs(txt, profile.wpm ?? 17), copy: '000', section: 'end' });
     }
     return finish(events, t);
   }
@@ -156,20 +161,20 @@ export function buildScript({ profile, callsign, groups, seed = '' }) {
       const reps = profile.groupRepeat ? 2 : 1;
       for (let r = 0; r < reps; r++) {
         if (profile.mode === 'morse') {
-          push({ kind: 'morse', text: g, wpm: profile.wpm ?? 18, d: morseDurationMs(g, profile.wpm ?? 18) + 400, copy: r === 0 ? g : null, group: g, section });
+          push({ kind: 'morse', text: g, wpm: profile.wpm ?? 17, d: morseDurationMs(g, profile.wpm ?? 17) + 400, copy: r === 0 ? g : null, group: g, section });
         } else if (profile.mode === 'polytone') {
-          push({ kind: 'tones', digits: g, d: g.length * (T.toneMs + T.toneGap) + 600, copy: r === 0 ? g : null, text: g, group: g, section });
+          push({ kind: 'tones', digits: g, d: (g.length + 1) * T.toneMs + 600, copy: r === 0 ? g : null, text: g, group: g, section });
         } else if (profile.mode === 'fsk') {
           push({ kind: 'fsk', digits: g, d: g.length * T.fskChar + 120, copy: r === 0 ? g : null, text: g, group: g, section });
         } else {
-          push({ kind: 'say', text: g, say: sayDigits(lang, g), lang, d: g.length * T.digit + T.groupGap, copy: r === 0 ? g : null, group: g, section });
+          push({ kind: 'say', text: g, lang, d: g.length * T.digit + T.groupGap, copy: r === 0 ? g : null, group: g, section });
         }
       }
     }
   };
 
   if (profile.mode === 'voice') word(L.attention, 'message');
-  else if (profile.mode === 'morse') push({ kind: 'morse', text: '= =', wpm: profile.wpm ?? 18, d: morseDurationMs('= =', profile.wpm ?? 18), section: 'message' });
+  else if (profile.mode === 'morse') push({ kind: 'morse', text: '= =', wpm: profile.wpm ?? 17, d: morseDurationMs('= =', profile.wpm ?? 17), section: 'message' });
   readGroups('message');
 
   if (profile.messageRepeat) {
@@ -180,11 +185,11 @@ export function buildScript({ profile, callsign, groups, seed = '' }) {
   if (profile.mode === 'voice') { word(L.end, 'end'); word(L.end, 'end'); }
   else if (profile.mode === 'morse') {
     const txt = '000 000';
-    push({ kind: 'morse', text: txt, wpm: profile.wpm ?? 18, d: morseDurationMs(txt, profile.wpm ?? 18), copy: '000', section: 'end' });
+    push({ kind: 'morse', text: txt, wpm: profile.wpm ?? 17, d: morseDurationMs(txt, profile.wpm ?? 17), copy: '000', section: 'end' });
   } else if (profile.mode === 'fsk') {
     push({ kind: 'fsk', digits: '00000', d: 5 * T.fskChar + 600, text: '00000', copy: '00000', section: 'end' });
   } else {
-    push({ kind: 'tones', digits: '000', d: 3 * (T.toneMs + T.toneGap) + 600, text: '000', copy: '000', section: 'end' });
+    push({ kind: 'tones', digits: '000', d: 4 * T.toneMs + 600, text: '000', copy: '000', section: 'end' });
   }
   return finish(events, t);
 }
@@ -211,7 +216,7 @@ function buildMarker({ profile, seed }) {
     const words = ['ДОЖДЬ', 'ЛИСТОК', 'ПОРТФЕЛЬ', 'ВОЛНА', 'КАРАНДАШ', 'ЯКОРЬ', 'КОМПАС', 'МАЯК'];
     const msg = `${randDigits(rng, 2)} ${randDigits(rng, 3)} ${pick(rng, words)} ${randDigits(rng, 2)} ${randDigits(rng, 2)} ${randDigits(rng, 2)} ${randDigits(rng, 2)}`;
     const idx = events.findIndex((e) => e.t >= at);
-    events.splice(idx, 2, { t: events[idx].t, kind: 'say', lang: 'ru', text: msg, say: msg.replace(/(\d)/g, ' $1 '), d: period * 2, copy: msg, section: 'message' });
+    events.splice(idx, 2, { t: events[idx].t, kind: 'say', lang: 'ru', text: msg, d: period * 2, copy: msg, section: 'message' });
   }
   return { events, duration: span, loop: true };
 }

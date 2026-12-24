@@ -7,18 +7,6 @@ export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 export const esc = escapeHtml;
 
-export function html(strings, ...values) {
-  return strings.reduce((out, s, i) => out + s + (i < values.length ? renderValue(values[i]) : ''), '');
-}
-function renderValue(v) {
-  if (v == null || v === false) return '';
-  if (Array.isArray(v)) return v.map(renderValue).join('');
-  if (v && v.__raw) return v.__raw;
-  return escapeHtml(v);
-}
-/** Mark a string as already-safe HTML. */
-export const raw = (s) => ({ __raw: String(s) });
-
 export function fmtUTC(ms, withDate = false) {
   const d = new Date(ms);
   const t = `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
@@ -109,5 +97,4 @@ export function readFile(accept) {
   });
 }
 
-export const isUtcFirst = () => true;
 export const showLocal = () => state.settings.showLocal;

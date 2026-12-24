@@ -11,6 +11,7 @@ import {
 import { padPage, parseGroups, textToDigits, padToGroups } from '../core/otp.js';
 import { PROFILES } from '../core/formats.js';
 import { describeRule, DOW } from '../core/schedule.js';
+import { auditionHtml, wireAudition } from '../audition.js';
 import { importSlipToken, acceptSlip } from '../services.js';
 import { $, esc, fmtUTC, fmtLocal, fmtKhz, modal, copyText, download, readFile, toast } from '../ui.js';
 import { groupDigits, randomBytes, fmtDuration, DAY, utcDate } from '../core/util.js';
@@ -54,7 +55,7 @@ function renderList(el) {
   el.innerHTML = `
     <div class="view-head">
       <div>
-        <h2>Pads and networks</h2>
+        <h2>Your networks</h2>
         <p>A network is a numbers station you run, with its own one-time pad. Give its key to another browser and both play the same broadcast at the same moment; messages you encrypt go out as five-figure groups that only key holders can read.</p>
       </div>
       <div class="toolbar">
@@ -158,7 +159,18 @@ function readFreqs(v) {
 }
 
 function profileOptions(sel) {
-  return Object.entries(PROFILES).map(([id, p]) => `<option value="${id}" ${id === sel ? 'selected' : ''}>${esc(p.label)} (${esc(p.like)})</option>`).join('');
+  return Object.entries(PROFILES).map(([id, p]) => `<option value="${id}" ${PROFILES[sel] === p ? 'selected' : ''}>${esc(p.label)} (${esc(p.like)})</option>`).join('');
+}
+
+/** What the open form says so far, for the preview. */
+function formDraft(form) {
+  const fd = new FormData(form);
+  return { name: String(fd.get('name')).trim(), callsign: String(fd.get('callsign')), profile: String(fd.get('profile')), freqs: readFreqs(fd.get('freqs')), filler: String(fd.get('filler')) };
+}
+
+function openPreview(c) {
+  modal(`Preview ${c.name}`, `<p class="small">This is how a broadcast of this network sounds to someone who tunes in. The groups are made up; no pad page is used.</p>${auditionHtml()}`);
+  wireAudition($('#modal'), () => c);
 }
 
 function openCreate() {
@@ -170,6 +182,7 @@ function openCreate() {
         <label class="field"><span>Format</span><select name="profile">${profileOptions('voice-en-f')}</select></label>
         <label class="field"><span>Frequencies (kHz)</span><input name="freqs" value="${randomFreqs().join(', ')}"><small>Each broadcast picks one of these.</small></label>
       </div>
+      ${auditionHtml()}
       ${scheduleFields()}
       <div class="grid-form">
         <label class="field"><span>When there's no message</span><select name="filler"><option value="dummy">Send dummy traffic to other callsigns</option><option value="null">Send the call-up and "no message"</option></select></label>
@@ -198,6 +211,7 @@ function openCreate() {
       toast(`Created ${net.name}. Share its key so another browser can join.`);
     },
   });
+  wireAudition($('#modal'), () => formDraft($('#modal form')));
 }
 
 // ---------- join ----------
@@ -293,6 +307,7 @@ function renderDetail(el, n) {
       </div>
       <div class="toolbar">
         <button type="button" data-act="share">Share key</button>
+        <button type="button" class="quiet" data-act="hear">Preview</button>
         <button type="button" class="quiet" data-act="edit">Edit</button>
       </div>
     </div>
@@ -443,6 +458,7 @@ function wireDetail(el, n) {
     const act = b.dataset.act;
     if (act === 'share') openShare(n);
     if (act === 'edit') openEdit(n);
+    if (act === 'hear') openPreview(n.config);
     if (act === 'slip') openSlipImport('');
     if (act === 'print') openPrint(n);
     if (act === 'poll') {
@@ -578,6 +594,7 @@ function openEdit(n) {
         <label class="field"><span>Format</span><select name="profile">${profileOptions(c.profile)}</select></label>
         <label class="field"><span>Frequencies (kHz)</span><input name="freqs" value="${esc(c.freqs.join(', '))}"></label>
       </div>
+      ${auditionHtml()}
       ${scheduleFields(c.schedule)}
       <div class="grid-form">
         <label class="field"><span>When there's no message</span><select name="filler"><option value="dummy" ${c.filler === 'dummy' ? 'selected' : ''}>Dummy traffic to other callsigns</option><option value="null" ${c.filler === 'null' ? 'selected' : ''}>Call-up and "no message"</option></select></label>
@@ -601,6 +618,7 @@ function openEdit(n) {
       toast('Saved. Share the key again so other browsers pick up the changes.');
     },
   });
+  wireAudition($('#modal'), () => formDraft($('#modal form')));
 }
 
 function openPrint(n) {

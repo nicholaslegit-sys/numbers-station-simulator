@@ -123,7 +123,7 @@ function setButtons() {
 export async function startLive() {
   const cfg = receiverConfig();
   if (!cfg) {
-    toast('Add a KiwiSDR address in Settings first.', 'info', 6000);
+    toast('Add a KiwiSDR address in the manual first.', 'info', 6000);
     location.hash = '#/settings';
     return;
   }
@@ -250,7 +250,7 @@ function record(tx, cfg) {
   toast(`Recording ${titleOf(tx)} on ${fmtKhz(f)} kHz from ${cfg.host} (${fmtUTC(tx.start)} UTC).`, 'info', 6000);
 }
 
-/** Quick check from Settings: connect, wait for audio, report. */
+/** Quick check from the manual: connect, wait for audio, report. */
 export function testReceiver(cfg) {
   return new Promise((resolve) => {
     if (!reachable(cfg)) { resolve({ ok: false, text: `${cfg.host} only speaks plain http, which an https page can't open. Use its own page instead (links open it tuned).` }); return; }
@@ -278,7 +278,7 @@ const sdrMode = (m) => ({ cw: 'cw', lsb: 'lsb', usb: 'usb' }[m] || 'am');
 export function openWebSdr() {
   const f = state.settings.tune;
   let url;
-  try { url = new URL(websdrBase()); } catch { toast('The WebSDR address in Settings isn\'t a valid URL.', 'error'); return; }
+  try { url = new URL(websdrBase()); } catch { toast('The WebSDR address in the manual isn\'t a valid URL.', 'error'); return; }
   url.searchParams.set('tune', `${f}${sdrMode(liveModeFor(f))}`);
   // Newer WebSDR builds retune when we postMessage("tune ...") from this
   // origin. It compares the parameter as written, so it can't be %-encoded.
